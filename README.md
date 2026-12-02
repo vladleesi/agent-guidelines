@@ -68,7 +68,7 @@ standalone imports for narrower tasks.
 | [release](modules/release.md) | Versioning, `Unreleased` changelogs, tags, publication safeguards |
 | [deployment](modules/deployment.md) | Hosting, infrastructure, rollback, cloud costs |
 | [kotlin](modules/kotlin.md) | Kotlin, coroutines, Android, Multiplatform |
-| [compose](modules/compose.md) | State, effects, lifecycle, adaptive UI, rendering performance |
+| [compose](modules/compose.md) | State, effects, lifecycle, adaptive UI, screenshot tests, rendering performance |
 | [backend](modules/backend.md) | APIs, persistence, concurrency, operations |
 | [python](modules/python.md) | Types, resources, async, tooling |
 | [frontend](modules/frontend.md) | Browser UI, accessibility, production assets |

@@ -14,6 +14,9 @@
   themes, and input methods. Preserve essential content/links without JavaScript
   where progressive enhancement is supported.
 - Reuse color, typography, and spacing tokens across components, states, and themes.
+- Where shared components or pages change often, keep visual regression tests across
+  supported themes, viewport widths, and zoom levels; propose them before a broad
+  redesign if absent. Update baselines only for intended changes after reviewing diffs.
 - Clean up listeners, observers, timers, and obsolete requests; prevent duplicate
   subscriptions and stale responses overwriting new state. Isolate storage/network
   failures from unrelated interactions.

@@ -47,3 +47,7 @@
 - When a changed application journey affects the existing Baseline Profile
   workflow, update its coverage and regenerate the profile in its own commit, or
   report the gap.
+- Where shared components or screens change often, keep screenshot tests across
+  supported themes, font scales, and window size classes; propose them before a
+  broad redesign if absent. Update baselines only for intended changes after
+  reviewing the image diffs.
