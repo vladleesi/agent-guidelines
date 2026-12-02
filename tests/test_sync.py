@@ -381,7 +381,7 @@ class SyncTests(unittest.TestCase):
         names = sorted(p.stem for p in (self.source / "modules").glob("*.md")
                        if p.stem != "delivery")
         selections = [names, ["delivery"], *([name] for name in names),
-                      ["general", "agent-workflow", "kotlin", "compose", "testing",
+                      ["general", "agent-workflow", "product", "kotlin", "compose", "testing",
                        "security", "git", "ci", "release"],
                       ["general", "agent-workflow", "python", "backend", "testing",
                        "security", "git", "ci", "release", "deployment"]]
@@ -401,6 +401,7 @@ class SyncTests(unittest.TestCase):
                     "agent-workflow": "change reviews",
                     "git": "Preparing commits",
                     "security": "third-party code",
+                    "product": "redesigns",
                 }
                 for name, trigger in routes.items():
                     if name in selection:
@@ -458,6 +459,7 @@ class SyncTests(unittest.TestCase):
             "git": ["within user authorization", "all staged content", "before overwriting it"],
             "kotlin": ["every affected target and source set", "compile affected source sets"],
             "python": ["Validate external values at runtime", "untrusted inputs out of shell evaluation"],
+            "product": ["outside the current milestone", "proceed unless the user redirects"],
             "release": ["published identifier resolves to that revision", "granted authorization",
                         "dedicated release commit"],
             "security": ["resource-level authorization", "Never commit credentials",

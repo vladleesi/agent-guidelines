@@ -60,6 +60,7 @@ standalone imports for narrower tasks.
 | --- | --- |
 | [general](modules/general.md) | Conventions, decisions, code, docs, published sites, other project prose |
 | [agent-workflow](modules/agent-workflow.md) | Exploration, tools, required validation, completion |
+| [product](modules/product.md) | Roadmap and milestone checks, design and creative briefs |
 | [testing](modules/testing.md) | Focused checks and behavioral tests |
 | [security](modules/security.md) | Trust boundaries, secrets, privacy, dependencies, third-party rights |
 | [git](modules/git.md) | Commit conventions and size, pushes, authorization, history safety |
@@ -72,7 +73,7 @@ standalone imports for narrower tasks.
 | [python](modules/python.md) | Types, resources, async, tooling |
 | [frontend](modules/frontend.md) | Browser UI, accessibility, production assets |
 
-**Kotlin/Compose library:** `general agent-workflow kotlin compose testing security git ci release`
+**Kotlin/Compose app:** `general agent-workflow product kotlin compose testing security git ci release`
 
 **Python service:** `general agent-workflow python backend testing security git ci release deployment`
 

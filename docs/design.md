@@ -77,6 +77,7 @@ guidance is unavailable, pause the affected action and report the gap.
 | Workflow changes, CI failure diagnosis, or privileged workflow triggers | `docs/agent-guidance/ci.md` |
 | Versions, changelogs, tags, release artifacts, or publication | `docs/agent-guidance/release.md` |
 | Security exceptions, scanners, exposed secrets, or third-party code, assets, or data | `docs/agent-guidance/security.md` |
+| Feature planning, redesigns, or design/creative options | `docs/agent-guidance/product.md` |
 ```
 
 Verify every selected task section has a route, every route resolves to its local
