@@ -62,7 +62,7 @@ standalone imports for narrower tasks.
 | [agent-workflow](modules/agent-workflow.md) | Exploration, tools, required validation, completion |
 | [testing](modules/testing.md) | Focused checks and behavioral tests |
 | [security](modules/security.md) | Trust boundaries, secrets, privacy, dependencies, third-party rights |
-| [git](modules/git.md) | Commit conventions, pushes, authorization, history safety |
+| [git](modules/git.md) | Commit conventions and size, pushes, authorization, history safety |
 | [ci](modules/ci.md) | Checks, failure investigation, workflow security and costs |
 | [release](modules/release.md) | Versioning, changelogs, tags, publication safeguards |
 | [deployment](modules/deployment.md) | Hosting, infrastructure, rollback, cloud costs |

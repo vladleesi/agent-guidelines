@@ -45,4 +45,5 @@
   slow frames. Use overdraw as a diagnostic. Remove redundant fills only when visual
   coverage remains correct through startup, transitions, and insets.
 - When a changed application journey affects the existing Baseline Profile
-  workflow, update its coverage and regenerate the profile, or report the gap.
+  workflow, update its coverage and regenerate the profile in its own commit, or
+  report the gap.

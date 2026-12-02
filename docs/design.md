@@ -242,6 +242,10 @@ lower cost or improved adherence to routing.
 - Apply [SemVer](https://semver.org/spec/v2.0.0.html) and
   [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/) where
   adopted. Keep commit style, release identity, and publication authority distinct.
+  The Conventional Commits FAQ splits commits that fit more than one type.
+  [Google's small-change guidance](https://google.github.io/eng-practices/review/developer/small-cls.html)
+  calls about 100 lines usually reasonable and 1,000 usually too large, and splits
+  by layer; the `git` threshold sits between them.
 - Validate byte preservation, routes, and release identity with deterministic
   tests. Evaluate behavior with paired tasks using the same tool permissions and
   project fixtures. Compare inline and routed guidance on discovery before action,
