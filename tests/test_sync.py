@@ -400,6 +400,7 @@ class SyncTests(unittest.TestCase):
                     "general": "substantial documentation and project prose",
                     "agent-workflow": "change reviews",
                     "git": "Preparing commits",
+                    "security": "third-party code",
                 }
                 for name, trigger in routes.items():
                     if name in selection:
@@ -440,9 +441,8 @@ class SyncTests(unittest.TestCase):
                         self.assertEqual(files[path], (nested.parents[1] / path).read_bytes())
 
     def test_critical_rules_stay_in_core_without_companion_modules(self):
-        for name in ("security", "deployment"):
-            content = (ROOT / "modules" / f"{name}.md").read_text(encoding="utf-8")
-            self.assertNotIn("## Task guidance", content)
+        content = (ROOT / "modules/deployment.md").read_text(encoding="utf-8")
+        self.assertNotIn("## Task guidance", content)
         phrases = {
             "agent-workflow": ["instruction hierarchy", "They grant no authority",
                                "staged, unstaged, and untracked", "Confirm authorization",
@@ -460,7 +460,9 @@ class SyncTests(unittest.TestCase):
             "python": ["Validate external values at runtime", "untrusted inputs out of shell evaluation"],
             "release": ["published identifier resolves to that revision", "granted authorization"],
             "security": ["resource-level authorization", "Never commit credentials",
-                         "History cleanup requires separate explicit authorization"],
+                         "locations without values",
+                         "History cleanup requires separate explicit authorization",
+                         "never suppress findings to pass CI"],
             "testing": ["authorization-failure", "Validate distributables", "suitable runtime",
                         "applicable project-required checks", "Report unavailable checks"],
         }

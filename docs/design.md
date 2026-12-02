@@ -76,6 +76,7 @@ guidance is unavailable, pause the affected action and report the gap.
 | Preparing commits or choosing/reviewing commit messages | `docs/agent-guidance/git.md` |
 | Workflow changes, CI failure diagnosis, or privileged workflow triggers | `docs/agent-guidance/ci.md` |
 | Versions, changelogs, tags, release artifacts, or publication | `docs/agent-guidance/release.md` |
+| Security exceptions, scanners, exposed secrets, or third-party code, assets, or data | `docs/agent-guidance/security.md` |
 ```
 
 Verify every selected task section has a route, every route resolves to its local
@@ -83,7 +84,7 @@ file, and representative tasks read guidance from both root and nested working
 directories. Apply the one-time import checks above; staging `--check` cannot verify
 routing or the final import. Do not use eager `@` imports for task files.
 
-Security and deployment contain only Core rules. Core retains security,
+Deployment contains only Core rules. Core retains security,
 authorization, cost, and required-verification safeguards for each selected module,
 including when used alone. Commit messages, CI tuning, and SemVer mechanics use task routes.
 Compare imported rules with the pin. Record approved local rewrites and verify
@@ -102,6 +103,9 @@ deferred. Existing pinned copies remain valid; maintained sync needs no migratio
 For v1.11 Core + Task updates selecting `git`, add its task file and commit route;
 keep style-selection and authorization safeguards in Core.
 For v1.13, refresh both Core and task files and replace the old broad routing table.
+For v1.14 Core + Task updates selecting `security`, add its task file and route; its
+Core keeps secret-exposure reporting, history-cleanup authorization, and honest
+scanner results.
 Verify changed placement on each supported interface.
 
 ### Maintained synchronization

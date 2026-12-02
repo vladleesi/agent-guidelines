@@ -18,9 +18,8 @@
   config/environment files, docs, fixtures, logs, and generated artifacts;
   `.gitignore` is insufficient. Use placeholders/synthetic examples; preserve
   intentional public contacts, required attribution, and legitimate project metadata.
-- Report exposed secrets' locations without values; recommend prompt revocation/
-  rotation. History cleanup requires separate explicit authorization; deletion
-  neither invalidates credentials nor removes copies.
+- Report exposed secrets' locations without values. History cleanup requires
+  separate explicit authorization.
 - Use maintained cryptography/authentication implementations; preserve secure
   randomness, required constant-time verification, and certificate validation.
   Never invent protocols or disable protections to fix integration failures.
@@ -30,10 +29,15 @@
 - Use supported dependencies and the ecosystem's lock or constraint workflow.
   Review material resolved changes, advisories, install hooks, source identity,
   platform support, and licenses before adoption or upgrades.
+- Distinguish scanner failure from clean results; never suppress findings to pass CI.
+
+## Task guidance
+
+- For exposed secrets, recommend prompt revocation/rotation; deletion neither
+  invalidates credentials nor removes copies.
 - Record provenance, licenses, and required notices for copied code, fonts, icons,
   assets, and data using existing project mechanisms. Verify intended use and
   redistribution permissions; the project license need not cover third-party work.
 - Prioritize exploitable vulnerabilities and affected deployment paths; scope,
-  justify, and revisit exceptions. Distinguish scanner failure from clean results;
-  never suppress findings to pass CI. Reuse checks; propose scanners only for concrete
+  justify, and revisit exceptions. Reuse checks; propose scanners only for concrete
   risks or coverage gaps without overlapping checks/config noise.
