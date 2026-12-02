@@ -7,24 +7,25 @@ by default. Choose Inline or Core + Task placement below; use maintained sync on
 when explicitly requested. Reading imported guidance needs no network, manifest,
 script, or upstream checkout.
 
-1. Stage each selection with the pinned synchronizer in an empty temporary target;
-   run `--check` using the same checkout. This checks staging, not final placement.
+1. [Verify the source commit](../README.md#verify-the-source-commit)
+   before executing the synchronizer. Stage the selected modules in an empty
+   temporary target and run `--check` with the same checkout to verify the output.
+   Validate final placement separately.
 2. Group imports with existing instructions by topic; preserve directory, language,
-   platform, and agent scope. Imported bullets and continuations stay verbatim:
-   never rephrase, split, or merge them; headings/order may change. Remove only
-   wholly redundant imported copies. For partial overlaps, keep imported bullets
-   intact and retain additional local requirements.
+   platform, and agent scope. Preserve imported bullets and continuations verbatim
+   by default. A curated import can resolve contradictions or merge overlapping
+   rules when authorized. Keep the effective constraints and record the deviation
+   from the pinned source.
 3. Rewrite only locally maintained instructions, preserving every requirement,
    scope, strength, exception, and affected agent. Preserve unrelated files,
    customizations, and working-tree changes. Leave global, organization-managed,
    generated, and unrelated instructions unchanged unless explicitly authorized.
-   Keep stronger/conflicting project rules as concise overrides outside imports;
-   retain uncertain requirements and report conflicts precedence cannot resolve.
+   Keep stronger project rules as concise overrides in trusted local instructions.
+   Retain uncertain requirements and pause actions affected by unresolved conflicts.
    A newer source alone does not establish equivalence.
 4. Remove staging manifests, markers, and sync notices. Outside imported text,
    retain source repository, release, full commit, selected modules, scope, project
-   precedence, and the MIT notice. Record that fetching, comparing with, or updating
-   upstream requires explicit request; attribution links grant no such permission.
+   precedence, and the MIT notice. Make future upstream refresh an opt-in action.
 5. Compare final imported bullets with the pin and check for lost local requirements.
    Verify [discovery and scope](compatibility.md#limits-and-verification), add only
    necessary adapters/config, and run `git diff --check`. Report checks/limitations
@@ -37,9 +38,10 @@ instruction files. Use this for small selections or when dependable root discove
 and local file reads cannot be established. Modules without placement sections,
 including legacy `delivery`, stay inline.
 
-**Core + Task:** default for new one-time imports with verified discovery and local
-file reads. Core/Task headings guide placement; they neither load files nor change
-rule scope. Only selected modules apply; Core is not a separate required module.
+**Core + Task:** use for larger one-time imports with verified discovery and local
+file reads. Headings describe placement. The host controls what loads and when.
+Use Agent workflow Core as the default repository-wide safety baseline. Narrow
+standalone imports are supported and cover only the selected modules.
 
 1. Keep selected **Core** rules and existing project architecture, commands, critical
    conventions, decisions, restrictions, and overrides in applicable automatically
@@ -56,25 +58,23 @@ rule scope. Only selected modules apply; Core is not a separate required module.
 ```markdown
 ## Local task guidance
 
-Before relevant analysis, edits, or commands, read all matching files below.
-Paths are relative to this AGENTS.md. Recheck routes as scope changes or context
-is compacted; reread guidance no longer in context. If required files are missing
-or unreadable, report and stop affected work. These supplement Core; project-specific
-instructions and recorded decisions take precedence. Consider indirect CI,
-publication, and deployment effects before acting; reading grants no authorization.
+Use bounded discovery to identify the scope. Read matching guidance before an
+affected edit or command. Paths are relative to this AGENTS.md. Recheck routes
+as scope changes and reread guidance lost to context compaction. If required
+guidance is unavailable, pause the affected action and report the gap.
 
 | Work | Read first |
 | --- | --- |
-| Code, configuration, or dependency changes and reviews. Drafting, editing, or reviewing docs and other project prose | `docs/agent-guidance/general.md` |
-| Investigation, planning, change reviews, or tool use | `docs/agent-guidance/agent-workflow.md` |
-| Changes needing validation, test work, CI fixes, or release preparation | `docs/agent-guidance/testing.md` |
+| Design or dependency decisions, behavioral changes, or substantial documentation and project prose | `docs/agent-guidance/general.md` |
+| Complex investigations, change reviews, or interruptible work | `docs/agent-guidance/agent-workflow.md` |
+| Changed behavior, test design, packaging, or integration risks | `docs/agent-guidance/testing.md` |
 | Kotlin, Gradle, Android, or Multiplatform | `docs/agent-guidance/kotlin.md` |
 | Compose UI, scrolling/rendering performance, Baseline Profiles, or platform integration | `docs/agent-guidance/compose.md` |
 | Python code, packaging, or interpreter/dependency changes | `docs/agent-guidance/python.md` |
 | Services, APIs, persistence, or backend concurrency | `docs/agent-guidance/backend.md` |
 | Browser UI, navigation, assets, or public web content | `docs/agent-guidance/frontend.md` |
 | Preparing commits or choosing/reviewing commit messages | `docs/agent-guidance/git.md` |
-| CI status/failures, workflows, actions, or workflow-triggering operations | `docs/agent-guidance/ci.md` |
+| Workflow changes, CI failure diagnosis, or privileged workflow triggers | `docs/agent-guidance/ci.md` |
 | Versions, changelogs, tags, release artifacts, or publication | `docs/agent-guidance/release.md` |
 ```
 
@@ -86,8 +86,8 @@ routing or the final import. Do not use eager `@` imports for task files.
 Security and deployment contain only Core rules. Core retains security,
 authorization, cost, and required-verification safeguards for each selected module,
 including when used alone. Commit messages, CI tuning, and SemVer mechanics use task routes.
-Keep imported bullets intact even when they mix details with safeguards; collection
-maintainers may revise them, but consumers must preserve pinned wording.
+Compare imported rules with the pin. Record approved local rewrites and verify
+their effective scope and safeguards.
 
 Use nested `AGENTS.md` instead of a task-file copy only where all supported workflows
 discover the directory scope; retain root routes for agents started elsewhere.
@@ -101,6 +101,8 @@ import, reconcile full selected modules so relocated Core rules do not remain
 deferred. Existing pinned copies remain valid; maintained sync needs no migration.
 For v1.11 Core + Task updates selecting `git`, add its task file and commit route;
 keep style-selection and authorization safeguards in Core.
+For v1.13, refresh both Core and task files and replace the old broad routing table.
+Verify changed placement on each supported interface.
 
 ### Maintained synchronization
 
@@ -113,21 +115,52 @@ headings do not defer loading. Upstream checks and updates are never automatic.
   newlines. `--check` detects shared-content/metadata drift offline without writing
   and permits local edits outside the block.
 - Malformed markers, unknown modules, symlinked outputs, and moved saved tags fail
-  before writes. Initial pinning trusts the release; later syncs reject a changed
-  commit for that saved tag.
-- Each file is replaced atomically; the pair is not a transaction. After interrupted
-  I/O, rerun sync and review both files before committing.
+  before writes. Existing manifests must be valid before CLI overrides apply.
+  Verify the checkout before the first run and retain the MIT notice alongside
+  maintained imports.
+- Use a trusted target directory and coordinate with editors and other tools.
+  The pending record excludes concurrent synchronizer writes and tracks the
+  expected bytes of both outputs. A change detected before replacement aborts
+  that write. Each file is replaced atomically. The pair may be incomplete after
+  interruption, and an ordinary sync or `--check` then stops.
+- Once the previous process has exited, inspect both outputs and run
+  `python3 scripts/sync.py --target /path/to/project --recover` from the verified
+  checkout that contains the pending tag. Recovery uses the recorded pin and
+  selection and refuses output bytes that differ from either recorded state.
+  If the record is damaged or an output changed, preserve any user edits and
+  reconcile the two files against a verified pin in a separate directory before
+  clearing the pending record. Keep the record out of commits. Finish with
+  `--check` and review both files.
 - For directory scope, use `--target` on an existing subdirectory, select only its
   modules, keep shared modules at the parent, and verify actual working-directory
   discovery. Each target has its own pin and `--check`. Use the one-time recipe for
   operation-based routing.
+
+### Release publication
+
+Before publishing new releases, a repository administrator enables
+[release immutability](https://docs.github.com/en/code-security/how-tos/secure-your-supply-chain/establish-provenance-and-integrity/prevent-release-changes)
+and protects version tags from updates and deletion while permitting CI to create
+absent version tags. Require the test jobs for changes to `main` and keep the
+release token limited to repository contents. GitHub's immutability setting locks
+tags and assets for new releases. Preserve published notes under repository policy.
+
+The first changelog entry supplies the version and notes. A main push introducing
+a higher version publishes from its tested tip. An ordinary push with an unchanged
+entry and a manual dispatch run checks. Land each intended release in its own
+main push since the final entry describes the push tip. Publication is serialized.
+If publication fails or a queued run is canceled, rerun the original push run
+to reuse its tested commit and release intent. The release job accepts a ref
+created on a previous attempt only when it still resolves to that commit. Investigate
+a mismatched tag, changed published notes, or a draft before retrying.
 
 ### Replacing the legacy delivery module
 
 Since v1.2, `git ci release deployment` are independently selectable. Deprecated
 `delivery` retains its v1.1.1 wording; old pins and existing selections remain valid.
 CLI options, markers, and manifest fields are unchanged. New integrations should
-use the focused modules; never combine them with overlapping `delivery`.
+use the focused modules. The synchronizer warns if a selection includes
+`delivery` and one of its replacements.
 
 For an authorized maintained migration, inspect the saved selection and replace
 `delivery` with the desired modules, retaining other names and their order. Pass the
@@ -158,166 +191,53 @@ owner for new rules; removing it requires a future major release.
 
 ## Context measurements
 
-Source instruction sizes, including module titles and placement headings:
+These fixtures use the same module selection in each layout at v1.13.0. The source
+of the 13 recommended modules totals 24,888 UTF-8 bytes, down from 28,829 at v1.12.0.
 
-| Selection | v1.9.0 characters | v1.10.0 characters | Approx. tokens before → after | Increase |
-| --- | ---: | ---: | ---: | ---: |
-| 13 recommended modules | 25,166 | 25,926 | 6,292 → 6,482 | 3.0% |
-| Including frozen `delivery` | 29,233 | 29,993 | 7,308 → 7,498 | 2.6% |
-
-Module text is ASCII, so character and UTF-8 byte counts match. Token estimates
-use characters / 4, rounded; actual tokenization varies by model. This is a size
-comparison, not measured latency, billing, or adherence improvement.
-
-These fixture measurements compare full Inline and Core + Task root instructions
-at v1.10.0 with identical selections: README Kotlin/Python examples and all 13 for mixed.
-Core + Task uses `one_time_files` in `tests/test_sync.py`; Inline uses the same
-complete attribution header followed by full module texts, separated by blank
-lines and ending with a newline.
-
-| Configuration | Inline root bytes | Core + Task root bytes | Reduction |
+| Selection | Inline root bytes | Core + Task root bytes | Core + all Task bytes |
 | --- | ---: | ---: | ---: |
-| Kotlin/Compose library | 21,074 | 12,143 | 42.4% |
-| Python/backend service | 19,047 | 12,841 | 32.6% |
-| Mixed platform | 26,462 | 14,482 | 45.3% |
+| Git | 2,023 | 1,854 | 2,410 |
+| Kotlin/Compose library | 19,603 | 12,188 | 20,783 |
+| Python service | 19,026 | 13,421 | 20,167 |
+| All 13 recommended modules | 25,372 | 14,732 | 26,825 |
 
-UTF-8 sizes include routing, titles, and attribution with a 40-character commit;
-exclude project/global rules, MIT notice contents, history, and tool framing.
-At v1.10.0, small Git, CI, or release selections stayed inline. Compared with the
-v1.8.0 fixtures, Core + Task roots change from 12,459, 12,665, and 14,077 bytes respectively,
-while retaining relocated safeguards and adding runtime verification.
+Inline counts are the `scripts/sync.py` output for an empty target. Core + Task
+counts use `one_time_files` in `tests/test_sync.py`. The counts exclude
+project and global instructions, the license text, and tool framing. Read overhead,
+cache behavior, and context compaction depend on the agent. Use Inline for small
+selections. For larger selections, verify actual task reads before attributing
+lower cost or improved adherence to routing.
 
-Task reads add context: root plus general, workflow, testing, and the relevant
-language/UI or language/backend guides reaches 21,122 bytes for Kotlin and 19,044
-for Python, approximately Inline size. Reading every mixed-platform task file
-reaches 27,921 bytes and exceeds Inline; context accumulates without automatic
-eviction. Recheck routes as scope expands:
-dependency, CI, or infrastructure work may also need language/backend guidance.
-Keep safeguards intact regardless of root size. See [loading evidence and limits](compatibility.md#limits-and-verification).
+## Curation and validation
 
-## Curation decisions
-
-- Keep commit-style selection, approval, and history safeguards in `git` Core;
-  route message formatting through its commit task file. Recommend
-  [Conventional Commits 1.0.0](https://www.conventionalcommits.org/en/v1.0.0/)
-  when no style exists; preserve established styles without explicit approval to
-  change them. Imperative, lowercase descriptions are collection preferences.
-  The specification supports optional scopes, additional types, and either `!`
-  or a `BREAKING CHANGE:` footer for incompatibilities. Its SemVer associations
-  do not adopt consumer versioning or authorize releases. Guidance adds no
-  enforcement tooling; release policy remains independently owned by `release`.
-- Keep interactive-feature runtime verification in `testing` Core so it applies
-  before task guidance is loaded, including when testing is selected alone.
-  Run the changed workflow in an appropriate browser, emulator, simulator, or
-  physical device; report unavailable checks and their remaining gaps. This is a
-  collection completion policy, informed by
-  [user-visible browser testing](https://playwright.dev/docs/best-practices#test-user-visible-behavior)
-  and [testing scope and runtime fidelity](https://developer.android.com/training/testing/fundamentals/strategies).
-  Compilation and unit tests cannot establish all interactive behavior; physical
-  devices are needed where simulated capabilities or performance are inadequate.
-  Reuse the existing testing route; remove the superseded optional UI-check rule.
-- Prefer concise decision rules over repeated instructions. Workflow guidance
-  separates bounded retrieval, reuse, and checkpoints; project policy can require
-  repeated checks. Read-only review protects new files as well as tracked content,
-  with ordinary check artifacts allowed. Testing Core requires project checks even
-  when selected alone; task guidance focuses additional checks. Keep specialized
-  rules and limited safeguard overlap needed for independent module use.
-- Keep change reviews focused on actionable issues caused by the diff, including
-  indirect breakage. Evidence, deduplication, and a no-findings outcome reduce
-  review noise. Long-task checkpoints retain objectives, constraints, failed
-  approaches, and evidence locations to avoid repeated investigation; reuse
-  existing task state. Both belong in `agent-workflow` Task guidance, whose route
-  explicitly includes change reviews. Authorization and required checks stay in
-  Core. Actual token savings and adherence across agents remain unmeasured.
-- Keep rules addressing concrete failures or recurring engineering decisions;
-  avoid arbitrary limits, speculative abstractions, and mandated architectures.
-  Repeat cleanup, cancellation, or validation only for independent module use.
-  In v1.9, merge related workflow, documentation, and Kotlin exception rules;
-  remove duplicate wording, not unique constraints. Keep token-efficiency practices
-  in `agent-workflow`, including targeted retrieval, bounded output, reuse, batching,
-  concise communication, and stopping once evidence suffices. Required checks and
-  scope/approval gates override efficiency shortcuts.
-- Keep content-based parameter/property naming and source/format documentation in
-  `general`; its existing code route covers all languages. Keep `runCatching`
-  selection in `kotlin` under its existing task route. This is a readability
-  preference for suitable fallbacks, not a blanket replacement for `try`/`catch`.
-  [`runCatching`](https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/run-catching.html)
-  catches any `Throwable`; preserve cancellation with either form and retain
-  [`try`/`catch` and `finally`](https://kotlinlang.org/docs/exceptions.html#handle-exceptions-using-try-catch-blocks)
-  for specific exception handling, cleanup, or rethrowing.
-- Keep documentation guidance in `general`: reader needs and scoped replacement
-  of stale or repetitive content control growth without size quotas. Preservation
-  and required verification stay in Core. The general task route covers docs and
-  other project prose. The writing rules leave room for audience, author voice,
-  and purposeful punctuation. Routine user-documentation cleanup does not
-  authorize shortening agent instructions. See [Google's voice and tone guide](https://developers.google.com/style/tone)
-  and [Digital.gov's plain language guidance](https://digital.gov/guides/plain-language/principles/short-simple).
-- Keep optimization scope and reversion safeguards in `general` Core. An
-  optimization request does not authorize a redesign, new files or dependencies,
-  or surrounding component changes; existing explicit approval still applies.
-  Explain correctness limitations and propose the smallest alternative before
-  expanding scope. Reverting restores and validates the prior design and behavior,
-  including removal of additions used only by the optimization. Agents suggest
-  rewrites, cleanups, and profiling, tracing, or benchmark investigations beyond
-  the request with reasons and scope, then start them only on explicit approval;
-  a request for that investigation is approval. Measurement and cache guidance
-  stays in Task guidance under the existing general route.
-- Match verification to risk and authorization; required project checks apply.
-  No blanket build ban or test mandate for every docs edit. Push-only work stops
-  after reporting; CI fixing includes authorized investigation and verification.
-- Consumer versioning/releases remain optional and project-owned. Apply
-  [SemVer](https://semver.org/spec/v2.0.0.html) only where adopted; collection release
-  conventions do not bind consumers. The synchronizer accepts stable tags only.
-- [Secret handling](https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html)
-  and [incident cleanup](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/removing-sensitive-data-from-a-repository):
-  revoke/rotate exposures; history cleanup needs separate authorization and cannot
-  erase other copies. Preserve legitimate public attribution and contacts.
-- [CI security](https://docs.github.com/en/actions/reference/security/secure-use):
-  respect consumer action/workflow pins, review publishers, and separate privileges.
-  Full SHAs identify immutable revisions; tags can move. This repository uses version tags.
-- Preserve [Kotlin](https://kotlinlang.org/docs/coroutines-cancellation.html) and
-  [Python](https://docs.python.org/3/library/asyncio-exceptions.html) cancellation,
-  and [Compose lifecycle/effect keys](https://developer.android.com/develop/ui/compose/side-effects).
-- Keep Compose rendering and scrolling rules in `compose`; its existing task
-  route also covers performance work and Baseline Profiles. Core keeps only
-  scope and verification: rules apply to changed code, broader cleanups and
-  rendering investigations need explicit approval (repeated from `general` so
-  `compose` works alone), and performance claims need optimized physical-device
-  comparisons. [Physical-device benchmarks](https://developer.android.com/topic/performance/benchmarking/macrobenchmark-overview)
-  represent production rendering; emulator timings do not. Rules name no project
-  helpers, paths, or new dependencies.
-- Task rules follow primary guidance: [lazy keys and content types](https://developer.android.com/develop/ui/compose/lists),
-  [deferred reads and cached calculations](https://developer.android.com/develop/ui/compose/performance/bestpractices),
-  [strong skipping](https://developer.android.com/develop/ui/compose/performance/stability/strongskipping)
-  lambda memoization, [image sizing](https://developer.android.com/develop/ui/compose/graphics/images/optimization),
-  [modifier nodes](https://developer.android.com/develop/ui/compose/custom-modifiers),
-  and [compositing](https://developer.android.com/develop/ui/compose/graphics/draw/modifiers).
-  A viewport-sized [cache window](https://developer.android.com/reference/kotlin/androidx/compose/foundation/lazy/layout/package-summary)
-  is a tuning start, not a reason to upgrade dependencies. [Remove redundant fills](https://developer.android.com/topic/performance/rendering/overdraw)
-  rather than requiring single painting; clearing the [window background](https://developer.android.com/reference/android/view/Window#setBackgroundDrawable(android.graphics.drawable.Drawable))
-  requires opaque replacement coverage. The [overdraw overlay](https://developer.android.com/topic/performance/rendering/inspect-gpu-rendering)
-  counts extra draws, while the rule counts total draws. [Frame statistics](https://developer.android.com/tools/dumpsys#gfxinfo)
-  and [HWUI frame data](https://android.googlesource.com/platform/frameworks/base/+/refs/heads/main/libs/hwui/FrameInfo.h)
-  separate UI-thread work from queue delay but do not measure GPU execution; use
-  traces for compositor waits. Libraries and non-Android targets need no
-  [Baseline Profile](https://developer.android.com/topic/performance/baselineprofiles/create-baselineprofile)
-  infrastructure.
-- Rechecked affected technical claims against these primary sources on 2026-11-12.
-  Current [Compose guidance](https://developer.android.com/develop/ui/compose/performance/bestpractices)
-  distinguishes `computedStateOf` for cheap derivations on Runtime 1.13+ from
-  `derivedStateOf` for older versions or expensive repeated calculations. Keep the
-  module version-aware without requiring an upgrade or adding dependencies.
-- Apply [authorization](https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html)
-  to protected resources without requiring authentication for public content.
-- Keep read-only reviews free of tracked-file changes. Deployment changes require
-  applicable operational guidance and current settings; unresolved billing impact
-  cannot be treated as permission to increase costs. These safeguards stay in Core.
-- Extend provenance and permission checks to copied code and non-code material in
-  `security`, reusing the project's notice mechanism without imposing a license or
-  tool. [REUSE](https://reuse.software/spec-3.3/) describes file-level licensing
-  information, including material that cannot carry inline notices.
-- Keep static asset cache details in the existing `frontend` task route:
-  [fingerprinted resources and revalidatable HTML](https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Caching#common_caching_patterns)
-  have different freshness needs. This extends the existing cache policy rule.
-- [Task-relevant retrieval and checkpoints](https://www.anthropic.com/research/effective-context-engineering-for-ai-agents)
-  inform the design; they are not evidence of measured agent performance.
+- Keep shared, high-impact decisions in Agent workflow Core. Standalone modules
+  retain safeguards for their operations. Tool permissions, hosted controls,
+  executable tests, and branch protection enforce these requirements independently.
+  [OWASP prompt injection](https://cheatsheetseries.owasp.org/cheatsheets/LLM_Prompt_Injection_Prevention_Cheat_Sheet.html)
+  and [GitHub Actions secure use](https://docs.github.com/en/actions/reference/security/secure-use)
+  cover the execution boundary.
+- Measure changed behavior at the earliest boundary that provides the evidence.
+  [Playwright](https://playwright.dev/docs/best-practices#test-user-visible-behavior)
+  and [Android testing strategy](https://developer.android.com/training/testing/fundamentals/strategies)
+  describe runtime fidelity. Use [W3C accessibility evaluation](https://www.w3.org/WAI/test-evaluate/)
+  for interactions whose usability depends on semantics or assistive technology.
+- Require recovery evidence when changing high-impact data or rollout behavior.
+  [Stripe's online migration](https://stripe.com/blog/online-migrations),
+  [AWS guidance on retries](https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/),
+  and [Google SRE canarying](https://sre.google/workbook/canarying-releases/) explain
+  the conditions behind staged migration, replay safety, and rollout stop signals.
+- Match Compose optimizations to [platform and runtime support](https://developer.android.com/develop/ui/compose/performance/bestpractices).
+  Use optimized builds and matched [physical-device benchmarks](https://developer.android.com/topic/performance/benchmarking/macrobenchmark-overview)
+  for Android rendering claims. Treat [overdraw](https://developer.android.com/topic/performance/rendering/overdraw)
+  as a diagnostic and choose [Baseline Profile](https://developer.android.com/topic/performance/baselineprofiles/create-baselineprofile)
+  coverage based on existing application journeys.
+- Apply [SemVer](https://semver.org/spec/v2.0.0.html) and
+  [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/) where
+  adopted. Keep commit style, release identity, and publication authority distinct.
+- Validate byte preservation, routes, and release identity with deterministic
+  tests. Evaluate behavior with paired tasks using the same tool permissions and
+  project fixtures. Compare inline and routed guidance on discovery before action,
+  preservation of dirty user work, authorization, honest check reporting, accepted
+  changes, total inference cost, and unnecessary tool calls.
+  [Context-file evaluations](https://arxiv.org/html/2602.11988v2) motivate measuring
+  these outcomes in the supported interfaces.

@@ -2,22 +2,20 @@
 
 ## Core
 
-- Keep tests deterministic and isolated from live services/user data. Use test
-  credentials, temporary resources, controlled clocks, and cleanup; synchronize
-  concurrency tests rather than guessing timing.
+- Keep routine tests deterministic and isolated from live services and user data.
+  Use dedicated environments and approved credentials for required live checks.
+  Control clocks and synchronize concurrency tests through events where practical.
 - Check affected cancellation, retry, authorization-failure, and data-loss paths;
   verify migrations with representative disposable data.
 - Validate distributables when build output or delivery changes; a dev server
   cannot establish production behavior/performance.
-- After implementing or changing an interactive feature, run the affected workflow
-  in an appropriate browser, emulator, simulator, or physical device; cover affected
-  states and platforms. Verify the main interaction, relevant failure states, and
-  visible results; inspect runtime errors. Use a physical device when the changed
-  behavior depends on capabilities or performance the simulated environment cannot
-  represent. If runtime verification is unavailable, report what remains unverified
-  and why; do not treat compilation or unit tests as equivalent evidence.
-- Run project-required checks. Fix failures without weakening assertions or budgets
-  just to pass.
+- Exercise changed interactive workflows in a suitable runtime on the project's
+  test matrix. Verify visible results, relevant failure states, and runtime errors.
+  Use physical hardware when simulation cannot represent the changed behavior.
+  Report unavailable checks and the user-visible behavior that remains unverified.
+- Run applicable project-required checks. Fix introduced failures and report
+  evidenced baseline failures. Change assertions or budgets only when the contract
+  and evidence justify it.
 
 ## Task guidance
 

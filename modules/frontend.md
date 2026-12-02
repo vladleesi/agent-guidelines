@@ -7,9 +7,9 @@
 
 ## Task guidance
 
-- Prefer semantic HTML/native controls. Provide accessible names, visible focus,
-  keyboard operation, meaningful heading order, and loading/empty/invalid/failure
-  feedback.
+- Prefer semantic HTML and native controls. Verify accessible names, focus,
+  keyboard use, and relevant loading, empty, invalid, and failure states.
+  Exercise assistive technology when semantics or announcements change.
 - Lay out by available space and content; check text zoom, contrast, reduced motion,
   themes, and input methods. Preserve essential content/links without JavaScript
   where progressive enhancement is supported.
@@ -21,7 +21,7 @@
   navigation information needed after reload.
 - Measure production output before optimizing. Reserve media dimensions, size/
   compress assets, and defer noncritical work; avoid speculative preloading/caching.
-  Use long-lived immutable caching only for content-fingerprinted static assets;
-  keep HTML entry points revalidatable to discover updated asset URLs.
+  Use immutable caching only for URLs whose contents never change. Set HTML
+  freshness and asset retention so supported clients can load the URLs they receive.
 - For public indexable pages, keep titles, descriptions, canonicals, structured
   data, feeds, and sitemaps accurate and consistent with visible content.

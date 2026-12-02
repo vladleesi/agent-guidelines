@@ -1,5 +1,24 @@
 # Changelog
 
+## 1.13.0 — 2026-12-02
+
+### Reusable agent guidelines
+
+- Make the default Core cover trusted instruction discovery, user changes,
+  authorization, private data, and evidence for required checks.
+- Strengthen contract compatibility, migration and rollout recovery, retries,
+  accessibility, and artifact verification. Remove broad optimization, prose,
+  commit-style, and Compose tuning prescriptions.
+
+### Repository updates
+
+- Check committed changes in CI and pin actions to verified commits. Publish only
+  an intended version from the checked push tip and verify the remote tag and notes.
+- Reject invalid saved pins before applying overrides. Record incomplete sync
+  writes for explicit recovery and warn about overlapping legacy selections.
+- Document verified release bootstrap, release protections, and sync recovery.
+  Existing selections, manifests, and managed markers remain compatible.
+
 ## 1.12.0 — 2026-11-18
 
 ### Reusable agent guidelines

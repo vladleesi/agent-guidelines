@@ -15,11 +15,9 @@
 - Own structured concurrency for the work's lifetime; keep blocking I/O off UI/event
   loops and inject dispatchers for substitution. Never bypass lifecycle cancellation
   with unowned scopes.
-- Prefer `runCatching` where clearer and suitable, such as non-suspending fallbacks;
-  retain `try`/`catch` for specific exceptions, `finally` cleanup, or rethrowing. Rethrow
-  `CancellationException` in broad catches with either approach. Handle expected
-  failures explicitly; release resources on cancellation and define overlapping
-  requests' effects on state.
+- Catch expected recoverable exceptions. Propagate cancellation and unexpected
+  failures, release resources, and define overlapping requests' effects on state.
+  Use `runCatching` only when each captured outcome is handled correctly.
 - Expose read-only state with owner-controlled mutations and atomic updates/
   synchronization; distinguish loading, empty, success, and failure where needed.
 - Respect Android lifecycle, process recreation, permissions, and background limits.

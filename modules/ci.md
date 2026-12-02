@@ -13,8 +13,11 @@
 - Minimize CI permissions and secrets; separate untrusted contribution checks from
   privileged publication. Never execute untrusted checkouts or artifacts with
   privileged `pull_request_target` or `workflow_run` credentials.
-- Pass untrusted event values as data arguments or environment variables, never
-  interpolated shell code. Disable unneeded persisted checkout credentials.
+- Pass untrusted event values as data arguments or quoted environment variables
+  without shell evaluation or ambiguous option parsing. Disable unneeded persisted
+  checkout credentials.
+- Pin external actions and reusable workflows to verified full commit SHAs in
+  privileged jobs. Review their source and update diffs.
 - Get explicit approval for new paid CI services or recurring CI cost increases.
 
 ## Task guidance
@@ -24,6 +27,3 @@
 - Pin supported toolchains and restore dependencies reproducibly. Key caches by
   relevant inputs; support misses. Set timeouts; cancel obsolete checks without
   interrupting releases requiring serialization.
-- Preserve project GitHub Action and reusable-workflow pinning policy. Full commit
-  SHAs identify immutable revisions; tags can move. Review source repositories,
-  publishers, and changes before adoption or updates.

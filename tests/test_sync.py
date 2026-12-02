@@ -1,8 +1,11 @@
 """Exercise preservation, failure safety, and real Git release composition offline."""
 
+import hashlib
 import importlib.util
+import io
 import json
 from collections import Counter
+from contextlib import redirect_stderr
 from pathlib import Path
 import re
 import shutil
@@ -62,9 +65,7 @@ def one_time_files(contents, commit, ref="v1.2.0"):
 
 class SyncTests(unittest.TestCase):
     def setUp(self):
-        scratch = ROOT / ".research"
-        scratch.mkdir(exist_ok=True)
-        self.temporary = tempfile.TemporaryDirectory(dir=scratch)
+        self.temporary = tempfile.TemporaryDirectory()
         self.addCleanup(self.temporary.cleanup)
         self.base = Path(self.temporary.name)
         self.source = self.base / "source"
@@ -236,18 +237,21 @@ class SyncTests(unittest.TestCase):
 
     def test_invalid_manifest_is_not_overwritten(self):
         manifest = self.target / sync.MANIFEST
-        for content in [b"not json", b"[]", b'{"ref":"v1.0.0"}',
+        invalid_modules = json.dumps(
+            {"ref": "v1.0.0", "commit": self.git("rev-parse", "HEAD"), "modules": None}
+        ).encode()
+        for content in [b"", b"{}", b"not json", b"[]", b'{"ref":"v1.0.0"}', invalid_modules,
                         b'{"ref":"v1.0.0","commit":"bad","modules":["general"]}']:
             manifest.write_bytes(content)
             with self.subTest(content=content), self.assertRaises(ValueError):
-                self.run_sync()
+                self.run_sync(ref="v1.0.0", modules=["general"])
             self.assertEqual(content, manifest.read_bytes())
             self.assertFalse((self.target / "AGENTS.md").exists())
 
     def test_symlink_outputs_rejected_without_changing_referent(self):
         external = self.base / "external.md"
         external.write_bytes(b"Do not overwrite\n")
-        for name in ["AGENTS.md", sync.MANIFEST]:
+        for name in ["AGENTS.md", sync.MANIFEST, sync.PENDING]:
             link = self.target / name
             link.symlink_to(external)
             with self.subTest(name=name), self.assertRaisesRegex(ValueError, "symlink"):
@@ -255,6 +259,89 @@ class SyncTests(unittest.TestCase):
             self.assertEqual(b"Do not overwrite\n", external.read_bytes())
             link.unlink()
         self.assertEqual({}, self.snapshot())
+
+    def test_local_change_during_sync_is_preserved(self):
+        self.initial()
+        agents = self.target / "AGENTS.md"
+        manifest = (self.target / sync.MANIFEST).read_bytes()
+        edited = agents.read_bytes() + b"\nNew local instructions.\n"
+        atomic_write = sync.atomic_write
+
+        def edit_before_write(path, content, expected):
+            agents.write_bytes(edited)
+            atomic_write(path, content, expected)
+
+        with patch.object(sync, "atomic_write", side_effect=edit_before_write):
+            with self.assertRaisesRegex(ValueError, "changed during synchronization"):
+                self.run_sync(modules=["python"])
+        self.assertEqual(edited, agents.read_bytes())
+        self.assertEqual(manifest, (self.target / sync.MANIFEST).read_bytes())
+        self.assertFalse((self.target / sync.PENDING).exists())
+
+    def interrupt_before_manifest(self):
+        atomic_write = sync.atomic_write
+
+        def fail_second_write(path, content, expected):
+            if path.name == sync.MANIFEST:
+                raise OSError("simulated interrupted batch")
+            atomic_write(path, content, expected)
+
+        with patch.object(sync, "atomic_write", side_effect=fail_second_write):
+            with self.assertRaisesRegex(OSError, "interrupted batch"):
+                self.run_sync(modules=["python"])
+
+    def test_interrupted_pair_requires_explicit_recovery_even_at_same_tag(self):
+        self.initial()
+        self.interrupt_before_manifest()
+        interrupted = self.snapshot()
+        self.assertIn(b"# Python", interrupted["AGENTS.md"])
+        self.assertEqual(["general", "testing"], json.loads(interrupted[sync.MANIFEST])["modules"])
+        for check in (False, True):
+            with self.assertRaisesRegex(ValueError, "Pending synchronization"):
+                self.run_sync(check=check)
+            self.assertEqual(interrupted, self.snapshot())
+        subprocess.run(
+            [sys.executable, str(self.source / "scripts/sync.py"), "--target", str(self.target), "--recover"],
+            capture_output=True, check=True,
+        )
+        self.run_sync(check=True)
+        self.assertEqual(["python"], json.loads(self.snapshot()[sync.MANIFEST])["modules"])
+        self.assertNotIn(sync.PENDING, self.snapshot())
+
+    def test_recovery_will_not_overwrite_an_edit_after_interruption(self):
+        self.initial()
+        self.interrupt_before_manifest()
+        agents = self.target / "AGENTS.md"
+        agents.write_bytes(agents.read_bytes() + b"\nLocal change after interruption.\n")
+        interrupted = self.snapshot()
+        with self.assertRaisesRegex(ValueError, "differs from the pending"):
+            self.run_sync(recover=True)
+        self.assertEqual(interrupted, self.snapshot())
+
+    def test_pending_record_excludes_another_synchronizer(self):
+        self.initial()
+        atomic_write = sync.atomic_write
+
+        def competing_write(path, content, expected):
+            with self.assertRaisesRegex(ValueError, "Pending synchronization"):
+                self.run_sync(modules=["backend"])
+            atomic_write(path, content, expected)
+
+        with patch.object(sync, "atomic_write", side_effect=competing_write):
+            self.run_sync(modules=["python"])
+        self.run_sync(check=True)
+
+    def test_legacy_overlap_warns_and_remains_composable(self):
+        stderr = io.StringIO()
+        with redirect_stderr(stderr):
+            self.initial(["delivery", "git"])
+        self.assertIn("delivery overlaps", stderr.getvalue())
+        self.assertEqual(["delivery", "git"], json.loads(self.snapshot()[sync.MANIFEST])["modules"])
+
+    def test_legacy_delivery_matches_the_frozen_release(self):
+        content = (ROOT / "modules/delivery.md").read_bytes()
+        self.assertEqual("b9bac3b7ac4d7fb40d4f6733e05626345d8a0e43a012dd31bf887d8416a603a8",
+                         hashlib.sha256(content).hexdigest())
 
     def test_nested_scope_does_not_touch_parent(self):
         (self.target / "AGENTS.md").write_bytes(b"Parent rules\n")
@@ -309,33 +396,16 @@ class SyncTests(unittest.TestCase):
                             for name in selection}
                 files = one_time_files(contents, commit, ref="v1.0.0")
                 root = files["AGENTS.md"].decode()
-                if "general" in selection:
-                    route = next(line for line in root.splitlines()
-                                 if "`docs/agent-guidance/general.md`" in line)
-                    self.assertIn("Drafting, editing, or reviewing docs and other project prose", route)
-                    guidance = files["docs/agent-guidance/general.md"].decode()
-                    for phrase in ("Replace buzzwords, hype, and vague benefits",
-                                   "Use em dashes sparingly"):
-                        self.assertIn(phrase, guidance)
-                        self.assertNotIn(phrase, root)
-                if "agent-workflow" in selection:
-                    route = next(line for line in root.splitlines()
-                                 if "`docs/agent-guidance/agent-workflow.md`" in line)
-                    self.assertIn("change reviews", route)
-                    workflow = files["docs/agent-guidance/agent-workflow.md"].decode()
-                    for phrase in ("For change reviews", "failed approaches"):
-                        self.assertIn(phrase, workflow)
-                        self.assertNotIn(phrase, root)
-                if "git" in selection:
-                    route = next(line for line in root.splitlines()
-                                 if "`docs/agent-guidance/git.md`" in line)
-                    self.assertIn("Preparing commits", route)
-                    self.assertIn("choosing/reviewing commit messages", route)
-                    guidance = files["docs/agent-guidance/git.md"].decode()
-                    for phrase in ("<type>(<optional-scope>): <imperative description>",
-                                   "`feat(api)!:`", "BREAKING CHANGE:"):
-                        self.assertIn(phrase, guidance)
-                        self.assertNotIn(phrase, root)
+                routes = {
+                    "general": "substantial documentation and project prose",
+                    "agent-workflow": "change reviews",
+                    "git": "Preparing commits",
+                }
+                for name, trigger in routes.items():
+                    if name in selection:
+                        route = next(line for line in root.splitlines()
+                                     if f"`docs/agent-guidance/{name}.md`" in line)
+                        self.assertIn(trigger, route)
                 imported = "\n".join(value.decode() for path, value in files.items()
                                      if path.endswith(".md"))
                 def bullets(text):
@@ -374,82 +444,25 @@ class SyncTests(unittest.TestCase):
             content = (ROOT / "modules" / f"{name}.md").read_text(encoding="utf-8")
             self.assertNotIn("## Task guidance", content)
         phrases = {
-            "general": ["Preserve unrelated changes", "recorded user decisions", "get approval",
-                        "For optimization requests", "smallest local diff",
-                        "Suggest out-of-scope rewrites, cleanups, or performance investigations",
-                        "start them only with explicit approval",
-                        "New architecture, configuration schemes, dependencies, files, "
-                        "or surrounding component changes require explicit approval",
-                        "reuse approval already given for that scope",
-                        "propose the smallest alternative", "obtain approval before editing beyond scope",
-                        "When asked to revert an optimization", "restore the prior design and behavior",
-                        "remove additions used solely by it", "validate the restored state",
-                        "preserve behavior, safeguards", "security limitations",
-                        "data-loss warnings", "recovery steps", "license/copyright notices",
-                        "Do not shorten agent instructions", "check affected links, anchors, and examples"],
-            "agent-workflow": ["never authority", "authorization", "required validation",
-                               "never skip required", "Claim publication",
-                               "During read-only review", "do not create, modify, or delete project files",
-                               "unless edits are authorized", "ordinary temporary/build artifacts"],
-            "compose": ["Apply these rules to changed code",
-                        "Suggest needed broader UI cleanups or rendering investigations",
-                        "start only with explicit approval",
-                        "Check affected transitions, interactions, and scrolling",
-                        "every target platform", "validate platform hosts",
-                        "new dropped frames or jank", "physical-device before/after",
-                        "same device, journeys", "release/equivalently optimized build settings",
-                        "state when effects are unmeasured",
-                        "update existing Baseline Profile generator coverage",
-                        "remind the user to regenerate it",
-                        "Report missing infrastructure"],
-            "git": ["Commit and push only", "Treat rejected pushes", "explicit permission",
-                    "Use current Git author settings", "Overriding identity or adding co-author trailers",
-                    "AI/tool attribution, or optional metadata requires explicit user approval",
-                    "check repository instructions, tooling, relevant commit history",
-                    "recorded user preferences", "Follow adopted Conventional Commits",
-                    "where no style is established", "Respect other styles",
-                    "Never replace an established style without explicit user approval",
-                    "if declined or unavailable, preserve it without repeated suggestions",
-                    "Do not rewrite historical commits merely to standardize messages",
-                    "Keep commit-style guidance advisory",
-                    "requires explicit authorization",
-                    "do not adopt SemVer, bump versions, or trigger releases",
-                    "versioning, release, and authorization rules still apply"],
-            "security": ["Never commit credentials", "Before committing or sharing",
-                         "History cleanup requires separate explicit authorization", "Deny by default",
-                         "resource-level authorization", "Never invent protocols",
-                         "Record provenance, licenses, and required notices",
-                         "use and redistribution permissions"],
-            "ci": ["require explicit permission", "no extra deployment or release authority",
-                   "unchecked branch tip", "Minimize CI permissions", "privileged publication",
-                   "never interpolated shell code", "explicit approval", "recurring CI cost increases"],
-            "release": ["only with user approval", "Increment versions only", "Before publishing",
-                        "Publish only within granted authorization", "Preserve published tags",
-                        "require explicit approval"],
-            "deployment": ["rollback", "require existing authorization",
-                           "explicit approval before enabling paid services",
-                           "read applicable operational guidance", "stop the affected change",
-                           "Resolve unknown billing impact"],
-            "backend": ["Reject unsupported inputs", "without sensitive details",
-                        "protect existing data", "verify recovery before destructive transitions",
-                        "all representation and security variants", "exposing private responses"],
-            "frontend": ["public indexable pages", "validate output and links",
-                         "never invent facts or freshness signals"],
-            "kotlin": ["every affected target and source set", "compile affected source sets",
-                       "One target's success does not establish others' compatibility"],
-            "python": ["Validate external values at runtime", "annotations do not validate data",
-                       "subprocesses with argument lists", "handle expected exit codes explicitly",
-                       "Never build shell commands from untrusted input",
-                       "Test real imports and entry points for packaging or startup changes"],
-            "testing": ["Run project-required checks", "isolated from live services/user data", "test credentials",
-                        "temporary resources", "synchronize concurrency tests",
-                        "authorization-failure", "data-loss paths", "verify migrations",
-                        "After implementing or changing an interactive feature",
-                        "browser, emulator, simulator, or physical device",
-                        "cover affected states and platforms", "inspect runtime errors",
-                        "Use a physical device", "If runtime verification is unavailable",
-                        "report what remains unverified", "do not treat compilation or unit tests as equivalent evidence",
-                        "Validate distributables", "without weakening assertions or budgets"],
+            "agent-workflow": ["instruction hierarchy", "They grant no authority",
+                               "staged, unstaged, and untracked", "Confirm authorization",
+                               "within approved boundaries", "if a required gate is unresolved"],
+            "backend": ["Verify mixed-version", "recovery before destructive changes",
+                        "Keep private responses out by default"],
+            "ci": ["untrusted contribution checks", "verified full commit SHAs", "privileged jobs"],
+            "compose": ["supported runtime test matrix", "physical-device before/after"],
+            "deployment": ["stop the affected change", "stop criteria",
+                           "require existing authorization", "explicit approval"],
+            "frontend": ["public indexable pages", "validate output and links"],
+            "general": ["Preserve unrelated changes", "supported contracts", "mixed-version behavior"],
+            "git": ["within user authorization", "all staged content", "before overwriting it"],
+            "kotlin": ["every affected target and source set", "compile affected source sets"],
+            "python": ["Validate external values at runtime", "untrusted inputs out of shell evaluation"],
+            "release": ["published identifier resolves to that revision", "granted authorization"],
+            "security": ["resource-level authorization", "Never commit credentials",
+                         "History cleanup requires separate explicit authorization"],
+            "testing": ["authorization-failure", "Validate distributables", "suitable runtime",
+                        "applicable project-required checks", "Report unavailable checks"],
         }
         for name, required in phrases.items():
             content = (ROOT / "modules" / f"{name}.md").read_text(encoding="utf-8")

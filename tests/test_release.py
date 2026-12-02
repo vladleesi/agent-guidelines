@@ -5,7 +5,7 @@ import json
 from pathlib import Path
 import subprocess
 import unittest
-from unittest.mock import patch
+from unittest.mock import call, patch
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -13,6 +13,18 @@ spec = importlib.util.spec_from_file_location("guideline_release", ROOT / "scrip
 release = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(release)
 COMMIT = "a" * 40
+OLDER = "b" * 40
+TAG = "v1.0.1"
+NOTES = "- Keep literal $values and `code`.\n"
+REPO = "owner/repo"
+
+
+def release_record(tag=TAG, *, draft=False, body=NOTES):
+    return {"tag_name": tag, "draft": draft, "body": body, "prerelease": False}
+
+
+def tag_ref(commit=COMMIT):
+    return json.dumps([{"ref": f"refs/tags/{TAG}", "object": {"type": "commit", "sha": commit}}])
 
 
 class ReleaseTests(unittest.TestCase):
@@ -27,60 +39,100 @@ class ReleaseTests(unittest.TestCase):
             with self.subTest(first=first), self.assertRaises(ValueError):
                 release.release_notes(text)
 
-    @patch.object(release.subprocess, "run")
+    @patch.object(release, "run")
     def test_published_release_on_later_page_is_unchanged(self, run):
-        run.return_value.stdout = json.dumps([[], [{"tag_name": "v1.0.1", "draft": False}]])
-        message = release.publish("v1.0.1", "- Notes.\n", "owner/repo", COMMIT)
-        self.assertIn("already published", message)
-        self.assertEqual(1, run.call_count)
+        run.side_effect = [json.dumps([[], [release_record()]]), tag_ref()]
+        self.assertIn("already published", release.publish(TAG, NOTES, REPO, COMMIT))
+        self.assertEqual(2, run.call_count)
 
-    @patch.object(release.subprocess, "run")
+    @patch.object(release, "run")
     def test_draft_requires_review(self, run):
-        run.return_value.stdout = json.dumps([[{"tag_name": "v1.0.1", "draft": True}]])
+        run.return_value = json.dumps([[release_record(draft=True)]])
         with self.assertRaisesRegex(ValueError, "unfinished draft"):
-            release.publish("v1.0.1", "- Notes.\n", "owner/repo", COMMIT)
+            release.publish(TAG, NOTES, REPO, COMMIT)
         self.assertEqual(1, run.call_count)
 
-    @patch.object(release.subprocess, "run")
+    @patch.object(release, "run")
     def test_api_failure_does_not_attempt_publication(self, run):
         run.side_effect = subprocess.CalledProcessError(1, ["gh", "api"], stderr="API unavailable")
         with self.assertRaises(subprocess.CalledProcessError):
-            release.publish("v1.0.1", "- Notes.\n", "owner/repo", COMMIT)
+            release.publish(TAG, NOTES, REPO, COMMIT)
         self.assertEqual(1, run.call_count)
 
-    @patch.object(release.subprocess, "run")
-    def test_conflicting_unpublished_tag_is_not_reused(self, run):
-        run.side_effect = [subprocess.CompletedProcess([], 0, "[[]]"),
-                           subprocess.CompletedProcess([], 0, "b" * 40 + "\n")]
-        with self.assertRaisesRegex(ValueError, "another commit"):
-            release.publish("v1.0.1", "- Notes.\n", "owner/repo", COMMIT)
-        self.assertEqual(2, run.call_count)
-
-    @patch.object(release.subprocess, "run")
-    def test_tag_inspection_errors_do_not_look_like_missing_tags(self, run):
-        run.side_effect = [subprocess.CompletedProcess([], 0, "[[]]"),
-                           subprocess.CompletedProcess([], 128, "")]
-        with self.assertRaisesRegex(ValueError, "Cannot inspect"):
-            release.publish("v1.0.1", "- Notes.\n", "owner/repo", COMMIT)
-        self.assertEqual(2, run.call_count)
-
-    @patch.object(release.subprocess, "run")
-    def test_new_release_targets_checked_commit_with_exact_notes(self, run):
-        notes = "- Keep literal $values and `code`.\n"
-        for tag_status in [subprocess.CompletedProcess([], 1, ""),
-                           subprocess.CompletedProcess([], 0, COMMIT + "\n")]:
-            with self.subTest(existing_tag=tag_status.returncode):
+    @patch.object(release, "run")
+    def test_conflicting_remote_tags_are_rejected_even_if_already_published(self, run):
+        for existing in ([], [release_record()]):
+            with self.subTest(existing=existing):
                 run.reset_mock()
-                run.side_effect = [subprocess.CompletedProcess([], 0, "[[]]"), tag_status,
-                                   subprocess.CompletedProcess([], 0, "https://example.com/release\n")]
-                message = release.publish("v1.0.1", notes, "owner/repo", COMMIT)
+                run.side_effect = [json.dumps([existing]), tag_ref(OLDER)]
+                with self.assertRaisesRegex(ValueError, "Remote tag"):
+                    release.publish(TAG, NOTES, REPO, COMMIT)
+                self.assertEqual(2, run.call_count)
+
+    @patch.object(release, "run")
+    def test_changed_published_notes_are_rejected(self, run):
+        run.return_value = json.dumps([[release_record(body="- Other notes.")]])
+        with self.assertRaisesRegex(ValueError, "differs from the checked changelog"):
+            release.publish(TAG, NOTES, REPO, COMMIT)
+        self.assertEqual(1, run.call_count)
+
+    @patch.object(release, "run")
+    def test_exact_annotated_tag_is_peeled(self, run):
+        run.side_effect = [
+            json.dumps([
+                {"ref": f"refs/tags/{TAG}-other", "object": {"type": "commit", "sha": OLDER}},
+                {"ref": f"refs/tags/{TAG}", "object": {"type": "tag", "sha": OLDER}},
+            ]),
+            json.dumps({"object": {"type": "commit", "sha": COMMIT}}),
+        ]
+        self.assertEqual(COMMIT, release.remote_tag_commit(REPO, TAG))
+        run.assert_called_with("gh", "api", f"repos/{REPO}/git/tags/{OLDER}")
+
+    @patch.object(release, "run")
+    def test_new_release_targets_checked_commit_with_exact_notes(self, run):
+        for existing_tag in (False, True):
+            with self.subTest(existing_tag=existing_tag):
+                run.reset_mock()
+                tag_setup = [tag_ref()] if existing_tag else ["[]", ""]
+                run.side_effect = ["[[]]", *tag_setup, tag_ref(), "https://example.com/release\n",
+                                   json.dumps(release_record()), tag_ref()]
+                message = release.publish(TAG, NOTES, REPO, COMMIT)
                 self.assertEqual("https://example.com/release", message)
-                command = run.call_args.args[0]
-                self.assertEqual(COMMIT, command[command.index("--target") + 1])
-                self.assertEqual("v1.0.1", command[3])
-                path = Path(command[command.index("--notes-file") + 1])
-                self.assertEqual(notes, path.read_text(encoding="utf-8"))
-                self.assertTrue(run.call_args.kwargs["check"])
+                create_ref = call("gh", "api", "--method", "POST", f"repos/{REPO}/git/refs",
+                                  "-f", f"ref=refs/tags/{TAG}", "-f", f"sha={COMMIT}")
+                self.assertEqual(not existing_tag, create_ref in run.call_args_list)
+                self.assertIn(call("gh", "release", "create", TAG, "--repo", REPO, "--verify-tag",
+                                   "--title", TAG, "--notes-file", "-", input_text=NOTES), run.call_args_list)
+
+    @patch.object(release, "run")
+    def test_newer_release_stays_latest_and_post_publish_tag_must_match(self, run):
+        run.side_effect = [json.dumps([[release_record("v1.1.0")]]), tag_ref(), tag_ref(),
+                           "https://example.com/release", json.dumps(release_record()), tag_ref(OLDER)]
+        with self.assertRaisesRegex(ValueError, "does not match checked commit"):
+            release.publish(TAG, NOTES, REPO, COMMIT)
+        self.assertIn("--latest=false", run.call_args_list[3].args)
+
+    @patch.object(release, "run")
+    def test_remote_movement_after_ref_creation_stops_publication(self, run):
+        run.side_effect = ["[[]]", "[]", "", tag_ref(OLDER)]
+        with self.assertRaisesRegex(ValueError, "does not match checked commit"):
+            release.publish(TAG, NOTES, REPO, COMMIT)
+        self.assertEqual(4, run.call_count)
+
+    @patch.object(release, "run")
+    def test_push_plans_release_only_for_a_new_version(self, run):
+        previous = "## 1.0.0 — 2026-10-24\n\n- Old.\n"
+        current = f"## 1.0.1 — 2026-10-25\n\n{NOTES}\n{previous}"
+        for changelog, expected in [(current, (TAG, NOTES)), (previous, None)]:
+            run.side_effect = [COMMIT, changelog, "100644 blob SHA\tCHANGELOG.md", previous]
+            self.assertEqual(expected, release.planned_release(OLDER, COMMIT))
+        run.side_effect = [COMMIT, previous.replace("- Old.", "- Changed."),
+                           "100644 blob SHA\tCHANGELOG.md", previous]
+        with self.assertRaisesRegex(ValueError, "choose a higher version"):
+            release.planned_release(OLDER, COMMIT)
+        run.side_effect = [OLDER]
+        with self.assertRaisesRegex(ValueError, "Checkout does not match"):
+            release.planned_release(OLDER, COMMIT)
 
 
 if __name__ == "__main__":

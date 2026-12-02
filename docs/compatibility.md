@@ -1,15 +1,16 @@
 # Instruction discovery
 
-Checked against official documentation on 2026-10-25. Discovery is different from
-compliance: an instruction file is not a security boundary.
+Discovery describes how guidance reaches an agent. Enforce permissions and
+secrets isolation through the execution environment. Vendor documentation was
+reviewed on 2026-12-02. Verify the deployed version and settings.
 
 | Agent/interface | Automatic discovery and scope | Referenced task guidance |
 | --- | --- | --- |
 | [Codex](https://learn.chatgpt.com/docs/agent-configuration/agents-md) | Builds the Git-root-to-working-directory chain at session start; without a project root, checks only the working directory. At each level, `AGENTS.override.md` precedes `AGENTS.md`, then configured fallbacks. | Ordinary Markdown links do not extend that chain. Explicitly read relevant task files and deeper instructions before work there, even when starting at root. |
-| [Claude Code](https://code.claude.com/docs/en/memory#agentsmd) | Since v2.1.277, defaults to ancestor/current `AGENTS.md` when no project `CLAUDE.md`, `.claude/CLAUDE.md`, or `CLAUDE.local.md` takes priority. Nested AGENTS load on a Read-tool access where local Claude files do not supersede them. Settings/version can disable this. | `@path` imports expand eagerly, including within AGENTS; they do not save context. Use explicit reads for deferred guidance. |
-| [Cursor Agent](https://cursor.com/docs/rules#agentsmd) | Root AGENTS plus nested AGENTS when working with files in that directory or descendants; more specific instructions take precedence. | File mentions are read with tools when needed, not inlined. Explicit routing is still needed. Rules do not apply to Cursor Tab. |
-| [Copilot CLI](https://docs.github.com/en/copilot/how-tos/copilot-cli/customize-copilot/add-custom-instructions) | Discovers AGENTS at root, working directory, intermediate directories, and directories along affected file paths. Combines applicable files without a general precedence order. Inspect with `/instructions`. | Use explicit local reads, not an assumed portable Markdown import. Resolve contradictory project rules during integration. |
-| [Copilot in VS Code](https://code.visualstudio.com/docs/agent-customization/custom-instructions) | Behavior depends on the selected harness. Local harness settings `chat.useAgentsMdFile` and `chat.useNestedAgentsMdFiles` enable nested discovery; relevant files can then be loaded by the agent. | Check instruction diagnostics and actual reads for that harness, not just the existence of files. |
+| [Claude Code](https://code.claude.com/docs/en/memory#agentsmd) | Since v2.1.277, follows its Project instructions setting. By default it reads ancestor/current `AGENTS.md` and `.claude/AGENTS.md` if no project Claude instruction file takes priority. Nested discovery can depend on a Read-tool access. Check `/memory` on versions that list direct AGENTS loads. | `@path` imports expand eagerly. Use explicit reads for deferred guidance. |
+| [Cursor Agent](https://prod.cursor.com/docs/release-notes) | Vendor release notes confirm nested AGENTS loading on edits and file creation. Verify discovery, scope, and timing in the deployed interface, especially in multi-root and cloud workflows. | Use explicit task routes and verify reads before affected actions. |
+| [Copilot CLI](https://docs.github.com/en/copilot/how-tos/copilot-cli/customize-copilot/add-custom-instructions) | Combines applicable instruction files. Inspect the discovered files with `/instructions` and resolve precedence conflicts locally. | The CLI supports eager `@relative-path` imports. Use explicit local reads for deferred, portable guidance. |
+| [Copilot in VS Code](https://code.visualstudio.com/docs/agent-customization/custom-instructions) | Instruction types and combination behavior depend on the selected harness. Check the current harness's diagnostics. | Verify actual reads for the selected harness. |
 
 For other Copilot surfaces, check the [support matrix](https://docs.github.com/en/copilot/reference/custom-instructions-support).
 GitHub.com Chat and some IDE/review interfaces use `.github/copilot-instructions.md`
@@ -45,7 +46,7 @@ must remain discoverable too. If that cannot be established, keep the applicable
 guidance inline. A plain link, model assertion, or successful sync check alone is
 not evidence of a file read.
 
-Actual local check: Codex CLI 0.164.0 `debug prompt-input` in temporary repositories
+Actual local check: Codex CLI 0.173.0 `debug prompt-input` in temporary repositories
 included root instructions from root, root plus nested instructions from the nested
 working directory, and no contents from an ordinary referenced task Markdown file.
 This tested prompt construction without a model call, not autonomous routing or

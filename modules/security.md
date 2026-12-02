@@ -8,11 +8,11 @@
 - Enforce authentication and resource-level authorization on the trusted server
   across all transports for protected operations. Deny by default; client UI,
   CORS, and hidden endpoints cannot authorize access.
-- Never commit credentials. Keep secrets and private data out of client bundles,
-  URLs, logs, CI output, errors, and public artifacts. Use established secret
-  management, protected runtime config, least privilege, limited lifetimes where
-  supported, and redacted diagnostics. Access only task-required secrets; do not
-  rely on automatic log masking.
+- Never commit credentials. Keep secrets and private data within authorized
+  boundaries, including tool calls and uploads. Keep them out of URLs, client
+  bundles, logs, errors, and public artifacts. Use established secret management,
+  protected runtime config, least privilege, and limited lifetimes where supported.
+  Access only task-required secrets and verify redaction before sharing.
 - Before committing or sharing, review changed/staged content for secrets, private
   contacts/identifiers, internal config, and unintended disclosures. Include affected
   config/environment files, docs, fixtures, logs, and generated artifacts;
@@ -27,9 +27,9 @@
 - Match browser defenses to threats: safe DOM sinks, restricted content policy,
   secure cookie attributes, CSRF protection, and deliberate authenticated-response
   caching. Browser storage is not a secret vault.
-- Use supported dependencies and ecosystem lockfiles/constraints. Before adoption
-  or upgrades, review transitive changes, advisories, install scripts, provenance,
-  platform support, and licenses.
+- Use supported dependencies and the ecosystem's lock or constraint workflow.
+  Review material resolved changes, advisories, install hooks, source identity,
+  platform support, and licenses before adoption or upgrades.
 - Record provenance, licenses, and required notices for copied code, fonts, icons,
   assets, and data using existing project mechanisms. Verify intended use and
   redistribution permissions; the project license need not cover third-party work.

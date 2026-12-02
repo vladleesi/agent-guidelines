@@ -25,9 +25,9 @@
   compatible fixes. Record material changes in `CHANGELOG.md`.
 - Separate changelog entries into `### Reusable agent guidelines` and
   `### Repository updates`; omit empty sections.
-- The first dated changelog entry supplies the release version/notes. CI creates
-  its tag and GitHub Release only after all checks pass on that `main` commit.
-  Never move published tags or replace release notes; use a new version.
+- A main push introducing a higher first changelog version is a release candidate.
+  Publish from its checked tip and verify the remote tag. Retry the original run.
+  Never move published tags or replace release notes. Use a new version.
 - Use one README shell version variable for checkout paths, clone refs, and sync
   refs; update it with the prompt pin. Use the release being prepared, or the
   latest published stable release for stale-example fixes. No version bump for

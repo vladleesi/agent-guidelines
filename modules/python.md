@@ -3,8 +3,9 @@
 ## Core
 
 - Validate external values at runtime; annotations do not validate data.
-- Invoke subprocesses with argument lists; handle expected exit codes explicitly.
-  Never build shell commands from untrusted input.
+- Invoke executables directly with argument lists by default and handle expected
+  exit codes explicitly. Keep untrusted inputs out of shell evaluation, including
+  through wrappers or batch files.
 - Test real imports and entry points for packaging or startup changes.
 
 ## Task guidance

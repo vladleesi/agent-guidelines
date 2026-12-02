@@ -2,20 +2,15 @@
 
 ## Core
 
-- Apply these rules to changed code. Suggest needed broader UI cleanups or rendering
-  investigations (profiling, tracing, overdraw, device benchmarks); start only with
-  explicit approval.
-- Check affected transitions, interactions, and scrolling beyond previews on
-  every target platform; validate platform hosts when integration changes.
-  Treat new dropped frames or jank in affected journeys as regressions.
+- Apply these rules to changed code. Get approval before broadening scope for
+  unrelated UI cleanup or rendering investigation.
+- Exercise affected interactions, transitions, and scrolling on the project's
+  supported runtime test matrix. Validate platform hosts when integration changes.
+  Report missing runtime evidence and investigate material jank regressions.
 - Base Android rendering-performance claims on physical-device before/after
   comparisons with the same device, journeys, and release/equivalently optimized build
   settings. Debug/emulator timings do not establish production performance;
   state when effects are unmeasured.
-- When adding an Android primary screen or changing a main browsing journey,
-  update existing Baseline Profile generator coverage as needed and remind the
-  user to regenerate it. Report missing infrastructure; do not assume Compose's
-  library profile covers application journeys.
 
 ## Task guidance
 
@@ -30,32 +25,24 @@
 - Reuse theme tokens (including spacing/shapes), resources, and components. Lay
   out by available constraints; account for text scaling, localization, input
   methods, and window insets rather than device labels/assumed sizes.
-- Provide accessible semantics, actions, focus, and adequate interaction targets.
-  Verify keyboard, pointer, and touch on relevant platforms; accessibility varies.
-- Give the app background one owner, normally the root scaffold; add opaque screen
-  backgrounds only for different colors. Remove backgrounds, `Surface` fills, and
-  container colors duplicating parent fills. On Android, clear redundant window
-  backgrounds with `window.setBackgroundDrawable(null)` after `setContent` only
-  with opaque Compose root coverage through transitions and inset handling.
-- Use lazy layouts for large/unbounded collections, stable unique `key`s, and
-  `contentType`s matching reusable item structures; use ordinary layouts for small
-  fixed groups. For expensive items, use `LazyLayoutCacheWindow` only where all
-  affected targets support it; start about one viewport ahead/behind and tune
-  against frame timings/memory. Isolate experimental APIs/opt-ins in one small helper.
-- Prepare immutable UI models in state holders; sort, map, format, and parse outside
-  composition. Hoist constant shapes, brushes, and collections or `remember` with
-  correct keys; do not memoize compiler-handled lambdas. Honor stability contracts;
-  never hide mutable state with stability annotations.
+- Verify affected semantics, actions, focus, and interaction targets. Exercise
+  relevant input methods and assistive technology when semantics or announcements change.
+- Use lazy layouts where collections need virtualization. Use stable unique keys
+  for moving items and content types for heterogeneous structures. Tune supported
+  cache windows against representative frame timing and memory. Scope opt-ins narrowly.
+- Move costly repeated work out of composition or cache it with correct inputs.
+  Check compiler settings before adding memoization. Honor stability contracts.
 - Defer scroll/animation/pointer reads to layout/draw lambdas (`Modifier.offset { }`,
   `graphicsLayer { }`, `drawBehind { }`) when composition does not need them. Use
   derived state when composition decisions change less often than inputs:
   `derivedStateOf`, or `computedStateOf` for cheap derivations where supported.
-- Give wrapper layouts a layout purpose. Constrain images before loading to decode
-  at display size; reuse the project's loader/caching and change keys only with content.
+- Keep wrappers that serve a layout or semantics purpose. Size image requests for
+  the display and preserve the loader's variant, freshness, and cache key contracts.
 - Prefer existing modifiers; implement custom behavior with `Modifier.Node` over
   `Modifier.composed`. Avoid unnecessary offscreen rendering in scrolling content
   (large translucent layers, blur, shadows, `CompositingStrategy.Offscreen`).
-- In approved Android rendering investigations, use overdraw overlay, frame
-  statistics, and traces. Aim for one or two total draws in ordinary content areas.
-  Interleave repeated runs; separate UI-thread, RenderThread, and compositor waits
-  before attributing missed frames. GPU rendering bars are not GPU execution time.
+- During Android rendering investigations, use matched runs and traces to attribute
+  slow frames. Use overdraw as a diagnostic. Remove redundant fills only when visual
+  coverage remains correct through startup, transitions, and insets.
+- When a changed application journey affects the existing Baseline Profile
+  workflow, update its coverage and regenerate the profile, or report the gap.
