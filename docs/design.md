@@ -135,6 +135,10 @@ headings do not defer loading. Upstream checks and updates are never automatic.
   modules, keep shared modules at the parent, and verify actual working-directory
   discovery. Each target has its own pin and `--check`. Use the one-time recipe for
   operation-based routing.
+- Every sync, `--check`, and `--measure` run reports `AGENTS.md` lines, split into
+  the shared block and local text. `--max-lines N` fails when the whole file, which
+  is loaded on every task, would exceed N lines; a sync then writes nothing.
+  Without the option, exit status is unchanged.
 
 ### Release publication
 

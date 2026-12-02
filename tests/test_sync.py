@@ -471,6 +471,64 @@ class SyncTests(unittest.TestCase):
                 with self.subTest(module=name, safeguard=phrase):
                     self.assertIn(phrase, " ".join(core.split()))
 
+    def test_size_is_reported_and_max_lines_is_opt_in(self):
+        agents = self.target / "AGENTS.md"
+        agents.write_bytes(b"# Local\n\nRule.\n")
+        message = self.run_sync(ref="v1.0.0", modules=["general"])
+        total = len(agents.read_bytes().splitlines())
+        self.assertIn(f"AGENTS.md: {total} lines (shared block {total - 4}, local 4)", message)
+        self.assertIn(f"AGENTS.md: {total} lines", self.run_sync(check=True))
+        self.assertIn(f"AGENTS.md: {total} lines", self.run_sync(check=True, max_lines=total))
+        before = self.snapshot()
+        with self.assertRaisesRegex(ValueError, f"{total} lines.*exceeds --max-lines {total - 1}"):
+            self.run_sync(check=True, max_lines=total - 1)
+        with self.assertRaisesRegex(ValueError, "exceeds --max-lines"):
+            self.run_sync(modules=["general", "testing"], max_lines=total)
+        self.assertEqual(before, self.snapshot())
+        for invalid in (0, -1, True, "10"):
+            with self.subTest(max_lines=invalid), self.assertRaisesRegex(ValueError, "positive integer"):
+                self.run_sync(check=True, max_lines=invalid)
+        self.assertEqual(before, self.snapshot())
+
+    def test_default_check_ignores_size(self):
+        agents = self.target / "AGENTS.md"
+        agents.write_bytes(b"".join(b"- Local rule %d.\n" % i for i in range(2000)))
+        self.initial()
+        self.assertIn("Instructions match the pinned release", self.run_sync(check=True))
+        result = subprocess.run([sys.executable, str(self.source / "scripts/sync.py"),
+                                 "--target", str(self.target), "--check"], capture_output=True)
+        self.assertEqual(0, result.returncode)
+
+    def test_measure_reads_one_time_imports_without_writing(self):
+        agents = self.target / "AGENTS.md"
+        with self.assertRaisesRegex(ValueError, "Nothing to measure"):
+            self.run_sync(measure=True)
+        agents.write_bytes(b"# Project\r\n\r\n- Rule.\r\n")
+        (self.target / sync.PENDING).write_bytes(b"left alone")
+        before = self.snapshot()
+        self.assertEqual("AGENTS.md: 3 lines (no shared block)", self.run_sync(measure=True))
+        self.assertEqual("AGENTS.md: 3 lines (no shared block)",
+                         self.run_sync(measure=True, max_lines=3))
+        with self.assertRaisesRegex(ValueError, "exceeds --max-lines 2"):
+            self.run_sync(measure=True, max_lines=2)
+        for options in ({"ref": "v1.0.0"}, {"modules": ["git"]}, {"check": True}):
+            with self.subTest(options=options), self.assertRaisesRegex(ValueError, "--measure accepts"):
+                self.run_sync(measure=True, **options)
+        agents.write_bytes(b"text " + sync.START + b"\n" + sync.END + b"\n")
+        with self.assertRaisesRegex(ValueError, "own lines"):
+            self.run_sync(measure=True)
+        agents.write_bytes(before["AGENTS.md"])
+        self.assertEqual(before, self.snapshot())
+        command = [sys.executable, str(self.source / "scripts/sync.py"), "--target", str(self.target),
+                   "--measure"]
+        for value in ("0", "-3", "abc", "１"):
+            with self.subTest(value=value):
+                self.assertEqual(2, subprocess.run(command + ["--max-lines", value],
+                                                   capture_output=True).returncode)
+        failed = subprocess.run(command + ["--max-lines", "2"], capture_output=True)
+        self.assertEqual(1, failed.returncode)
+        self.assertIn(b"exceeds --max-lines 2", failed.stderr)
+
     def test_operational_selections_include_only_requested_modules_in_order(self):
         selections = [["git"], ["git", "ci", "release"], ["git", "ci", "deployment"],
                       list(OPERATIONAL_MODULES)]

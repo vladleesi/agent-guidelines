@@ -127,7 +127,8 @@ To update a maintained integration, clone the desired release and run its
 synchronizer with `--target /path/to/project --ref vX.Y.Z`. It reuses the saved
 module selection; `--modules ...` replaces it. Review and commit the generated diff.
 
-Add `--check` to detect drift offline without writing. A saved tag/commit pin
+Add `--check` to detect drift offline without writing. Each run reports
+`AGENTS.md` lines; `--max-lines N` fails above that limit. A saved tag/commit pin
 rejects movement of that tag. For interrupted writes, see
 [sync recovery](docs/design.md#maintained-synchronization).
 

@@ -40,13 +40,10 @@ def read_output(path: Path) -> bytes | None:
     return path.read_bytes() if path.exists() else None
 
 
-def replace_block(original: bytes, block: bytes) -> bytes:
-    """Preserve every byte outside a single, correctly delimited managed block."""
+def block_span(original: bytes) -> tuple[int, int] | None:
+    """Locate a single, correctly delimited managed block, if present."""
     if START not in original and END not in original:
-        separator = b"" if not original or original.endswith(b"\n\n") else (
-            b"\n" if original.endswith(b"\n") else b"\n\n"
-        )
-        return original + separator + block + b"\n"
+        return None
     if original.count(START) != 1 or original.count(END) != 1:
         raise ValueError("AGENTS.md must have one matching pair of managed markers")
     start = original.index(START)
@@ -60,7 +57,33 @@ def replace_block(original: bytes, block: bytes) -> bytes:
         raise ValueError("End marker must be on its own line")
     if original[end:] and not original[end:].startswith((b"\n", b"\r\n")):
         raise ValueError("End marker must be on its own line")
+    return start, end
+
+
+def replace_block(original: bytes, block: bytes) -> bytes:
+    """Preserve every byte outside a single, correctly delimited managed block."""
+    span = block_span(original)
+    if span is None:
+        separator = b"" if not original or original.endswith(b"\n\n") else (
+            b"\n" if original.endswith(b"\n") else b"\n\n"
+        )
+        return original + separator + block + b"\n"
+    start, end = span
     return original[:start] + block + original[end:]
+
+
+def size_report(content: bytes, max_lines: int | None) -> str:
+    """Report always-loaded AGENTS.md lines; enforce the limit only when one is given."""
+    total = len(content.splitlines())
+    span = block_span(content)
+    if span is None:
+        report = f"AGENTS.md: {total} lines (no shared block)"
+    else:
+        shared = len(content[span[0]:span[1]].splitlines())
+        report = f"AGENTS.md: {total} lines (shared block {shared}, local {total - shared})"
+    if max_lines is not None and total > max_lines:
+        raise ValueError(f"{report} exceeds --max-lines {max_lines}; route narrow rules to task files")
+    return report
 
 
 def compose(ref: str, commit: str, modules: list[str]) -> bytes:
@@ -140,17 +163,30 @@ def sync(
     modules: list[str] | None = None,
     check: bool = False,
     recover: bool = False,
+    measure: bool = False,
+    max_lines: int | None = None,
 ) -> str:
     if not target.is_dir():
         raise ValueError(f"Target directory does not exist: {target}")
+    if max_lines is not None and (isinstance(max_lines, bool) or not isinstance(max_lines, int)
+                                  or max_lines < 1):
+        raise ValueError("--max-lines must be a positive integer")
     agents_path = target / "AGENTS.md"
+    if measure:
+        if ref is not None or modules is not None or check or recover:
+            raise ValueError("--measure accepts only --target and --max-lines")
+        content = read_output(agents_path)
+        if content is None:
+            raise ValueError(f"Nothing to measure: {agents_path} does not exist")
+        return size_report(content, max_lines)
     manifest_path = target / MANIFEST
     pending_path = target / PENDING
     pending_bytes = read_output(pending_path)
     if pending_bytes is not None and not recover:
         raise ValueError(f"Pending synchronization in {pending_path}; inspect both files and use --recover")
-    if recover and (pending_bytes is None or ref is not None or modules is not None or check):
-        raise ValueError("--recover requires a pending synchronization and no ref, modules, or check")
+    if recover and (pending_bytes is None or ref is not None or modules is not None or check
+                    or max_lines is not None):
+        raise ValueError("--recover requires a pending synchronization and no ref, modules, check, or max-lines")
 
     original = read_output(agents_path)
     manifest_bytes = read_output(manifest_path)
@@ -186,9 +222,10 @@ def sync(
             raise ValueError(f"Synchronization started during check: {pending_path}")
         if changed:
             raise ValueError("Out of sync: " + ", ".join(changed))
-        return "Instructions match the pinned release"
+        return "Instructions match the pinned release\n" + size_report(outputs[0][2], max_lines)
+    report = size_report(outputs[0][2], max_lines)
     if not changed and not recover:
-        return "Instructions already up to date"
+        return "Instructions already up to date\n" + report
 
     if recover:
         expected = pending["outputs"]
@@ -221,7 +258,13 @@ def sync(
             pending_path.unlink()
         raise
     pending_path.unlink()
-    return "Updated " + ", ".join(changed) if changed else "Synchronization recovered"
+    return ("Updated " + ", ".join(changed) if changed else "Synchronization recovered") + "\n" + report
+
+
+def positive_int(value: str) -> int:
+    if not value.isascii() or not value.isdigit() or int(value) < 1:
+        raise argparse.ArgumentTypeError("expected a positive integer")
+    return int(value)
 
 
 def main():
@@ -231,9 +274,14 @@ def main():
     parser.add_argument("--modules", nargs="+", help="Module names in composition order; defaults to saved selection")
     parser.add_argument("--check", action="store_true", help="Report drift without writing")
     parser.add_argument("--recover", action="store_true", help="Finish a pending synchronization")
+    parser.add_argument("--measure", action="store_true",
+                        help="Report AGENTS.md size without a release, manifest, or writes")
+    parser.add_argument("--max-lines", type=positive_int, metavar="N",
+                        help="Fail when AGENTS.md would exceed N lines; sizes are always reported")
     args = parser.parse_args()
     try:
-        print(sync(args.target.resolve(), args.ref, args.modules, args.check, args.recover))
+        print(sync(args.target.resolve(), args.ref, args.modules, args.check, args.recover,
+                   args.measure, args.max_lines))
     except (ValueError, OSError) as error:
         parser.exit(1, f"error: {error}\n")
 
