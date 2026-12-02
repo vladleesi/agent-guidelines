@@ -245,7 +245,8 @@ lower cost or improved adherence to routing.
   The Conventional Commits FAQ splits commits that fit more than one type.
   [Google's small-change guidance](https://google.github.io/eng-practices/review/developer/small-cls.html)
   calls about 100 lines usually reasonable and 1,000 usually too large, and splits
-  by layer; the `git` threshold sits between them.
+  by layer; the `git` threshold sits between them. [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
+  collects upcoming changes under `Unreleased` until release.
 - Validate byte preservation, routes, and release identity with deterministic
   tests. Evaluate behavior with paired tasks using the same tool permissions and
   project fixtures. Compare inline and routed guidance on discovery before action,

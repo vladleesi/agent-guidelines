@@ -6,6 +6,9 @@
   Introduce/change them or release automation only with user approval; suggest absent
   conventions only with a relevant, briefly explained benefit. Increment versions
   only under existing policy or explicit authorization.
+- Keep release work out of ordinary changes: add changelog entries under
+  `Unreleased` and change versions only in a dedicated release commit, unless project
+  policy explicitly requires per-change versions. Propose `Unreleased` if absent.
 - Before publishing, verify project-required checks and artifacts for the intended
   release revision. Verify that the published identifier resolves to that revision.
 - Publish only within granted authorization. Preserve published tags, notes, and

@@ -64,7 +64,7 @@ standalone imports for narrower tasks.
 | [security](modules/security.md) | Trust boundaries, secrets, privacy, dependencies, third-party rights |
 | [git](modules/git.md) | Commit conventions and size, pushes, authorization, history safety |
 | [ci](modules/ci.md) | Checks, failure investigation, workflow security and costs |
-| [release](modules/release.md) | Versioning, changelogs, tags, publication safeguards |
+| [release](modules/release.md) | Versioning, `Unreleased` changelogs, tags, publication safeguards |
 | [deployment](modules/deployment.md) | Hosting, infrastructure, rollback, cloud costs |
 | [kotlin](modules/kotlin.md) | Kotlin, coroutines, Android, Multiplatform |
 | [compose](modules/compose.md) | State, effects, lifecycle, adaptive UI, rendering performance |
