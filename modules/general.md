@@ -4,9 +4,10 @@
 
 - Preserve unrelated changes and out-of-scope behavior; update affected callers,
   configuration, and docs without incidental rewrites or upgrades.
-- Follow project conventions and recorded decisions. Revisit them when new
-  requirements or evidence change correctness or risk. Get approval for project-wide
-  convention changes and material scope expansion.
+- Follow project conventions and recorded decisions, including rejected directions.
+  Reopen one only on request or when new requirements or evidence change correctness
+  or risk; name the change. Check recorded context before asking what it answers.
+  Get approval for project-wide convention changes and material scope expansion.
 - Identify callers and supported contracts before changing public APIs, commands,
   configuration, events, or persisted formats. Preserve supported old inputs and
   mixed-version behavior, or follow an approved migration with verification and
@@ -25,8 +26,10 @@
 
 ## Task guidance
 
-- Record lasting decisions in existing instructions/docs; create no files for
-  trivial preferences.
+- When a lasting decision is made or a direction rejected, record it with the
+  reason in the project's decision record, not only in chat; propose one (e.g.,
+  `docs/decisions.md`) if none exists. Keep agent instructions to rules and pointers.
+  Create no files for trivial preferences.
 - Name parameters/properties by content (`snapshotJson`, `gameId`); document
   sources or formats the name does not convey. Use clear control flow; explain
   non-obvious constraints rather than syntax.
