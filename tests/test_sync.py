@@ -534,6 +534,27 @@ class SyncTests(unittest.TestCase):
         self.assertEqual(1, failed.returncode)
         self.assertIn(b"exceeds --max-lines 2", failed.stderr)
 
+    def test_recipe_overhead_and_example_core_stay_within_budget(self):
+        names = sorted(p.stem for p in (ROOT / "modules").glob("*.md") if p.stem != "delivery")
+        contents = {name: (ROOT / "modules" / f"{name}.md").read_text(encoding="utf-8")
+                    for name in names}
+        root = one_time_files(contents, "0" * 40)["AGENTS.md"].decode()
+        first_core = root.index("\n\n" + contents[names[0]].splitlines()[0] + "\n")
+        # Header and routing count toward the 100-line project budget.
+        self.assertLessEqual(len(root[:first_core].splitlines()), 35)
+        readme = (ROOT / "README.md").read_text(encoding="utf-8")
+        examples = re.findall(r"^\*\*(.+?):\*\* `([a-z -]+)`$", readme, flags=re.M)
+        self.assertGreaterEqual(len(examples), 2)
+        for label, selection in examples:
+            core = []
+            for name in selection.split():
+                content = contents[name]
+                core.append(content.splitlines()[0] + "\n\n" + content.split(
+                    "## Core\n", 1)[1].split("## Task guidance", 1)[0].strip())
+            with self.subTest(example=label):
+                # Revisit the instruction budget before this guard is relaxed.
+                self.assertLessEqual(len("\n\n".join(core).splitlines()), 200)
+
     def test_operational_selections_include_only_requested_modules_in_order(self):
         selections = [["git"], ["git", "ci", "release"], ["git", "ci", "deployment"],
                       list(OPERATIONAL_MODULES)]

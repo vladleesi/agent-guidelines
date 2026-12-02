@@ -1,5 +1,40 @@
 # Changelog
 
+## 1.14.0 — 2026-12-02
+
+### Reusable agent guidelines
+
+- Add an optional `product` module: check the roadmap and current milestone before
+  feature or creative work, flag off-milestone requests without refusing them, and
+  collect constraints, references, an avoid-list, and selection criteria before
+  offering design options.
+- Record decisions and rejected directions in a decision record rather than chat,
+  and reopen them only on request or changed evidence (`general`).
+- Split large commits by layer, commit regenerated artifacts separately, and match
+  the commit type to the whole diff (`git`). Regenerate Baseline Profiles in their
+  own commit (`compose`).
+- Default to `Unreleased` changelog entries with version changes only in dedicated
+  release commits; per-change versions remain available as explicit project policy
+  (`release`).
+- Recommend screenshot or visual regression tests for frequently changed shared UI
+  across themes and sizes (`compose`, `frontend`).
+- Move secret-rotation advice, provenance records, and scanner selection from
+  `security` Core to a routed task section. Exposure reporting, history-cleanup
+  authorization, and honest scanner results stay in Core.
+
+### Repository updates
+
+- Add an instruction budget: about 100 lines of project rules plus routing per
+  loaded file, reported alongside imported Core size as a target, not a limit.
+  Revisit it and budget total loaded lines instead if a README example selection
+  imports more than about 200 Core lines or an agent misses a loaded rule because
+  of context crowding.
+- `sync.py` reports `AGENTS.md` lines on every run, adds read-only `--measure` for
+  one-time imports, and adds opt-in `--max-lines N`. Default `--check` exit status,
+  CLI options, manifests, and markers remain compatible.
+- Route the new `security` and `product` task files, update the import prompt and
+  release pins, and refresh context measurements.
+
 ## 1.13.0 — 2026-12-02
 
 ### Reusable agent guidelines

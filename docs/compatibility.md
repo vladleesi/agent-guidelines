@@ -36,6 +36,8 @@ hard limit. Its current documentation specifies a 4 MiB skip threshold and separ
 character limits for on-demand files; these are different from auto-memory limits.
 Cursor and Copilot's linked guidance establishes no shared 32 KiB project budget.
 Use the actual interface's limits and diagnostics, not an agent-independent size cap.
+The [instruction budget](design.md#instruction-budget) is a recommended target for
+project rules and routing that the import report shows, not a limit.
 
 For the [one-time layout](design.md#task-based-loading), confirm root discovery and
 observe explicit reads before a representative code, CI, release, and infrastructure

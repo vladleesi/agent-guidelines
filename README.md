@@ -12,7 +12,7 @@ Ask the agent working in your project:
 
 ```text
 Import relevant rules from https://github.com/vladleesi/agent-guidelines
-at v1.13.0 as a one-time, self-contained addition to this repository.
+at v1.14.0 as a one-time, self-contained addition to this repository.
 
 1. Inspect instructions and discovery. Use agent-workflow for the default safety
    baseline and select specialist modules for the repository's work.
@@ -30,7 +30,9 @@ at v1.13.0 as a one-time, self-contained addition to this repository.
    selected module's Core section in the applicable AGENTS.md; put Task guidance
    in local docs/agent-guidance/<module>.md files with explicit read-before-work
    routes. Preserve project architecture, commands, restrictions, and scope.
-   Use full inline instructions if file reads or discovery are unavailable.
+   Keep project rules plus routing near 100 lines per loaded file; route narrow
+   project rules per "Instruction budget". Use full inline instructions if file
+   reads or discovery are unavailable.
 
 4. Preserve imported bullets verbatim by default. Keep every distinct local
    requirement, scope, and exception. When authorized to resolve conflicts by
@@ -42,8 +44,10 @@ at v1.13.0 as a one-time, self-contained addition to this repository.
    release/deployment effects. Add adapters only as needed; no eager task imports.
 
 6. Compare retained imports with pinned source; check for lost local requirements,
-   missing routes/files, and duplicate rules. Run git diff --check. Report core and
-   task sizes, overrides, removed duplicates, conflicts, discovery checks/limits.
+   missing routes/files, and duplicate rules. Run git diff --check and the release's
+   scripts/sync.py --target . --measure --max-lines <imported Core lines + 100>.
+   Report imported Core, project rules + routing, and task-file lines, overrides,
+   removed duplicates, conflicts, and discovery checks/limits.
 ```
 
 Review the instructions, discovery files, and notices. Commit them within project
@@ -106,7 +110,7 @@ Set it as `guidelines_commit`. From your project's root:
 ```sh
 (
   set -eu
-  guidelines_ref=v1.13.0
+  guidelines_ref=v1.14.0
   : "${guidelines_commit:?Set guidelines_commit to the verified full release SHA}"
   guidelines_dir=$(mktemp -d "${TMPDIR:-/tmp}/agent-guidelines-$guidelines_ref.XXXXXX")
 

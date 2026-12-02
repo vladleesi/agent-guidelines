@@ -44,8 +44,9 @@ Use Agent workflow Core as the default repository-wide safety baseline. Narrow
 standalone imports are supported and cover only the selected modules.
 
 1. Keep selected **Core** rules and existing project architecture, commands, critical
-   conventions, decisions, restrictions, and overrides in applicable automatically
-   discovered files. Never defer Core rules or broaden scope to reduce size.
+   conventions, restrictions, and overrides in applicable automatically discovered
+   files. Never defer Core rules or broaden scope to reduce size. Route narrow
+   project rules as described in [Instruction budget](#instruction-budget).
 2. Put each selected **Task guidance** section, with its module title, in ordinary
    local Markdown, normally `docs/agent-guidance/<module>.md`. Reuse suitable existing
    documentation locations; keep each retained bullet once and create no empty files.
@@ -90,6 +91,26 @@ authorization, cost, and required-verification safeguards for each selected modu
 including when used alone. Commit messages, CI tuning, and SemVer mechanics use task routes.
 Compare imported rules with the pin. Record approved local rewrites and verify
 their effective scope and safeguards.
+
+### Instruction budget
+
+Aim for at most **100 lines of project-specific rules plus routing text** in each
+automatically loaded file. Imported Core is measured and reported separately. The
+target is a recommendation shown in the import report, not a limit; see
+[size limits](compatibility.md#limits-and-verification).
+
+- Keep a project rule in the loaded file only if it applies to most tasks or
+  protects safety, authorization, or required checks.
+- Move rules for one tool, file type, workflow, or exception (for example, badge
+  formatting or a single CI exception) to a routed task file.
+- Keep decisions in the project's decision record; instructions hold rules and pointers.
+- Measure the final file with `scripts/sync.py --target . --measure --max-lines N`,
+  where N is the imported Core lines plus 100. `--measure` reads no release or
+  manifest and writes nothing.
+
+Revisit this target, and budget total loaded lines instead, if a README example
+selection imports more than about 200 Core lines or an agent misses a loaded rule
+because of context crowding.
 
 Use nested `AGENTS.md` instead of a task-file copy only where all supported workflows
 discover the directory scope; retain root routes for agents started elsewhere.
@@ -200,18 +221,20 @@ owner for new rules; removing it requires a future major release.
 
 ## Context measurements
 
-These fixtures use the same module selection in each layout at v1.13.0. The source
-of the 13 recommended modules totals 24,888 UTF-8 bytes, down from 28,829 at v1.12.0.
+These fixtures use the same module selection in each layout at v1.14.0. The source
+of the 14 recommended modules totals 27,358 UTF-8 bytes, up from 24,888 at v1.13.0
+with the `product` module and new task guidance.
 
-| Selection | Inline root bytes | Core + Task root bytes | Core + all Task bytes |
-| --- | ---: | ---: | ---: |
-| Git | 2,023 | 1,854 | 2,410 |
-| Kotlin/Compose library | 19,603 | 12,188 | 20,783 |
-| Python service | 19,026 | 13,421 | 20,167 |
-| All 13 recommended modules | 25,372 | 14,732 | 26,825 |
+| Selection | Inline root bytes | Core + Task root bytes | Core + all Task bytes | Core + Task root lines | Imported Core lines |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Git | 2,540 | 1,854 | 2,927 | 36 | 16 |
+| Kotlin/Compose app | 21,819 | 12,527 | 23,232 | 197 | 168 |
+| Python service | 20,132 | 13,333 | 21,408 | 208 | 180 |
+| All 14 recommended modules | 27,843 | 15,071 | 29,529 | 241 | 209 |
 
 Inline counts are the `scripts/sync.py` output for an empty target. Core + Task
-counts use `one_time_files` in `tests/test_sync.py`. The counts exclude
+counts use `one_time_files` in `tests/test_sync.py`; imported Core lines include
+module titles and exclude the header and routing. The counts exclude
 project and global instructions, the license text, and tool framing. Read overhead,
 cache behavior, and context compaction depend on the agent. Use Inline for small
 selections. For larger selections, verify actual task reads before attributing
