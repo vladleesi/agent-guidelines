@@ -2,13 +2,15 @@
 
 - Keep reusable rules in `modules/`. This file governs this repository only;
   never generate it into consumer instructions.
-- Give each rule one owning module. Keep modules independently usable without
-  implicit imports or required companions. Split only for practical reuse.
+- Give each rule one owning module. Agent workflow Core is the required baseline
+  and sole owner of shared safeguards; other modules assume it, depend on nothing
+  else, and do not repeat it. Split only for practical reuse.
 - Keep security, authorization, and required-verification safeguards in Core.
   Task guidance needs explicit read-before-work routes; headings alone do not
   control loading. Validate placement and coverage when changing either section.
 - Write direct, observable rules. Remove agent defaults unless they address a
-  demonstrated failure or useful engineering constraint.
+  demonstrated failure or useful engineering constraint; cite that failure in
+  `docs/design.md`. Prefer the tools in `docs/enforcement.md` over instruction text.
 - Exclude project commands, infrastructure, personal details, and vendor
   adapters from modules. Verify technical claims against current primary
   sources.
@@ -19,7 +21,8 @@
   docs-only changes, review affected links/examples. Run `git diff --check`
   before delivery.
 - Treat module names, CLI options, manifest fields, and managed markers as
-  public interfaces; document migrations for incompatible changes.
+  public interfaces; document migrations for incompatible changes. Removing or
+  weakening a safeguard is incompatible.
 - Version the collection together with immutable `vMAJOR.MINOR.PATCH` tags from
   `v1.0.0`: MAJOR for incompatibility, MINOR for compatible additions, PATCH for
   compatible fixes. Record material changes in `CHANGELOG.md`.

@@ -19,7 +19,8 @@ MANIFEST = ".agent-guidelines.json"
 PENDING = ".agent-guidelines.pending"
 RELEASE = re.compile(r"v(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)", re.ASCII)
 MODULE = re.compile(r"[a-z][a-z0-9-]*", re.ASCII)
-DELIVERY_REPLACEMENTS = {"git", "ci", "release", "deployment"}
+BASELINE = "agent-workflow"
+REMOVED = {"delivery": "git ci release deployment"}
 
 
 def git(*args: str) -> bytes:
@@ -99,6 +100,9 @@ def compose(ref: str, commit: str, modules: list[str]) -> bytes:
     for name in modules:
         if not isinstance(name, str) or not MODULE.fullmatch(name):
             raise ValueError(f"Invalid module name: {name!r}")
+        if not git("ls-tree", "--name-only", commit, "--", f"modules/{name}.md").strip():
+            hint = f"; select {REMOVED[name]} instead" if name in REMOVED else ""
+            raise ValueError(f"Module {name!r} is not in the selected release{hint}")
         content = git("show", f"{commit}:modules/{name}.md").decode("utf-8").strip()
         if not content.startswith("# ") or START.decode() in content or END.decode() in content:
             raise ValueError(f"Invalid module content: {name}")
@@ -208,10 +212,10 @@ def sync(
             modules if modules is not None else saved.get("modules"),
             saved,
         )
-    selection = set(pin["modules"])
-    if "delivery" in selection and selection & DELIVERY_REPLACEMENTS:
-        print("warning: delivery overlaps the selected Git, CI, release, or deployment guidance", file=sys.stderr)
     block = compose(pin["ref"], pin["commit"], pin["modules"])
+    if pin["modules"][0] != BASELINE:
+        print(f"warning: select {BASELINE} first; other modules assume its Core safeguards",
+              file=sys.stderr)
     outputs = [
         (agents_path, original, replace_block(original or b"", block)),
         (manifest_path, manifest_bytes, encoded_json(pin)),

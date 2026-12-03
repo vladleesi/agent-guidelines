@@ -12,10 +12,10 @@ Ask the agent working in your project:
 
 ```text
 Import relevant rules from https://github.com/vladleesi/agent-guidelines
-at v1.15.0 as a one-time, self-contained addition to this repository.
+at v2.0.0 as a one-time, self-contained addition to this repository.
 
-1. Inspect instructions and discovery. Use agent-workflow for the default safety
-   baseline and select specialist modules for the repository's work.
+1. Inspect instructions and discovery. Select agent-workflow first as the required
+   safety baseline, then specialist modules for the repository's work.
    Change only instruction-related files and attribution/license notices. Rewrite
    only locally maintained instructions; preserve global, organization-managed,
    generated, and unrelated instructions unless explicitly authorized. Preserve
@@ -57,13 +57,14 @@ maintained workflow below.
 
 ## 🧩 Pick your modules
 
-Use `agent-workflow` for a new repository-wide baseline. Modules also work as
-standalone imports for narrower tasks.
+`agent-workflow` is the required baseline. It owns the shared safeguards:
+untrusted input, user work, scope, authorization, secrets, check integrity, and
+honest reporting. Other modules add domain rules and assume it.
 
 | Module | Covers |
 | --- | --- |
-| [general](modules/general.md) | Conventions, decisions, code, docs, published sites, other project prose |
-| [agent-workflow](modules/agent-workflow.md) | Exploration, tools, required validation, completion |
+| [agent-workflow](modules/agent-workflow.md) | Required baseline: authority, user work, scope, approvals, checks, reporting |
+| [general](modules/general.md) | Conventions, decisions, contracts, error handling, docs and project prose |
 | [product](modules/product.md) | Roadmap and milestone checks, design and creative briefs |
 | [testing](modules/testing.md) | Focused checks and behavioral tests |
 | [security](modules/security.md) | Trust boundaries, secrets, privacy, dependencies, third-party rights |
@@ -77,14 +78,14 @@ standalone imports for narrower tasks.
 | [python](modules/python.md) | Types, resources, async, tooling |
 | [frontend](modules/frontend.md) | Browser UI, accessibility, production assets |
 
-**Kotlin/Compose app:** `general agent-workflow product kotlin compose testing security git ci release`
+**Kotlin/Compose app:** `agent-workflow general product kotlin compose testing security git ci release`
 
-**Python service:** `general agent-workflow python backend testing security git ci release deployment`
+**Python service:** `agent-workflow general python backend testing security git ci release deployment`
 
-For website delivery, add `git ci deployment`. A Git-only import can use
-just `git`. The deprecated [delivery](modules/delivery.md) module remains available
-for existing selections. Prefer the replacements for new imports and see the
-[optional migration](docs/design.md#replacing-the-legacy-delivery-module).
+For website delivery, add `git ci deployment`. A Git-only import uses
+`agent-workflow git`. v2.0.0 removed the deprecated `delivery` module; see
+[migrating to v2](docs/design.md#migrating-to-v2). Back the rules with tools where
+possible: see [enforcement](docs/enforcement.md).
 
 Selection chooses coverage; placement determines context. The one-time workflow
 uses [task-based loading](docs/design.md#task-based-loading). Nested `AGENTS.md`
@@ -110,7 +111,7 @@ Set it as `guidelines_commit`. From your project's root:
 ```sh
 (
   set -eu
-  guidelines_ref=v1.15.0
+  guidelines_ref=v2.0.0
   : "${guidelines_commit:?Set guidelines_commit to the verified full release SHA}"
   guidelines_dir=$(mktemp -d "${TMPDIR:-/tmp}/agent-guidelines-$guidelines_ref.XXXXXX")
 
@@ -120,7 +121,7 @@ Set it as `guidelines_commit`. From your project's root:
   test "$(git -C "$guidelines_dir" rev-parse "refs/tags/$guidelines_ref^{commit}")" = "$guidelines_commit"
   python3 "$guidelines_dir/scripts/sync.py" \
     --target . --ref "$guidelines_ref" \
-    --modules general agent-workflow frontend testing security git ci deployment
+    --modules agent-workflow general frontend testing security git ci deployment
 )
 ```
 

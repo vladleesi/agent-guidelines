@@ -2,13 +2,12 @@
 
 ## Core
 
-- For CI verification, inspect checks and report status. For CI fixing, investigate,
-  fix, validate locally, then push and monitor within authorization until checks
-  pass or a meaningful blocker prevents progress. Force-pushes, published-history
-  rewrites, and branch-protection bypasses require explicit permission; CI grants
-  no extra deployment or release authority.
-- Check pull requests and each published/deployed revision. Where practical, build
-  once and promote the checked artifact; never substitute an unchecked branch tip
+- For CI verification, inspect checks and report status. For CI fixing,
+  investigate, fix, validate locally, then push and monitor within authorization
+  until checks pass or a blocker remains. CI tasks grant no deployment or release
+  authority.
+- Check pull requests and each published or deployed revision; build once and
+  promote the checked artifact where practical, never relying on an unchecked tip
   or another commit's status.
 - Minimize CI permissions and secrets; separate untrusted contribution checks from
   privileged publication. Never execute untrusted checkouts or artifacts with
@@ -16,9 +15,8 @@
 - Pass untrusted event values as data arguments or quoted environment variables
   without shell evaluation or ambiguous option parsing. Disable unneeded persisted
   checkout credentials.
-- Pin external actions and reusable workflows to verified full commit SHAs in
-  every job. Review their source and update diffs.
-- Get explicit approval for new paid CI services or recurring CI cost increases.
+- Pin actions and reusable workflows to verified full commit SHAs in every job;
+  update them through reviewed automated pull requests and review source diffs.
 
 ## Task guidance
 

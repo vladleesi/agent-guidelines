@@ -1,6 +1,5 @@
 """Exercise preservation, failure safety, and real Git release composition offline."""
 
-import hashlib
 import importlib.util
 import io
 import json
@@ -82,6 +81,10 @@ class SyncTests(unittest.TestCase):
         source_patch = patch.object(sync, "SOURCE", self.source)
         source_patch.start()
         self.addCleanup(source_patch.stop)
+        self.stderr = io.StringIO()
+        capture = redirect_stderr(self.stderr)
+        capture.__enter__()
+        self.addCleanup(capture.__exit__, None, None, None)
 
     def git(self, *args):
         return subprocess.check_output(["git", "-C", str(self.source), *args], stderr=subprocess.PIPE).decode().strip()
@@ -98,24 +101,6 @@ class SyncTests(unittest.TestCase):
 
     def snapshot(self):
         return {p.name: p.read_bytes() for p in self.target.iterdir() if p.is_file()}
-
-    def delivery_releases(self):
-        """Create legacy and split-module release fixtures without upstream access."""
-        folder = self.source / "modules"
-        split = {name: (folder / f"{name}.md").read_bytes() for name in OPERATIONAL_MODULES}
-        for name in split:
-            (folder / f"{name}.md").unlink()
-        legacy = (folder / "delivery.md").read_bytes()
-        (folder / "delivery.md").write_bytes(legacy)
-        self.git("add", "--all", "modules")
-        self.commit("Legacy delivery fixture")
-        self.git("tag", "v1.1.1")
-        for name, content in split.items():
-            (folder / f"{name}.md").write_bytes(content)
-        self.git("add", "--all", "modules")
-        self.commit("Split delivery fixture")
-        self.git("tag", "v1.2.0")
-        return legacy
 
     def test_selection_pin_and_idempotence(self):
         self.initial()
@@ -331,17 +316,31 @@ class SyncTests(unittest.TestCase):
             self.run_sync(modules=["python"])
         self.run_sync(check=True)
 
-    def test_legacy_overlap_warns_and_remains_composable(self):
-        stderr = io.StringIO()
-        with redirect_stderr(stderr):
-            self.initial(["delivery", "git"])
-        self.assertIn("delivery overlaps", stderr.getvalue())
-        self.assertEqual(["delivery", "git"], json.loads(self.snapshot()[sync.MANIFEST])["modules"])
+    def test_removed_module_fails_with_migration_hint_before_writes(self):
+        self.initial()
+        before = self.snapshot()
+        with self.assertRaisesRegex(ValueError, "'delivery'.*select git ci release deployment"):
+            self.run_sync(modules=["agent-workflow", "delivery"])
+        self.assertEqual(before, self.snapshot())
+        manifest = self.target / sync.MANIFEST
+        saved = json.loads(manifest.read_bytes())
+        manifest.write_bytes(sync.encoded_json({**saved, "modules": ["delivery", "testing"]}))
+        edited = self.snapshot()
+        for check in (False, True):
+            with self.subTest(check=check), self.assertRaisesRegex(ValueError, "git ci release deployment"):
+                self.run_sync(check=check)
+            self.assertEqual(edited, self.snapshot())
 
-    def test_legacy_delivery_matches_the_frozen_release(self):
-        content = (ROOT / "modules/delivery.md").read_bytes()
-        self.assertEqual("b9bac3b7ac4d7fb40d4f6733e05626345d8a0e43a012dd31bf887d8416a603a8",
-                         hashlib.sha256(content).hexdigest())
+    def test_selection_without_leading_baseline_warns_and_still_composes(self):
+        self.initial(["general", "agent-workflow"])
+        self.assertIn("select agent-workflow first", self.stderr.getvalue())
+        self.stderr.seek(0)
+        self.stderr.truncate()
+        self.run_sync(modules=["agent-workflow", "general"])
+        self.run_sync(check=True)
+        self.assertEqual("", self.stderr.getvalue())
+        self.assertEqual(["agent-workflow", "general"],
+                         json.loads(self.snapshot()[sync.MANIFEST])["modules"])
 
     def test_nested_scope_does_not_touch_parent(self):
         (self.target / "AGENTS.md").write_bytes(b"Parent rules\n")
@@ -356,7 +355,7 @@ class SyncTests(unittest.TestCase):
         subprocess.run(["git", "clone", "--quiet", "--branch", "v1.0.0", "--depth", "1",
                         self.source.as_uri(), str(clone)], capture_output=True, check=True)
         command = [sys.executable, str(clone / "scripts/sync.py"), "--target", str(self.target)]
-        subprocess.run(command + ["--ref", "v1.0.0", "--modules", "general", "agent-workflow",
+        subprocess.run(command + ["--ref", "v1.0.0", "--modules", "agent-workflow", "general",
                                   "frontend", "testing", "security", "git", "ci", "deployment"],
                        capture_output=True, check=True)
         before = self.snapshot()
@@ -378,12 +377,11 @@ class SyncTests(unittest.TestCase):
             self.run_sync(check=True)
 
     def test_one_time_placement_preserves_every_pinned_rule_and_routes_all_task_files(self):
-        names = sorted(p.stem for p in (self.source / "modules").glob("*.md")
-                       if p.stem != "delivery")
-        selections = [names, ["delivery"], *([name] for name in names),
-                      ["general", "agent-workflow", "product", "kotlin", "compose", "testing",
+        names = sorted(p.stem for p in (self.source / "modules").glob("*.md"))
+        selections = [names, *([name] for name in names),
+                      ["agent-workflow", "general", "product", "kotlin", "compose", "testing",
                        "security", "git", "ci", "release"],
-                      ["general", "agent-workflow", "python", "backend", "testing",
+                      ["agent-workflow", "general", "python", "backend", "testing",
                        "security", "git", "ci", "release", "deployment"]]
         for selection in selections:
             with self.subTest(selection=selection):
@@ -441,34 +439,39 @@ class SyncTests(unittest.TestCase):
                     for path in paths:
                         self.assertEqual(files[path], (nested.parents[1] / path).read_bytes())
 
-    def test_critical_rules_stay_in_core_without_companion_modules(self):
+    def test_critical_rules_stay_in_core(self):
         content = (ROOT / "modules/deployment.md").read_text(encoding="utf-8")
         self.assertNotIn("## Task guidance", content)
         phrases = {
-            "agent-workflow": ["instruction hierarchy", "They grant no authority",
-                               "staged, unstaged, and untracked", "Confirm authorization",
-                               "within approved boundaries", "if a required gate is unresolved"],
-            "backend": ["Verify mixed-version", "recovery before destructive changes",
-                        "Keep private responses out by default"],
-            "ci": ["untrusted contribution checks", "verified full commit SHAs", "every job"],
+            "agent-workflow": ["instruction hierarchy", "they grant no authority",
+                               "your own permissions", "staged, unstaged, and untracked",
+                               "git reset --hard", "force pushes", "smallest change",
+                               "Confirm authorization", "freeze", "within approved boundaries",
+                               "Never make a check pass by weakening it",
+                               "Claim a check passed only if you ran it",
+                               "while a required check is unresolved"],
+            "backend": ["unknown-field", "Verify mixed-version", "recovery before destructive changes",
+                        "Never edit or delete a migration", "Keep private responses out by default"],
+            "ci": ["untrusted contribution checks", "full commit SHAs in every job"],
             "compose": ["supported runtime test matrix", "physical-device before/after"],
-            "deployment": ["stop the affected change", "stop criteria",
-                           "require existing authorization", "explicit approval"],
+            "deployment": ["stop that change", "stop criteria", "show the plan or diff"],
             "frontend": ["public indexable pages", "validate output and links"],
-            "general": ["Preserve unrelated changes", "supported contracts", "mixed-version behavior"],
-            "git": ["within user authorization", "all staged content", "before overwriting it"],
+            "general": ["recorded decisions", "supported contracts", "mixed-version behavior",
+                        "successful-looking defaults", "copyright and license notices", "add no unsupported claims"],
+            "git": ["within user authorization", "all staged content", "attribution policy"],
             "kotlin": ["every affected target and source set", "compile affected source sets"],
             "python": ["Validate external values at runtime", "untrusted inputs out of shell evaluation"],
             "product": ["outside the current milestone", "proceed unless the user redirects"],
-            "release": ["published identifier resolves to that revision", "granted authorization",
-                        "release process expects"],
+            "release": ["release process expects", "published identifier resolves",
+                        "granted authorization"],
             "security": ["resource-level authorization", "Never commit credentials",
-                         "locations without values",
+                         "locations without values", "revoking or rotating",
                          "History cleanup requires separate explicit authorization",
-                         "never suppress findings to pass CI"],
-            "testing": ["authorization-failure", "Validate distributables", "suitable runtime",
-                        "applicable project-required checks", "Report unavailable checks"],
+                         "official registry", "never suppress findings to pass CI"],
+            "testing": ["authorization failures", "Validate distributables", "suitable runtime",
+                        "Report unavailable checks"],
         }
+        self.assertCountEqual(phrases, [p.stem for p in (ROOT / "modules").glob("*.md")])
         for name, required in phrases.items():
             content = (ROOT / "modules" / f"{name}.md").read_text(encoding="utf-8")
             core = content.split("## Core\n", 1)[1].split("## Task guidance", 1)[0]
@@ -535,7 +538,7 @@ class SyncTests(unittest.TestCase):
         self.assertIn(b"exceeds --max-lines 2", failed.stderr)
 
     def test_recipe_overhead_and_example_core_stay_within_budget(self):
-        names = sorted(p.stem for p in (ROOT / "modules").glob("*.md") if p.stem != "delivery")
+        names = sorted(p.stem for p in (ROOT / "modules").glob("*.md"))
         contents = {name: (ROOT / "modules" / f"{name}.md").read_text(encoding="utf-8")
                     for name in names}
         root = one_time_files(contents, "0" * 40)["AGENTS.md"].decode()
@@ -546,6 +549,8 @@ class SyncTests(unittest.TestCase):
         examples = re.findall(r"^\*\*(.+?):\*\* `([a-z -]+)`$", readme, flags=re.M)
         self.assertGreaterEqual(len(examples), 2)
         for label, selection in examples:
+            with self.subTest(example=label):
+                self.assertEqual(sync.BASELINE, selection.split()[0])
             core = []
             for name in selection.split():
                 content = contents[name]
@@ -553,7 +558,24 @@ class SyncTests(unittest.TestCase):
                     "## Core\n", 1)[1].split("## Task guidance", 1)[0].strip())
             with self.subTest(example=label):
                 # Revisit the instruction budget before this guard is relaxed.
-                self.assertLessEqual(len("\n\n".join(core).splitlines()), 200)
+                self.assertLessEqual(len("\n\n".join(core).splitlines()), 175)
+
+    def test_core_rules_have_one_owner(self):
+        """Flag near-duplicate Core bullets across modules; the baseline owns shared safeguards."""
+        stop = {"the", "and", "or", "a", "an", "to", "of", "in", "for", "with", "on", "only",
+                "when", "as", "by", "be", "not", "do", "it", "its", "that", "is", "are"}
+        bullets = []
+        for path in sorted((ROOT / "modules").glob("*.md")):
+            core = path.read_text(encoding="utf-8").split("## Core\n", 1)[1].split(
+                "## Task guidance", 1)[0]
+            for bullet in re.findall(r"^- .*?(?=\n- |\Z)", core, flags=re.M | re.S):
+                words = set(re.findall(r"[a-z]+", bullet.lower())) - stop
+                bullets.append((path.stem, bullet.split("\n", 1)[0], words))
+        for (first, line, words), (second, other, more) in (
+                (a, b) for i, a in enumerate(bullets) for b in bullets[i + 1:]):
+            if first != second:
+                with self.subTest(first=line, second=other):
+                    self.assertLess(len(words & more) / len(words | more), 0.35)
 
     def test_operational_selections_include_only_requested_modules_in_order(self):
         selections = [["git"], ["git", "ci", "release"], ["git", "ci", "deployment"],
@@ -571,65 +593,6 @@ class SyncTests(unittest.TestCase):
                 manifest = json.loads((self.target / sync.MANIFEST).read_bytes())
                 self.assertEqual(selection, manifest["modules"])
                 self.run_sync(check=True)
-
-    def test_delivery_pin_and_selection_survive_minor_upgrade(self):
-        legacy = self.delivery_releases()
-        agents = self.target / "AGENTS.md"
-        prefix, suffix = b"# Local\r\nKeep before.\r\n", b"\r\n# Local suffix\r\nKeep after.\r\n"
-        agents.write_bytes(prefix)
-        self.run_sync(ref="v1.1.1", modules=["general", "delivery", "testing"])
-        agents.write_bytes(agents.read_bytes() + suffix)
-        before = self.snapshot()
-        self.assertIn(legacy.strip(), before["AGENTS.md"])
-        self.assertEqual(legacy, (self.source / "modules/delivery.md").read_bytes())
-        self.run_sync()
-        self.run_sync(check=True)
-        self.assertEqual(before, self.snapshot())
-
-        with self.assertRaisesRegex(ValueError, "Out of sync"):
-            self.run_sync(ref="v1.2.0", check=True)
-        self.assertEqual(before, self.snapshot())
-        self.run_sync(ref="v1.2.0")
-        self.assertIn(legacy.strip(), agents.read_bytes())
-        self.assertTrue(agents.read_bytes().startswith(prefix))
-        self.assertTrue(agents.read_bytes().endswith(suffix))
-        manifest = json.loads((self.target / sync.MANIFEST).read_bytes())
-        self.assertEqual(["general", "delivery", "testing"], manifest["modules"])
-        self.assertEqual("v1.2.0", manifest["ref"])
-        self.run_sync(check=True)
-
-        selection = ["general", *OPERATIONAL_MODULES, "testing"]
-        self.run_sync(ref="v1.2.0", modules=selection)
-        updated = agents.read_bytes()
-        self.assertTrue(updated.startswith(prefix))
-        self.assertTrue(updated.endswith(suffix))
-        self.assertNotIn(legacy.strip(), updated)
-        for name in OPERATIONAL_MODULES:
-            self.assertIn((ROOT / "modules" / f"{name}.md").read_bytes().strip(), updated)
-        manifest = json.loads((self.target / sync.MANIFEST).read_bytes())
-        self.assertEqual({"ref": "v1.2.0", "commit": self.git("rev-parse", "v1.2.0"),
-                          "modules": selection}, manifest)
-        after = self.snapshot()
-        self.run_sync()
-        self.run_sync(check=True)
-        self.assertEqual(after, self.snapshot())
-        agents.write_bytes(updated.replace(b"# Git operations", b"# Edited Git operations"))
-        drifted = self.snapshot()
-        with self.assertRaisesRegex(ValueError, "Out of sync"):
-            self.run_sync(check=True)
-        self.assertEqual(drifted, self.snapshot())
-
-    def test_minor_upgrade_without_delivery_preserves_saved_selection(self):
-        self.delivery_releases()
-        self.run_sync(ref="v1.1.1", modules=["general", "testing"])
-        self.run_sync(ref="v1.2.0")
-        manifest = json.loads((self.target / sync.MANIFEST).read_bytes())
-        self.assertEqual(["general", "testing"], manifest["modules"])
-        body = (self.target / "AGENTS.md").read_bytes()
-        for name in OPERATIONAL_MODULES:
-            heading = (ROOT / "modules" / f"{name}.md").read_bytes().splitlines()[0]
-            self.assertNotIn(heading, body)
-        self.run_sync(check=True)
 
 
 if __name__ == "__main__":

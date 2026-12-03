@@ -2,18 +2,16 @@
 
 ## Core
 
-- Inspect and follow versioning, tag, release, changelog, and publication conventions.
-  Introduce/change them or release automation only with user approval; suggest absent
-  conventions only with a relevant, briefly explained benefit. Increment versions
-  only under existing policy or explicit authorization.
+- Inspect and follow versioning, tag, release, changelog, and publication
+  conventions. Change them or release automation only with user approval, and
+  increment versions only under existing policy or explicit authorization.
 - Add changelog entries the way the project's release process expects: an
   `Unreleased` section, fragment files, or none when a tool generates the
   changelog from commits. Change versions only as that process requires.
-- Before publishing, verify project-required checks and artifacts for the intended
-  release revision. Verify that the published identifier resolves to that revision.
+- Before publishing, verify required checks and artifacts for the release
+  revision, and verify that the published identifier resolves to it.
 - Publish only within granted authorization. Preserve published tags, notes, and
   assets; correct via a new release unless explicitly authorized to change history.
-  New paid publication services or recurring cost increases require explicit approval.
 
 ## Task guidance
 
@@ -21,5 +19,3 @@
   MAJOR for incompatible changes, MINOR for compatible additions/deprecations,
   PATCH for compatible fixes. Reset lower components on MAJOR/MINOR increments;
   `0.y.z` offers no stable API guarantee. Document user-visible changes and migrations.
-- Where the project uses SemVer pre-releases, apply the leading-zero restriction
-  to numeric pre-release identifiers. Build metadata does not affect precedence.

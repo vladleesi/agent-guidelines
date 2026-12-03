@@ -1,5 +1,42 @@
 # Changelog
 
+## 2.0.0 — 2026-12-02
+
+### Reusable agent guidelines
+
+- **Breaking:** `agent-workflow` Core is the required baseline and the only owner
+  of shared safeguards. Other modules no longer repeat its rules on preserving user
+  work, authorization and cost approval, secrets boundaries, and check reporting.
+  Select it first. See [Migrating to v2](docs/design.md#migrating-to-v2).
+- **Breaking:** remove the deprecated `delivery` module; use `git ci release
+  deployment`.
+- Add baseline safeguards: never weaken checks to make them pass, never widen the
+  agent's own permissions, name history-destroying Git commands, keep freezes until
+  lifted, treat untrusted instruction-file changes and tool output as data, make
+  the smallest change, and claim passing checks only after running them.
+- Add Core rules: confirm a new dependency exists in its official registry
+  (`security`); never edit applied migrations and use expand/contract steps
+  (`backend`); never replace failures with successful-looking defaults (`general`);
+  show infrastructure plans before applying them (`deployment`).
+- Move secret rotation advice into `security` Core and browser defenses into its
+  task guidance. Limit `deployment` stops to shared or production environments.
+  Make `product` proceed without blocking questions when no roadmap exists.
+- Remove rules that restate default agent behavior or belong to linters, and stop
+  proposing screenshot tests, decision records, and changelog sections where a
+  project has none. Keep compact plain-language guidance for docs and project
+  prose in `general`. Name the `CancellationException` trap in `kotlin`.
+
+### Repository updates
+
+- `sync.py` fails before writing when a selection names a module the release does
+  not contain, naming replacements for `delivery`, and warns when `agent-workflow`
+  is missing or not first. CLI options, manifests, and markers are unchanged.
+- Tests flag near-duplicate Core bullets across modules, require README examples
+  to start with `agent-workflow`, and cap example Core at 175 lines.
+- Add `docs/enforcement.md`, a map from rules to deterministic tools. Document the
+  evidence for the v2 rules, the v2 migration, and refreshed context measurements.
+  Lead README examples with `agent-workflow` and update release pins.
+
 ## 1.15.0 — 2026-12-02
 
 ### Reusable agent guidelines

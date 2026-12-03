@@ -35,13 +35,12 @@ script, or upstream checkout.
 
 **Inline:** keep full selected modules in applicable automatically discovered
 instruction files. Use this for small selections or when dependable root discovery
-and local file reads cannot be established. Modules without placement sections,
-including legacy `delivery`, stay inline.
+and local file reads cannot be established.
 
 **Core + Task:** use for larger one-time imports with verified discovery and local
 file reads. Headings describe placement. The host controls what loads and when.
-Use Agent workflow Core as the default repository-wide safety baseline. Narrow
-standalone imports are supported and cover only the selected modules.
+Agent workflow Core is the required baseline; other modules assume it and do
+not repeat its safeguards.
 
 1. Keep selected **Core** rules and existing project architecture, commands, critical
    conventions, restrictions, and overrides in applicable automatically discovered
@@ -66,7 +65,7 @@ guidance is unavailable, pause the affected action and report the gap.
 
 | Work | Read first |
 | --- | --- |
-| Design or dependency decisions, behavioral changes, or substantial documentation and project prose | `docs/agent-guidance/general.md` |
+| Design or dependency decisions, optimization, reverts, behavioral changes, or substantial documentation and project prose | `docs/agent-guidance/general.md` |
 | Complex investigations, change reviews, or interruptible work | `docs/agent-guidance/agent-workflow.md` |
 | Changed behavior, test design, packaging, or integration risks | `docs/agent-guidance/testing.md` |
 | Kotlin, Gradle, Android, or Multiplatform | `docs/agent-guidance/kotlin.md` |
@@ -77,7 +76,7 @@ guidance is unavailable, pause the affected action and report the gap.
 | Preparing commits or choosing/reviewing commit messages | `docs/agent-guidance/git.md` |
 | Workflow changes, CI failure diagnosis, or privileged workflow triggers | `docs/agent-guidance/ci.md` |
 | Versions, changelogs, tags, release artifacts, or publication | `docs/agent-guidance/release.md` |
-| Security exceptions, scanners, exposed secrets, or third-party code, assets, or data | `docs/agent-guidance/security.md` |
+| Browser security, security exceptions, scanners, or third-party code, assets, or data | `docs/agent-guidance/security.md` |
 | Feature planning, redesigns, or design/creative options | `docs/agent-guidance/product.md` |
 ```
 
@@ -86,9 +85,10 @@ file, and representative tasks read guidance from both root and nested working
 directories. Apply the one-time import checks above; staging `--check` cannot verify
 routing or the final import. Do not use eager `@` imports for task files.
 
-Deployment contains only Core rules. Core retains security,
-authorization, cost, and required-verification safeguards for each selected module,
-including when used alone. Commit messages, CI tuning, and SemVer mechanics use task routes.
+Deployment contains only Core rules. Agent workflow Core holds the shared
+security, authorization, cost, and required-verification safeguards; each module's
+Core holds the safeguards specific to its domain. Commit messages, CI tuning, and
+SemVer mechanics use task routes.
 Compare imported rules with the pin. Record approved local rewrites and verify
 their effective scope and safeguards.
 
@@ -109,7 +109,7 @@ target is a recommendation shown in the import report, not a limit; see
   manifest and writes nothing.
 
 Revisit this target, and budget total loaded lines instead, if a README example
-selection imports more than about 200 Core lines or an agent misses a loaded rule
+selection imports more than about 175 Core lines or an agent misses a loaded rule
 because of context crowding.
 
 Use nested `AGENTS.md` instead of a task-file copy only where all supported workflows
@@ -128,6 +128,7 @@ For v1.13, refresh both Core and task files and replace the old broad routing ta
 For v1.14 Core + Task updates selecting `security`, add its task file and route; its
 Core keeps secret-exposure reporting, history-cleanup authorization, and honest
 scanner results.
+For v2.0, follow [Migrating to v2](#migrating-to-v2).
 Verify changed placement on each supported interface.
 
 ### Maintained synchronization
@@ -184,53 +185,59 @@ to reuse its tested commit and release intent. The release job accepts a ref
 created on a previous attempt only when it still resolves to that commit. Investigate
 a mismatched tag, changed published notes, or a draft before retrying.
 
-### Replacing the legacy delivery module
+### Migrating to v2
 
-Since v1.2, `git ci release deployment` are independently selectable. Deprecated
-`delivery` retains its v1.1.1 wording; old pins and existing selections remain valid.
-CLI options, markers, and manifest fields are unchanged. New integrations should
-use the focused modules. The synchronizer warns if a selection includes
-`delivery` and one of its replacements.
+v2.0.0 makes Agent workflow Core the required baseline and removes the deprecated
+`delivery` module. CLI options, manifest fields, and managed markers are unchanged,
+and existing pins to v1 releases keep working.
 
-For an authorized maintained migration, inspect the saved selection and replace
-`delivery` with the desired modules, retaining other names and their order. Pass the
-**entire selection**: `--modules` replaces it. Choose fewer delivery topics only if
-they are outside the intended scope. From the v1.2 checkout, replacing
-`general delivery testing` with all four:
+- **Baseline:** specialist modules no longer repeat its safeguards, such as
+  preserving user work, authorization and cost approval, secrets boundaries, and
+  check reporting. Put `agent-workflow` first in every selection. The synchronizer
+  warns when it is missing or not first.
+- **`delivery`:** replace it with the topics you need from `git ci release
+  deployment`. Selecting `delivery` at v2.0.0 or later fails before any write and
+  names the replacements.
+- **Behavior changes:** the release module no longer defaults to `Unreleased`
+  changelogs; backend input validation no longer implies rejecting unknown fields;
+  commit splitting has no size threshold; actions are pinned in every CI job. See
+  the [changelog](../CHANGELOG.md) for the full list.
+
+For a maintained integration, pass the **entire selection** because `--modules`
+replaces it, for example:
 
 ```sh
-python3 scripts/sync.py --target /path/to/project --ref v1.2.0 \
-  --modules general git ci release deployment testing
+python3 scripts/sync.py --target /path/to/project --ref v2.0.0 \
+  --modules agent-workflow general git ci release deployment testing
 python3 scripts/sync.py --target /path/to/project --check
 ```
 
-Review both generated files before committing. Without `--modules`, upgrades
-preserve the saved selection, including `delivery`. Never hand-edit the manifest or
-managed block to migrate. Refresh one-time imports only on explicit request using
-the staging and reconciliation workflow above; do not run maintained sync on
-consolidated imports.
+For one-time imports, refresh both Core and task files from the v2.0.0 pin, add
+Agent workflow Core if it was absent, and remove local copies of safeguards it now
+owns only after confirming the baseline is loaded. Review both generated files
+before committing; never hand-edit the manifest or managed block to migrate.
 
 ## Module boundaries
 
 Select modules by relevant operations and platforms; see [README examples](../README.md).
-Modules have no implicit dependencies. Each retains approval/validation gates for
-its actions, including when companion modules are absent. Shared principles and
-specialized mechanisms have one owner; limited overlap supports independent use.
-The frozen `delivery` snapshot provides compatibility without aliases or a second
-owner for new rules; removing it requires a future major release.
+Agent workflow Core is the required baseline and the only owner of shared safeguards:
+untrusted input, self-permission changes, user work, scope, authorization and cost,
+secrets boundaries, check integrity, and reporting. Other modules add rules for
+their domain, have no other dependencies, and do not repeat the baseline. Each rule
+has one owner; `tests/test_sync.py` flags near-duplicate Core bullets across modules.
 
 ## Context measurements
 
-These fixtures use the same module selection in each layout at v1.14.0. The source
-of the 14 recommended modules totals 27,358 UTF-8 bytes, up from 24,888 at v1.13.0
-with the `product` module and new task guidance.
+These fixtures use the same module selection in each layout at v2.0.0. The source
+of the 14 modules totals 26,442 UTF-8 bytes, down from 27,358 at v1.14.0, while
+adding the v2 safeguards. Every selection starts with Agent workflow.
 
 | Selection | Inline root bytes | Core + Task root bytes | Core + all Task bytes | Core + Task root lines | Imported Core lines |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Git | 2,540 | 1,854 | 2,927 | 36 | 16 |
-| Kotlin/Compose app | 21,819 | 12,527 | 23,232 | 197 | 168 |
-| Python service | 20,132 | 13,333 | 21,408 | 208 | 180 |
-| All 14 recommended modules | 27,843 | 15,071 | 29,529 | 241 | 209 |
+| Agent workflow + Git | 5,759 | 4,130 | 6,260 | 67 | 46 |
+| Kotlin/Compose app | 20,596 | 11,629 | 22,009 | 186 | 157 |
+| Python service | 19,724 | 12,789 | 21,000 | 203 | 175 |
+| All 14 modules | 26,926 | 14,378 | 28,612 | 234 | 202 |
 
 Inline counts are the `scripts/sync.py` output for an empty target. Core + Task
 counts use `one_time_files` in `tests/test_sync.py`; imported Core lines include
@@ -242,9 +249,9 @@ lower cost or improved adherence to routing.
 
 ## Curation and validation
 
-- Keep shared, high-impact decisions in Agent workflow Core. Standalone modules
-  retain safeguards for their operations. Tool permissions, hosted controls,
-  executable tests, and branch protection enforce these requirements independently.
+- Keep shared, high-impact decisions in Agent workflow Core. Tool permissions,
+  hosted controls, executable tests, and branch protection enforce these
+  requirements independently; [enforcement](enforcement.md) maps rules to tools.
   [OWASP prompt injection](https://cheatsheetseries.owasp.org/cheatsheets/LLM_Prompt_Injection_Prevention_Cheat_Sheet.html)
   and [GitHub Actions secure use](https://docs.github.com/en/actions/reference/security/secure-use)
   cover the execution boundary.
@@ -266,23 +273,37 @@ lower cost or improved adherence to routing.
 - Apply [SemVer](https://semver.org/spec/v2.0.0.html) and
   [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/) where
   adopted. Keep commit style, release identity, and publication authority distinct.
-  The Conventional Commits FAQ splits commits that fit more than one type.
-  [Google's small-change guidance](https://google.github.io/eng-practices/review/developer/small-cls.html)
-  concerns review units rather than commits, so `git` proposes dependency-ordered
-  splits only where the project reviews them individually and sets no line count;
-  squash merges erase commit splits. Every commit must build, so generated
-  artifacts a hand-written commit needs stay with it.
-  [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) is one changelog
-  convention; release-please, semantic-release, changesets, and towncrier generate
-  or assemble entries instead, and this repository's `release.py` rejects
-  `Unreleased`, so `release` follows the project's process.
+  The Conventional Commits FAQ splits commits that fit more than one type "whenever
+  possible". [Google's small-change guidance](https://google.github.io/eng-practices/review/developer/small-cls.html)
+  concerns review units, so `git` proposes splits along dependency boundaries
+  without a fixed size; squash merges erase commit splits anyway. Changelog style
+  follows the project's release process: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
+  `Unreleased` sections, fragment files, or changelogs generated from commits; this
+  repository's `release.py` rejects `Unreleased`. Every commit must build,
+  so generated artifacts a hand-written commit needs stay with it.
 - Tolerate unknown fields where clients of several versions coexist: strict
   rejection breaks rolling deploys and old clients
   ([Tolerant Reader](https://martinfowler.com/bliki/TolerantReader.html)).
-- Pin actions to commit SHAs in every job, not only privileged ones: unprivileged
-  jobs still receive tokens and can print secrets to logs, as the moved tags in
-  [CVE-2025-30066](https://www.cisa.gov/news-events/alerts/2025/03/18/supply-chain-compromise-third-party-github-action-cve-2025-30066)
-  showed.
+- Target documented agent failures. Agents pass contradictory tests by editing or
+  special-casing them ([ImpossibleBench](https://arxiv.org/abs/2510.20270)); some
+  flagged edits are legitimate fixes ([EvilGenie](https://arxiv.org/abs/2511.21654)),
+  so the baseline allows test changes the user agrees to. Generated code references
+  packages that do not exist ([package hallucinations](https://arxiv.org/abs/2406.10279)).
+  A prompt injection made an agent enable its own auto-approval
+  ([CVE-2025-53773](https://embracethered.com/blog/posts/2025/github-copilot-remote-code-execution-via-prompt-injection)).
+  An agent deleted a production database during a declared freeze
+  ([The Register](https://www.theregister.com/2025/07/22/replit_saastr_response/)).
+  Retagged actions leaked secrets from ordinary CI jobs
+  ([CISA on tj-actions](https://www.cisa.gov/news-events/alerts/2025/03/18/supply-chain-compromise-third-party-github-action-cve-2025-30066)).
+  [OWASP LLM06](https://genai.owasp.org/llmrisk/llm062025-excessive-agency/) recommends
+  least privilege and approval for high-impact actions.
+- Keep the collection small. Repository context files improved no task success
+  while raising inference cost by over 20% in one controlled study, which found
+  that unnecessary requirements make tasks harder
+  ([Gloaguen et al.](https://arxiv.org/abs/2602.11988)). Instruction-following
+  degrades as instruction count grows, with a bias toward earlier instructions
+  ([IFScale](https://arxiv.org/abs/2507.11538)), so the baseline comes first. Leave
+  checks that linters, type checkers, and hooks enforce to those tools.
 - Validate byte preservation, routes, and release identity with deterministic
   tests. Evaluate behavior with paired tasks using the same tool permissions and
   project fixtures. Compare inline and routed guidance on discovery before action,
