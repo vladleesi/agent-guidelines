@@ -2,8 +2,9 @@
 
 ## Core
 
-- Reject unsupported inputs; map failures to stable protocol errors without
-  sensitive details.
+- Validate inputs at the boundary and reject invalid values. Decide unknown-field
+  and unknown-enum handling deliberately; ignoring unknown fields keeps old and new
+  clients working. Map failures to stable protocol errors without sensitive details.
 - Preserve supported API and schema contracts. For production migrations, check
   lock and data-volume effects. Verify mixed-version reads and writes when versions
   coexist, restartability when backfilling, and recovery before destructive changes.

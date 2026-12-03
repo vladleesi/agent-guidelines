@@ -268,9 +268,21 @@ lower cost or improved adherence to routing.
   adopted. Keep commit style, release identity, and publication authority distinct.
   The Conventional Commits FAQ splits commits that fit more than one type.
   [Google's small-change guidance](https://google.github.io/eng-practices/review/developer/small-cls.html)
-  calls about 100 lines usually reasonable and 1,000 usually too large, and splits
-  by layer; the `git` threshold sits between them. [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
-  collects upcoming changes under `Unreleased` until release.
+  concerns review units rather than commits, so `git` proposes dependency-ordered
+  splits only where the project reviews them individually and sets no line count;
+  squash merges erase commit splits. Every commit must build, so generated
+  artifacts a hand-written commit needs stay with it.
+  [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) is one changelog
+  convention; release-please, semantic-release, changesets, and towncrier generate
+  or assemble entries instead, and this repository's `release.py` rejects
+  `Unreleased`, so `release` follows the project's process.
+- Tolerate unknown fields where clients of several versions coexist: strict
+  rejection breaks rolling deploys and old clients
+  ([Tolerant Reader](https://martinfowler.com/bliki/TolerantReader.html)).
+- Pin actions to commit SHAs in every job, not only privileged ones: unprivileged
+  jobs still receive tokens and can print secrets to logs, as the moved tags in
+  [CVE-2025-30066](https://www.cisa.gov/news-events/alerts/2025/03/18/supply-chain-compromise-third-party-github-action-cve-2025-30066)
+  showed.
 - Validate byte preservation, routes, and release identity with deterministic
   tests. Evaluate behavior with paired tasks using the same tool permissions and
   project fixtures. Compare inline and routed guidance on discovery before action,

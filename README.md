@@ -12,7 +12,7 @@ Ask the agent working in your project:
 
 ```text
 Import relevant rules from https://github.com/vladleesi/agent-guidelines
-at v1.14.0 as a one-time, self-contained addition to this repository.
+at v1.15.0 as a one-time, self-contained addition to this repository.
 
 1. Inspect instructions and discovery. Use agent-workflow for the default safety
    baseline and select specialist modules for the repository's work.
@@ -69,7 +69,7 @@ standalone imports for narrower tasks.
 | [security](modules/security.md) | Trust boundaries, secrets, privacy, dependencies, third-party rights |
 | [git](modules/git.md) | Commit conventions and size, pushes, authorization, history safety |
 | [ci](modules/ci.md) | Checks, failure investigation, workflow security and costs |
-| [release](modules/release.md) | Versioning, `Unreleased` changelogs, tags, publication safeguards |
+| [release](modules/release.md) | Versioning, changelogs, tags, publication safeguards |
 | [deployment](modules/deployment.md) | Hosting, infrastructure, rollback, cloud costs |
 | [kotlin](modules/kotlin.md) | Kotlin, coroutines, Android, Multiplatform |
 | [compose](modules/compose.md) | State, effects, lifecycle, adaptive UI, screenshot tests, rendering performance |
@@ -110,7 +110,7 @@ Set it as `guidelines_commit`. From your project's root:
 ```sh
 (
   set -eu
-  guidelines_ref=v1.14.0
+  guidelines_ref=v1.15.0
   : "${guidelines_commit:?Set guidelines_commit to the verified full release SHA}"
   guidelines_dir=$(mktemp -d "${TMPDIR:-/tmp}/agent-guidelines-$guidelines_ref.XXXXXX")
 

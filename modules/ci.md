@@ -17,7 +17,7 @@
   without shell evaluation or ambiguous option parsing. Disable unneeded persisted
   checkout credentials.
 - Pin external actions and reusable workflows to verified full commit SHAs in
-  privileged jobs. Review their source and update diffs.
+  every job. Review their source and update diffs.
 - Get explicit approval for new paid CI services or recurring CI cost increases.
 
 ## Task guidance

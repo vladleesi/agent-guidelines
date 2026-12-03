@@ -1,5 +1,25 @@
 # Changelog
 
+## 1.15.0 — 2026-12-02
+
+### Reusable agent guidelines
+
+- Add changelog entries the way the project's release process expects instead of
+  defaulting to `Unreleased`, which conflicted with generated or fragment-based
+  changelogs and with this repository's release check (`release`).
+- Validate inputs and decide unknown-field handling deliberately instead of
+  rejecting all unsupported input, which broke clients during mixed-version
+  deploys (`backend`).
+- Replace the 400-line commit-split threshold with dependency-ordered splits where
+  commits are reviewed individually; keep generated artifacts with the commit that
+  needs them to build (`git`).
+- Pin actions and reusable workflows to commit SHAs in every job, not only
+  privileged ones (`ci`).
+
+### Repository updates
+
+- Cite the evidence for these fixes in `docs/design.md`.
+
 ## 1.14.0 — 2026-12-02
 
 ### Reusable agent guidelines
