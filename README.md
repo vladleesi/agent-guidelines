@@ -12,7 +12,7 @@ Ask the agent working in your project:
 
 ```text
 Import relevant rules from https://github.com/vladleesi/agent-guidelines
-at v2.0.0 as a one-time, self-contained addition to this repository.
+at v2.1.0 as a one-time, self-contained addition to this repository.
 
 1. Inspect instructions and discovery. Select agent-workflow first as the required
    safety baseline, then specialist modules for the repository's work.
@@ -95,6 +95,18 @@ Keep small selections such as `git` inline; avoid repeating parent rules.
 See [compatibility](docs/compatibility.md) for agent discovery, Claude adapters,
 and Copilot interface limitations.
 
+## Optional Agent Skills
+
+- [deliver-change](skills/deliver-change/SKILL.md) turns a request into testable
+  outcomes, resolves material questions together, and implements and verifies the change.
+- [verify-change](skills/verify-change/SKILL.md) chooses and runs checks for a specific change.
+- [ship-release](skills/ship-release/SKILL.md) prepares a candidate, ships an authorized
+  release through the project's process, or resumes publication verification.
+
+Copy the desired skill's directory from `skills/` in the verified checkout into
+the project skill location recognized by your agent. Retain the [MIT notice](LICENSE).
+Module imports and maintained synchronization are independent of skill installation.
+
 ## 🔄 Optional maintained synchronization
 
 Choose this workflow to retain a generated section for deliberate future updates.
@@ -111,7 +123,7 @@ Set it as `guidelines_commit`. From your project's root:
 ```sh
 (
   set -eu
-  guidelines_ref=v2.0.0
+  guidelines_ref=v2.1.0
   : "${guidelines_commit:?Set guidelines_commit to the verified full release SHA}"
   guidelines_dir=$(mktemp -d "${TMPDIR:-/tmp}/agent-guidelines-$guidelines_ref.XXXXXX")
 

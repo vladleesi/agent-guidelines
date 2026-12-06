@@ -1,5 +1,18 @@
 # Changelog
 
+## 2.1.0 — 2026-12-05
+
+### Reusable agent guidelines
+
+- Add the optional `deliver-change` Agent Skill for taking a change from
+  repository-grounded acceptance criteria through implementation and verification,
+  with one interview when material choices remain.
+- Add the optional `verify-change` Agent Skill for choosing and running
+  proportionate checks, suggesting a commit subject after successful verification,
+  and reusing applicable results when the user authorizes the commit.
+- Add the optional `ship-release` Agent Skill for preparing release notes and
+  review, shipping a verified candidate and resuming partial publication.
+
 ## 2.0.0 — 2026-12-02
 
 ### Reusable agent guidelines

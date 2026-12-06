@@ -226,6 +226,12 @@ secrets boundaries, check integrity, and reporting. Other modules add rules for
 their domain, have no other dependencies, and do not repeat the baseline. Each rule
 has one owner; `tests/test_sync.py` flags near-duplicate Core bullets across modules.
 
+The optional skills guide change delivery, verification, and releases. Core and
+project instructions still govern authorization and required checks. In paired
+trials, agents using the existing guidelines reached similar outcomes. The
+skills made some decisions more explicit, but the trials did not establish a
+consistent reduction in interruptions or repeated work.
+
 ## Context measurements
 
 These fixtures use the same module selection in each layout at v2.0.0. The source
