@@ -1,6 +1,8 @@
 # agent-guidelines
 
-[![Checks](https://img.shields.io/github/check-suites/vladleesi/agent-guidelines/main?style=for-the-badge&label=checks)](https://github.com/vladleesi/agent-guidelines/actions?query=branch%3Amain) [![Release](https://img.shields.io/github/v/release/vladleesi/agent-guidelines?style=for-the-badge&color=7c3aed)](https://github.com/vladleesi/agent-guidelines/releases/latest) [![MIT](https://img.shields.io/github/license/vladleesi/agent-guidelines?style=for-the-badge&color=0ea5e9)](LICENSE)
+[![Check workflow](https://github.com/vladleesi/agent-guidelines/actions/workflows/check.yml/badge.svg?branch=main)](https://github.com/vladleesi/agent-guidelines/actions/workflows/check.yml?query=branch%3Amain)
+[![Latest release](docs/assets/latest-release.svg)](https://github.com/vladleesi/agent-guidelines/releases/latest)
+[![MIT license](docs/assets/mit-license.svg)](LICENSE)
 
 Reusable instructions for coding agents working in your repository. Start with
 `agent-workflow` to protect user work, set approval boundaries, and require
