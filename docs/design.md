@@ -266,6 +266,11 @@ lower cost or improved adherence to routing.
   and [Android testing strategy](https://developer.android.com/training/testing/fundamentals/strategies)
   describe runtime fidelity. Use [W3C accessibility evaluation](https://www.w3.org/WAI/test-evaluate/)
   for interactions whose usability depends on semantics or assistive technology.
+- Read one-shot URL values before routing or history synchronization rewrites the
+  address. A web app's history sync replaced the address with its route path on
+  start and dropped a sign-in provider's error return before the app read it, so
+  the person landed on the home page signed out with no message. Tests that
+  navigated to the page by clicking never loaded the return URL, so they passed.
 - Require recovery evidence when changing high-impact data or rollout behavior.
   [Stripe's online migration](https://stripe.com/blog/online-migrations),
   [AWS guidance on retries](https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/),

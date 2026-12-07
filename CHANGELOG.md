@@ -1,5 +1,14 @@
 # Changelog
 
+## 2.1.1 — 2026-12-06
+
+### Reusable agent guidelines
+
+- Read one-shot URL values, such as sign-in returns and error codes, once at
+  startup before routing or history synchronization rewrites the address, and
+  test by loading the URL directly (`frontend`). A router that rewrote the
+  address on start dropped a provider's error before the app read it.
+
 ## 2.1.0 — 2026-12-05
 
 ### Reusable agent guidelines

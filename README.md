@@ -12,7 +12,7 @@ Ask the agent working in your project:
 
 ```text
 Import relevant rules from https://github.com/vladleesi/agent-guidelines
-at v2.1.0 as a one-time, self-contained addition to this repository.
+at v2.1.1 as a one-time, self-contained addition to this repository.
 
 1. Inspect instructions and discovery. Select agent-workflow first as the required
    safety baseline, then specialist modules for the repository's work.
@@ -123,7 +123,7 @@ Set it as `guidelines_commit`. From your project's root:
 ```sh
 (
   set -eu
-  guidelines_ref=v2.1.0
+  guidelines_ref=v2.1.1
   : "${guidelines_commit:?Set guidelines_commit to the verified full release SHA}"
   guidelines_dir=$(mktemp -d "${TMPDIR:-/tmp}/agent-guidelines-$guidelines_ref.XXXXXX")
 
