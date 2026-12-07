@@ -2,113 +2,82 @@
 
 [![Checks](https://img.shields.io/github/check-suites/vladleesi/agent-guidelines/main?style=for-the-badge&label=checks)](https://github.com/vladleesi/agent-guidelines/actions?query=branch%3Amain) [![Release](https://img.shields.io/github/v/release/vladleesi/agent-guidelines?style=for-the-badge&color=7c3aed)](https://github.com/vladleesi/agent-guidelines/releases/latest) [![MIT](https://img.shields.io/github/license/vladleesi/agent-guidelines?style=for-the-badge&color=0ea5e9)](LICENSE)
 
-Import selected Markdown rules from a verified release. Keep Core rules in
-`AGENTS.md` and read local task guidance when needed. Trusted project rules
-override shared defaults within the host's instruction hierarchy.
+Reusable instructions for coding agents working in your repository. Start with
+`agent-workflow` to protect user work, set approval boundaries, and require
+evidence for completed checks. Add modules for the work your project actually does.
+Your project’s trusted instructions take precedence over these shared defaults.
 
-## 🚀 Quick start
+## Quick start
 
-Copy the prompt from the tagged release’s README into the agent working in your
-project. The development branch can reference an upcoming version.
-[Latest published release](https://github.com/vladleesi/agent-guidelines/releases/latest)
+**For a one-time import**, paste the prompt below into your project’s coding agent.
+The imported rules stay in your repository. You choose when to update them.
+Use the README from the [latest published release](https://github.com/vladleesi/agent-guidelines/releases/latest).
 
 ```text
-Import the relevant rule modules from https://github.com/vladleesi/agent-guidelines
-at v3.0.0 into the project I’m working in as a one-time import.
+Import relevant modules from https://github.com/vladleesi/agent-guidelines
+at v3.0.0 into this project as a one-time import.
 
-Verify the release tag and checkout against a trusted full commit SHA using
-“Verify the source commit” in the upstream README. If the pin cannot be verified,
-stop before running upstream code or editing this project.
+Follow “Verify the source commit” in the upstream README. Verify the tag and
+checkout against a trusted full commit SHA before running upstream code or editing this project.
 
-In the verified checkout, follow “Integration workflows” in docs/design.md.
-Select agent-workflow first, then only the modules this project needs. Generate
-the selected rules in an empty temporary target and run --check on that target.
+Follow “Integration workflows” in the verified checkout’s docs/design.md.
+Select agent-workflow first. Generate the selection in an empty temporary target
+and run --check there. Preserve local instructions, their scope, and user work.
 
-In this project, preserve existing instructions, their scope, and unrelated work.
-Keep imported rules verbatim unless a local adaptation is authorized. Put Core
-in the applicable AGENTS.md. Route task guidance only where the supported agents
-can read it before use; otherwise keep it inline. Record the source, tag, full
-SHA and selection, and retain the MIT notice. Keep staging files out of the project.
+Keep Core in the applicable AGENTS.md. Route task guidance where you can verify
+agents read it before use. Otherwise keep it inline. Preserve imported wording
+unless an adaptation is authorized. Record the source, tag, SHA, selection and
+MIT notice. Leave staging files in the temporary target.
 
-Compare the installed rules with the pin. Check discovery from root and nested
-directories, measure the final layout per the recipe, and run git diff --check.
-Report what was imported, any overrides or conflicts, and what you could verify.
+Compare the import with the pin. Check discovery from root and nested directories,
+measure the layout per the recipe, and run git diff --check. Report the selection,
+overrides, conflicts and any checks you could not verify.
 ```
 
-Review the instructions, discovery files, and notices. Commit them within project
-and user authorization. Imported guidance is self-contained. See
-[integration details](docs/design.md#integration-workflows) and the optional
-maintained workflow below.
+## Choose modules
 
-## 🧩 Pick your modules
+**Put `agent-workflow` first in every v3 selection.** For a project that only
+needs Git guidance, `agent-workflow git` is enough.
 
-`agent-workflow` is the required baseline. It owns the shared safeguards:
-untrusted input, user work, scope, authorization, secrets, check integrity, and
-honest reporting. Other modules add domain rules and assume it.
-
-| Module | Covers |
+| When the work involves | Modules |
 | --- | --- |
-| [agent-workflow](modules/agent-workflow.md) | Required baseline: authority, user work, scope, approvals, checks, reporting |
-| [general](modules/general.md) | Conventions, decisions, contracts, error handling, docs and project prose |
-| [product](modules/product.md) | Roadmap and milestone checks, design and creative briefs |
-| [testing](modules/testing.md) | Focused checks and behavioral tests |
-| [security](modules/security.md) | Trust boundaries, secrets, privacy, dependencies, third-party rights |
-| [git](modules/git.md) | Commit conventions and size, pushes, authorization, history safety |
-| [ci](modules/ci.md) | Checks, failure investigation, workflow security and costs |
-| [release](modules/release.md) | Versioning, changelogs, tags, publication safeguards |
-| [deployment](modules/deployment.md) | Hosting, infrastructure, rollback, cloud costs |
-| [kotlin](modules/kotlin.md) | Kotlin, coroutines, Android, Multiplatform |
-| [compose](modules/compose.md) | State, effects, lifecycle, adaptive UI, screenshot tests, rendering performance |
-| [backend](modules/backend.md) | APIs, persistence, concurrency, operations |
-| [python](modules/python.md) | Types, resources, async, tooling |
-| [frontend](modules/frontend.md) | Browser UI, accessibility, production assets |
+| Shared safeguards and verification claims | [agent-workflow](modules/agent-workflow.md) |
+| Project decisions, priorities, or behavioral tests | [general](modules/general.md), [product](modules/product.md), [testing](modules/testing.md) |
+| Trust boundaries, secrets, or dependencies | [security](modules/security.md) |
+| Web UI, services, or Python | [frontend](modules/frontend.md), [backend](modules/backend.md), [python](modules/python.md) |
+| Kotlin, Android, or Compose UI | [kotlin](modules/kotlin.md), [compose](modules/compose.md) |
+| Commits, CI, publication, or infrastructure | [git](modules/git.md), [ci](modules/ci.md), [release](modules/release.md), [deployment](modules/deployment.md) |
+
+<details>
+<summary>Example selections by project</summary>
 
 **Kotlin/Compose app:** `agent-workflow general product kotlin compose testing security git ci release`
 
 **Python service:** `agent-workflow general python backend testing security git ci release deployment`
 
-For website delivery, add `git ci deployment`. A Git-only import uses
-`agent-workflow git`. See [migrating to v3](docs/design.md#migrating-to-v3)
-for existing selections and [enforcement](docs/enforcement.md) for tooling.
+</details>
 
-Selection chooses coverage; placement determines context. The one-time workflow
-uses [task-based loading](docs/design.md#task-based-loading). Nested `AGENTS.md`
-files are an alternative for stable directory scopes, not operation-based routing.
-Keep small selections such as `git` inline; avoid repeating parent rules.
+For an existing installation, see [migrating to v3](docs/design.md#migrating-to-v3).
+For agent-specific discovery, see [compatibility](docs/compatibility.md).
 
-See [compatibility](docs/compatibility.md) for agent discovery, Claude adapters,
-and Copilot interface limitations.
+## Optional workflows
 
-## Optional Agent Skills
+Skills are installed separately. Copy the skill directory from a verified checkout
+into your agent’s project skill directory and retain the [MIT notice](LICENSE).
 
-- [deliver-change](skills/deliver-change/SKILL.md) turns a request into testable
-  outcomes, resolves material questions together, and implements and verifies the change.
-- [verify-change](skills/verify-change/SKILL.md) chooses and runs checks for a specific change.
-- [ship-release](skills/ship-release/SKILL.md) prepares a candidate, ships an authorized
-  release through the project's process, or resumes publication verification.
+- [deliver-change](skills/deliver-change/SKILL.md) implements a change against agreed acceptance criteria.
+- [verify-change](skills/verify-change/SKILL.md) checks those criteria and reports gaps in the evidence.
+- [ship-release](skills/ship-release/SKILL.md) prepares, publishes, or resumes an authorized release.
 
-Copy the desired skill's directory from `skills/` in the verified checkout into
-the project skill location recognized by your agent. Retain the [MIT notice](LICENSE).
-Module imports and maintained synchronization are independent of skill installation.
+When a change needs an Architect, an Implementer, and an independent Reviewer,
+follow the [team setup for Codex and Claude Code](docs/compatibility.md#install-team-delivery).
 
-For projects that want an Architect, an Implementer and an independent Reviewer
-for selected changes, [install and enable team delivery](docs/compatibility.md#install-team-delivery)
-in Codex, Claude Code or both.
+## Verify the source commit
 
-## 🔄 Optional maintained synchronization
-
-Choose this workflow to retain a generated section for deliberate future updates.
-Synchronization requires Git and Python 3.11 or later.
-It includes **all selected rules inline**; section headings do not defer loading.
-
-### Verify the source commit
-
-Before installing skills or executing the synchronizer, obtain the expected
-**full commit SHA** for the release from a trusted source, such as a reviewed
-commit or a verified
-[immutable release attestation](https://docs.github.com/en/code-security/how-tos/secure-your-supply-chain/secure-your-dependencies/verify-release-integrity).
-Set it as `guidelines_commit`. From your project's root, run these commands to
-verify the checkout:
+Before running upstream scripts or installing skills, set `guidelines_commit` to
+the **expected full commit SHA** from a trusted reviewed commit or a
+[verified release attestation](https://docs.github.com/en/code-security/how-tos/secure-your-supply-chain/secure-your-dependencies/verify-release-integrity).
+From the root of your project, verify that both the checkout and tag resolve to it.
 
 ```sh
 guidelines_ref=v3.0.0
@@ -119,8 +88,12 @@ guidelines_dir=$(mktemp -d "${TMPDIR:-/tmp}/agent-guidelines-$guidelines_ref.XXX
   test "$(git -C "$guidelines_dir" rev-parse "refs/tags/$guidelines_ref^{commit}")" = "$guidelines_commit"
 ```
 
-Continue after the checkout and both SHA checks succeed. For maintained synchronization
-run the following in the same shell:
+## Maintained synchronization
+
+Choose this option for a generated block in `AGENTS.md` that you can refresh
+from a pinned release. **All selected rules load inline.** You need Git and
+Python 3.11 or later. After verifying the checkout above, run this example in
+the same shell and adjust the module selection for your project.
 
 ```sh
 test "$(git -C "$guidelines_dir" rev-parse HEAD)" = "${guidelines_commit:?Set the verified full release SHA}" &&
@@ -129,27 +102,11 @@ test "$(git -C "$guidelines_dir" rev-parse HEAD)" = "${guidelines_commit:?Set th
     --modules agent-workflow general frontend testing security git ci deployment
 ```
 
-Keep project-specific rules outside the generated markers and retain the upstream
-[MIT notice](LICENSE) with the imported text. Commit `AGENTS.md`, the notice,
-and `.agent-guidelines.json` within project and user authorization.
+Keep local rules outside the generated markers. Retain `AGENTS.md`,
+`.agent-guidelines.json`, and the upstream MIT notice. Review the diff before
+committing. To update, verify the new release and run its synchronizer with the
+new ref. Omit `--modules` to reuse your saved selection.
 
-To update a maintained integration, clone the desired release and run its
-synchronizer with `--target /path/to/project --ref vX.Y.Z`. It reuses the saved
-module selection; `--modules ...` replaces it. Review and commit the generated diff.
-
-Add `--check` to detect drift offline without writing. Each run reports
-`AGENTS.md` lines; `--max-lines N` fails above that limit. A saved tag/commit pin
-rejects movement of that tag. For interrupted writes, see
-[sync recovery](docs/design.md#maintained-synchronization).
-
-## Maintain & release
-
-Run `python3 -m unittest discover -s tests -v` and `git diff --check`.
-A push to `main` that introduces a higher first [changelog](CHANGELOG.md) version
-publishes from its checked tip after both test jobs pass. Retry publication by
-rerunning the **original push run**. See [release protections](docs/design.md#release-publication)
-for repository settings and recovery.
-
-Repository-only instructions live in [AGENTS.md](AGENTS.md); [design notes](docs/design.md)
-explain the sources and tradeoffs. Include the [MIT notice](LICENSE) when
-redistributing these guidelines, separately from your own project's license.
+Use `--check` for a read-only drift check. See [sync and recovery](docs/design.md#maintained-synchronization)
+for interrupted writes and [release protections](docs/design.md#release-publication)
+for the maintainer workflow.
