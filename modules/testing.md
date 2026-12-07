@@ -11,9 +11,9 @@
   cannot establish production behavior or performance.
 - Exercise changed interactive workflows in a suitable runtime on the project's
   test matrix, using physical hardware when simulation cannot represent the
-  behavior. Report unavailable checks and the user-visible behavior left unverified.
-- Report pre-existing failures separately; update assertions or budgets only
-  when the intended contract changes.
+  behavior. Identify the user-visible behavior each missing runtime leaves unverified.
+- Identify pre-existing failures. Change assertions or budgets only for an
+  intended contract change.
 
 ## Task guidance
 

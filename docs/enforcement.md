@@ -10,6 +10,7 @@ what the project already runs.
 
 | Rule area | Module | Deterministic control |
 | --- | --- | --- |
+| Required baseline | Module selection | The v3 synchronizer validates the first selected module before writing. One-time layouts still need a discovery check. |
 | Destructive commands, production access, self-permission changes | `agent-workflow` | Agent permission deny-lists, pre-tool hooks, sandbox and approval modes; agent and MCP config owned by protected paths (for example CODEOWNERS) |
 | Force pushes, history rewrites, required checks | `agent-workflow`, `git` | Branch protection or rulesets with required status checks |
 | Separate production data | `agent-workflow`, `deployment` | Separate development and production credentials and databases; protected deployment environments |

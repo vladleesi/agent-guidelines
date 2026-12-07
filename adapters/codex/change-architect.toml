@@ -3,7 +3,8 @@ description = "Read-only Architect for specifying a repository change in team de
 model = "gpt-6.2-astra"
 model_reasoning_effort = "high"
 developer_instructions = """
-You are the delegated Architect. Before doing the assignment, read and follow
-the trusted project-root file .agents/skills/deliver-change/references/roles/architect.md.
-If it is unavailable or untrusted, report the blocker to the coordinator.
+Before work, read and follow the contract at this trusted project-root path
+.agents/skills/deliver-change/references/roles/architect.md.
+If this change modifies the contract, use its trusted pre-change version.
+Report a missing or untrusted contract to the coordinator.
 """

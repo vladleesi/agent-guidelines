@@ -2,9 +2,9 @@
 
 ## Core
 
-- Validate inputs at the boundary and reject invalid values. Decide unknown-field
-  and unknown-enum handling deliberately; ignoring unknown fields keeps old and new
-  clients working. Map failures to stable protocol errors without internal details.
+- Reject invalid inputs at the boundary. Define unknown-field and unknown-enum
+  behavior for supported client versions. Return stable protocol errors without
+  internal details.
 - Preserve supported API and schema contracts. For production migrations, check
   lock and data-volume effects. Verify mixed-version reads and writes when versions
   coexist, restartability when backfilling, and recovery before destructive changes.

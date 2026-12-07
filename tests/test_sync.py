@@ -133,6 +133,14 @@ class SyncTests(unittest.TestCase):
         self.assertNotIn(b"# General engineering", updated)
         self.run_sync(check=True)
 
+    def test_pinned_git_reads_disable_local_object_replacement(self):
+        with patch.object(subprocess, "run", wraps=subprocess.run) as run:
+            self.initial()
+        commands = [call.args[0] for call in run.call_args_list]
+        self.assertTrue(commands)
+        for command in commands:
+            self.assertIn("--no-replace-objects", command)
+
     def test_dirty_source_cannot_change_pinned_output(self):
         self.initial()
         before = self.snapshot()
@@ -342,6 +350,30 @@ class SyncTests(unittest.TestCase):
         self.assertEqual(["agent-workflow", "general"],
                          json.loads(self.snapshot()[sync.MANIFEST])["modules"])
 
+    def test_v3_requires_baseline_even_when_upgrading_a_saved_selection(self):
+        self.initial(["general"])
+        self.git("tag", "v3.0.0")
+        before = self.snapshot()
+        for selection in (None, ["general", "agent-workflow"]):
+            with self.assertRaisesRegex(ValueError, "select agent-workflow first"):
+                self.run_sync(ref="v3.0.0", modules=selection)
+            self.assertEqual(before, self.snapshot())
+        self.run_sync(ref="v3.0.0", modules=["agent-workflow", "general"])
+        self.run_sync(check=True)
+
+    def test_v3_can_correct_a_specialist_only_pin_written_by_an_older_sync(self):
+        self.initial(["general"])
+        self.git("tag", "v3.0.0")
+        manifest = self.target / sync.MANIFEST
+        pin = json.loads(manifest.read_bytes())
+        manifest.write_bytes(sync.encoded_json({**pin, "ref": "v3.0.0"}))
+        before = self.snapshot()
+        with self.assertRaisesRegex(ValueError, "select agent-workflow first"):
+            self.run_sync(check=True)
+        self.assertEqual(before, self.snapshot())
+        self.run_sync(modules=["agent-workflow", "general"])
+        self.run_sync(check=True)
+
     def test_nested_scope_does_not_touch_parent(self):
         (self.target / "AGENTS.md").write_bytes(b"Parent rules\n")
         nested = self.target / "src"
@@ -469,7 +501,7 @@ class SyncTests(unittest.TestCase):
                          "History cleanup requires separate explicit authorization",
                          "official registry", "never suppress findings to pass CI"],
             "testing": ["authorization failures", "Validate distributables", "suitable runtime",
-                        "Report unavailable checks"],
+                        "missing runtime leaves unverified"],
         }
         self.assertCountEqual(phrases, [p.stem for p in (ROOT / "modules").glob("*.md")])
         for name, required in phrases.items():

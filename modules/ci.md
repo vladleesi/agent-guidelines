@@ -2,10 +2,8 @@
 
 ## Core
 
-- For CI verification, inspect checks and report status. For CI fixing,
-  investigate, fix, validate locally, then push and monitor within authorization
-  until checks pass or a blocker remains. CI tasks grant no deployment or release
-  authority.
+- For a CI fix, validate locally and monitor the authorized push until checks
+  pass or a blocker remains. A status inquiry calls for inspection only.
 - Check pull requests and each published or deployed revision; build once and
   promote the checked artifact where practical, never relying on an unchecked tip
   or another commit's status.
@@ -20,8 +18,8 @@
 
 ## Task guidance
 
-- Distinguish introduced, pre-existing, and infrastructure failures. Avoid redundant
-  polling, unchanged checks, unbounded retries, and unrelated fixes.
+- Distinguish introduced, pre-existing, and infrastructure failures before
+  retrying or modifying a check.
 - Pin supported toolchains and restore dependencies reproducibly. Key caches by
   relevant inputs; support misses. Set timeouts; cancel obsolete checks without
   interrupting releases requiring serialization.

@@ -33,11 +33,11 @@ def install_routes(hosts):
 
 def pinned_outputs(commit, routes):
     # Read the verified Git tree, with no dependence on the checkout's working files.
-    verified = git("--no-replace-objects", "rev-parse", "--verify", "HEAD").decode().strip()
+    verified = git("rev-parse", "--verify", "HEAD").decode().strip()
     if commit != verified:
         raise ValueError("Source checkout does not match the verified full commit.")
     paths = sorted({source.as_posix() for source, _ in routes})
-    tree = git("--no-replace-objects", "ls-tree", "-r", "-z", verified, "--", *paths)
+    tree = git("ls-tree", "-r", "-z", verified, "--", *paths)
     files = {}
     for record in tree.split(b"\0")[:-1]:
         metadata, raw_path = record.split(b"\t", 1)
@@ -51,9 +51,7 @@ def pinned_outputs(commit, routes):
             or any(part in ("", ".", "..") for part in name.split("/"))
         ):
             raise ValueError(f"Unsupported path in the pinned team files: {name}")
-        files[PurePosixPath(name)] = git(
-            "--no-replace-objects", "cat-file", "blob", blob.decode("ascii")
-        )
+        files[PurePosixPath(name)] = git("cat-file", "blob", blob.decode("ascii"))
 
     outputs = {}
     for source, destination in routes:

@@ -1,8 +1,9 @@
 # Instruction discovery
 
 Discovery describes how guidance reaches an agent. Enforce permissions and
-secrets isolation through the execution environment. Vendor documentation was
-reviewed on 2026-12-02. Verify the deployed version and settings.
+secrets isolation through the execution environment. The discovery matrix was
+reviewed on 2026-12-02, with Codex and Claude Code revisited on 2026-12-07.
+Verify the deployed version and settings.
 
 | Agent/interface | Automatic discovery and scope | Referenced task guidance |
 | --- | --- | --- |
@@ -49,11 +50,12 @@ must remain discoverable too. If that cannot be established, keep the applicable
 guidance inline. A plain link, model assertion, or successful sync check alone is
 not evidence of a file read.
 
-Actual local check: Codex CLI 0.173.0 `debug prompt-input` in temporary repositories
-included root instructions from root, root plus nested instructions from the nested
-working directory, and no contents from an ordinary referenced task Markdown file.
-This tested prompt construction without a model call, not autonomous routing or
-rule adherence. Claude, Cursor, and Copilot were checked against docs, not live runs.
+In the v3 audit, Codex CLI 0.174.0 `debug prompt-input` included root guidance
+from root and both instruction files from a nested directory. Both prompts
+contained the revised delivery skill description. The skill body and the
+contents of an ordinary referenced task file were absent. This probe measures
+prompt construction. Autonomous reads and adherence require task runs. The
+discovery table for other hosts describes documented behavior.
 Regression fixtures also verify exact rule coverage and route/file correspondence.
 
 Global settings, overrides, organization policies, disabled instructions, and
@@ -89,10 +91,25 @@ For standalone skill use, copy the desired entire directory from the verified
 `skills/` tree into `.agents/skills/` for Codex or `.claude/skills/` for Claude
 Code and retain the MIT notice. Use the native profiles only for team delivery.
 
+### Choosing a workflow
+
+Codex has a built-in checkout review. Claude Code bundles app launch and
+runtime verification skills. Use those directly for a review or an app run.
+The optional portable verifier adds a decision across multiple evidence sources,
+including data left behind by a denied operation or a partial migration.
+Claude's bundled verifier can write a launch recipe. Use a disposable copy for
+that operation during read-only review. The project-local `verify-change`
+identity matters when another skill with a similar name is installed.
+[Codex code review](https://learn.chatgpt.com/docs/code-review) ·
+[Claude Code bundled skills](https://code.claude.com/docs/en/skills#bundled-skills)
+
 ### Enable and check team delivery
 
-Add the following to trusted root project instructions. Use only the paths for
-hosts the project has installed. Confirm that Claude Code reads the instructions
+Scope activation to the changes that need a separate acceptance decision.
+For example, replace “every top-level request to change this repository” with
+“changes to persisted data formats or public APIs”. The example below enables
+the team for every change. Use only the paths for installed hosts in trusted
+root project instructions. Confirm that Claude Code reads the instructions
 through native discovery or the [Claude adapter](../adapters/CLAUDE.md).
 
 ```markdown
@@ -130,13 +147,15 @@ before delegation. Its end-to-end handoff remains unverified.
 Change models and effort in the installed native profiles. For Codex, use
 `model` and `model_reasoning_effort` in each `.codex/agents/` profile. Ensure the
 project is trusted, subagents are enabled and the models are available in the
-client. [Codex subagents](https://learn.chatgpt.com/docs/agent-configuration/subagents) ·
+client. Codex subagents inherit the parent's sandbox and approvals. Enforce
+sensitive access in the session environment. [Codex subagents](https://learn.chatgpt.com/docs/agent-configuration/subagents) ·
 [Codex skills](https://learn.chatgpt.com/docs/build-skills)
 
 For Claude Code, use `model` and `effort` in each `.claude/agents/` profile. Start
 the interactive CLI with `CLAUDE_CODE_FORK_SUBAGENT=0 claude` so it can wait for
 the named agents. Use the equivalent host-approved setting for other interactive
-clients. Check model alias resolution and effort because model allowlists,
+clients. Bash remains available to read-only roles. Check model alias resolution
+and effort because model allowlists,
 `CLAUDE_CODE_SUBAGENT_MODEL` and `CLAUDE_CODE_EFFORT_LEVEL` can affect the
 effective values. Confirm changes to the configured defaults with the project
 owner before treating a substituted configuration as the team run.

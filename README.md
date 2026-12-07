@@ -8,46 +8,31 @@ override shared defaults within the host's instruction hierarchy.
 
 ## 🚀 Quick start
 
-Ask the agent working in your project:
+Copy the prompt from the tagged release’s README into the agent working in your
+project. The development branch can reference an upcoming version.
+[Latest published release](https://github.com/vladleesi/agent-guidelines/releases/latest)
 
 ```text
-Import relevant rules from https://github.com/vladleesi/agent-guidelines
-at v2.2.0 as a one-time, self-contained addition to this repository.
+Import the relevant rule modules from https://github.com/vladleesi/agent-guidelines
+at v3.0.0 into the project I’m working in as a one-time import.
 
-1. Inspect instructions and discovery. Select agent-workflow first as the required
-   safety baseline, then specialist modules for the repository's work.
-   Change only instruction-related files and attribution/license notices. Rewrite
-   only locally maintained instructions; preserve global, organization-managed,
-   generated, and unrelated instructions unless explicitly authorized. Preserve
-   unrelated working-tree changes.
+Verify the release tag and checkout against a trusted full commit SHA using
+“Verify the source commit” in the upstream README. If the pin cannot be verified,
+stop before running upstream code or editing this project.
 
-2. Verify the source commit before executing the synchronizer using the verification
-   procedure below. Stage with --check in a fresh temporary directory. Retain source
-   release, commit, selected modules, and MIT notice. Leave no import-created
-   manifest, managed markers, or sync instructions. Keep upstream refresh opt-in.
+In the verified checkout, follow “Integration workflows” in docs/design.md.
+Select agent-workflow first, then only the modules this project needs. Generate
+the selected rules in an empty temporary target and run --check on that target.
 
-3. Follow docs/design.md's "Task-based loading" recipe from that release. Keep each
-   selected module's Core section in the applicable AGENTS.md; put Task guidance
-   in local docs/agent-guidance/<module>.md files with explicit read-before-work
-   routes. Preserve project architecture, commands, restrictions, and scope.
-   Keep project rules plus routing near 100 lines per loaded file; route narrow
-   project rules per "Instruction budget". Use full inline instructions if file
-   reads or discovery are unavailable.
+In this project, preserve existing instructions, their scope, and unrelated work.
+Keep imported rules verbatim unless a local adaptation is authorized. Put Core
+in the applicable AGENTS.md. Route task guidance only where the supported agents
+can read it before use; otherwise keep it inline. Record the source, tag, full
+SHA and selection, and retain the MIT notice. Keep staging files out of the project.
 
-4. Preserve imported bullets verbatim by default. Keep every distinct local
-   requirement, scope, and exception. When authorized to resolve conflicts by
-   editing the imported wording, keep the effective rule once and record the
-   local change alongside its source pin.
-
-5. Verify root discovery and task-file reads for agents used here, including work
-   started in subdirectories. Check routing for cross-cutting tasks and indirect
-   release/deployment effects. Add adapters only as needed; no eager task imports.
-
-6. Compare retained imports with pinned source; check for lost local requirements,
-   missing routes/files, and duplicate rules. Run git diff --check and the release's
-   scripts/sync.py --target . --measure --max-lines <imported Core lines + 100>.
-   Report imported Core, project rules + routing, and task-file lines, overrides,
-   removed duplicates, conflicts, and discovery checks/limits.
+Compare the installed rules with the pin. Check discovery from root and nested
+directories, measure the final layout per the recipe, and run git diff --check.
+Report what was imported, any overrides or conflicts, and what you could verify.
 ```
 
 Review the instructions, discovery files, and notices. Commit them within project
@@ -83,9 +68,8 @@ honest reporting. Other modules add domain rules and assume it.
 **Python service:** `agent-workflow general python backend testing security git ci release deployment`
 
 For website delivery, add `git ci deployment`. A Git-only import uses
-`agent-workflow git`. v2.0.0 removed the deprecated `delivery` module; see
-[migrating to v2](docs/design.md#migrating-to-v2). Back the rules with tools where
-possible: see [enforcement](docs/enforcement.md).
+`agent-workflow git`. See [migrating to v3](docs/design.md#migrating-to-v3)
+for existing selections and [enforcement](docs/enforcement.md) for tooling.
 
 Selection chooses coverage; placement determines context. The one-time workflow
 uses [task-based loading](docs/design.md#task-based-loading). Nested `AGENTS.md`
@@ -108,7 +92,7 @@ the project skill location recognized by your agent. Retain the [MIT notice](LIC
 Module imports and maintained synchronization are independent of skill installation.
 
 For projects that want an Architect, an Implementer and an independent Reviewer
-on every change, [install and enable team delivery](docs/compatibility.md#install-team-delivery)
+for selected changes, [install and enable team delivery](docs/compatibility.md#install-team-delivery)
 in Codex, Claude Code or both.
 
 ## 🔄 Optional maintained synchronization
@@ -127,7 +111,7 @@ Set it as `guidelines_commit`. From your project's root, run these commands to
 verify the checkout:
 
 ```sh
-guidelines_ref=v2.2.0
+guidelines_ref=v3.0.0
 guidelines_dir=$(mktemp -d "${TMPDIR:-/tmp}/agent-guidelines-$guidelines_ref.XXXXXX") &&
   git clone --branch "$guidelines_ref" --depth 1 \
     https://github.com/vladleesi/agent-guidelines.git "$guidelines_dir" &&

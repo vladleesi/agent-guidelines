@@ -25,7 +25,7 @@ REMOVED = {"delivery": "git ci release deployment"}
 
 def git(*args: str) -> bytes:
     result = subprocess.run(
-        ["git", "-C", str(SOURCE), *args], capture_output=True, check=False
+        ["git", "--no-replace-objects", "-C", str(SOURCE), *args], capture_output=True, check=False
     )
     if result.returncode:
         detail = result.stderr.decode("utf-8", errors="replace").strip()
@@ -147,6 +147,8 @@ def validate_pin(pin: object) -> None:
 
 def resolve_pin(ref: str | None, modules: list[str] | None, saved: dict) -> dict:
     validate_selection(ref, modules)
+    if int(ref[1:].split(".", 1)[0]) >= 3 and modules[0] != BASELINE:
+        raise ValueError(f"For v3 and later, select {BASELINE} first in --modules")
     commit = git("rev-parse", "--verify", f"refs/tags/{ref}^{{commit}}").decode().strip()
     if saved.get("ref") == ref and saved.get("commit") != commit:
         raise ValueError("Pinned release tag moved; refusing to replace the recorded commit")

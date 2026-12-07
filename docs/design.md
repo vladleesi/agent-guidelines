@@ -65,7 +65,7 @@ guidance is unavailable, pause the affected action and report the gap.
 
 | Work | Read first |
 | --- | --- |
-| Design or dependency decisions, optimization, reverts, behavioral changes, or substantial documentation and project prose | `docs/agent-guidance/general.md` |
+| Recorded decisions, new abstractions or dependencies, state ownership, optimization, reverts, or substantial documentation and project prose | `docs/agent-guidance/general.md` |
 | Complex investigations, change reviews, or interruptible work | `docs/agent-guidance/agent-workflow.md` |
 | Changed behavior, test design, packaging, or integration risks | `docs/agent-guidance/testing.md` |
 | Kotlin, Gradle, Android, or Multiplatform | `docs/agent-guidance/kotlin.md` |
@@ -135,7 +135,10 @@ Verify changed placement on each supported interface.
 
 Follow the [README sync commands](../README.md). The offline composer reads selected
 release-commit blobs into one managed `AGENTS.md` section and records tag, commit,
-and ordered module selection. It includes **Core and Task guidance inline**;
+and ordered module selection. The sync and team installer share a Git reader
+that disables local replacement objects for pinned reads. [Git options](https://git-scm.com/docs/git#Documentation/git.txt---no-replace-objects)
+
+The composer includes **Core and Task guidance inline**;
 headings do not defer loading. Upstream checks and updates are never automatic.
 
 - Preserve local bytes outside the block; initial insertion may add separating
@@ -158,10 +161,9 @@ headings do not defer loading. Upstream checks and updates are never automatic.
   reconcile the two files against a verified pin in a separate directory before
   clearing the pending record. Keep the record out of commits. Finish with
   `--check` and review both files.
-- For directory scope, use `--target` on an existing subdirectory, select only its
-  modules, keep shared modules at the parent, and verify actual working-directory
-  discovery. Each target has its own pin and `--check`. Use the one-time recipe for
-  operation-based routing.
+- Each maintained target has its own pin and `--check`. For nested scopes with
+  inherited Core, keep the managed baseline at the parent and use the one-time
+  recipe for narrower local rules. Verify parent discovery from each entry point.
 - Every sync, `--check`, and `--measure` run reports `AGENTS.md` lines, split into
   the shared block and local text. `--max-lines N` fails when the whole file, which
   is loaded on every task, would exceed N lines; a sync then writes nothing.
@@ -217,6 +219,25 @@ Agent workflow Core if it was absent, and remove local copies of safeguards it n
 owns only after confirming the baseline is loaded. Review both generated files
 before committing; never hand-edit the manifest or managed block to migrate.
 
+### Migrating to v3
+
+The v3 synchronizer rejects a v3-or-later selection whose first module is
+anything other than `agent-workflow`. This includes upgrades that reuse a
+stored selection. A warning previously allowed the check to succeed while
+omitting the only copy of the shared safeguards. Older release pins retain
+their previous check, update and recovery behavior.
+
+From the verified v3 checkout, pass `--ref v3.0.0 --modules agent-workflow ...`
+with the complete desired selection, then run `--check`. This also corrects a
+well-formed v3 pin created by an older synchronizer with a missing baseline.
+For a nested target
+that previously relied on an ancestor's Core, each independently managed v3
+target needs its own baseline. To avoid repeating it, keep the existing pin or
+deliberately migrate the nested scope to one-time placement after verifying
+inheritance. For one-time imports, refresh the selected Core and routed files
+together. Preserve approved local deviations. For team installations, reconcile
+both skill packages using the [installer upgrade guidance](compatibility.md#install-team-delivery).
+
 ## Module boundaries
 
 Select modules by relevant operations and platforms; see [README examples](../README.md).
@@ -260,24 +281,70 @@ describes when separate evaluation and iteration help.
 
 ## Context measurements
 
-These fixtures use the same module selection in each layout at v2.0.0. The source
-of the 14 modules totals 26,442 UTF-8 bytes, down from 27,358 at v1.14.0, while
-adding the v2 safeguards. Every selection starts with Agent workflow.
+The fixtures compare the 2.2.0 source at `11e12b6` with the v3 candidate.
+Inline uses the synchronizer on an empty target. Routed uses `one_time_files`
+in `tests/test_sync.py`, including the release header and each selected route.
+The last column counts the root plus every routed Markdown file, each read once.
 
-| Selection | Inline root bytes | Core + Task root bytes | Core + all Task bytes | Core + Task root lines | Imported Core lines |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| Agent workflow + Git | 5,759 | 4,130 | 6,260 | 67 | 46 |
-| Kotlin/Compose app | 20,596 | 11,629 | 22,009 | 186 | 157 |
-| Python service | 19,724 | 12,789 | 21,000 | 203 | 175 |
-| All 14 modules | 26,926 | 14,378 | 28,612 | 234 | 202 |
+| Selection | Inline bytes, before → after | Routed root bytes, before → after | Root + all task bytes, before → after |
+| --- | ---: | ---: | ---: |
+| Agent workflow + Git | 5,759 → 5,200 | 4,130 → 4,120 | 6,260 → 5,701 |
+| Kotlin/Compose app | 21,085 → 18,489 | 11,659 → 11,451 | 22,522 → 19,945 |
+| Python service | 20,213 → 17,882 | 12,819 → 12,540 | 21,513 → 19,201 |
+| All 14 modules | 27,661 → 24,897 | 14,408 → 14,129 | 29,371 → 26,626 |
 
-Inline counts are the `scripts/sync.py` output for an empty target. Core + Task
-counts use `one_time_files` in `tests/test_sync.py`; imported Core lines include
-module titles and exclude the header and routing. The counts exclude
-project and global instructions, the license text, and tool framing. Read overhead,
-cache behavior, and context compaction depend on the agent. Use Inline for small
-selections. For larger selections, verify actual task reads before attributing
-lower cost or improved adherence to routing.
+These are UTF-8 bytes. At roughly four bytes per token, the all-module inline
+estimate falls from 6,915 to 6,224 tokens. Its routed root falls from 3,602 to
+3,532. Much of the reduction comes when a task file or skill is actually read.
+
+| Skill instructions read | Before bytes | After bytes | Estimated tokens, before → after |
+| --- | ---: | ---: | ---: |
+| Standalone delivery entry | 4,218 | 1,525 | 1,055 → 381 |
+| Verification | 3,960 | 1,847 | 990 → 462 |
+| Release | 4,570 | 4,349 | 1,143 → 1,087 |
+| Coordinator entry + required references | 13,336 | 4,082 | 3,334 → 1,021 |
+| Reviewer contract + verifier | 5,688 | 2,839 | 1,422 → 710 |
+
+The coordinator formerly had to read both hosts' notes. Its new count excludes
+the optional host lookup. Skill rows overlap and describe specific reads.
+Actual usage also includes host instructions, skill listings, native profile
+prompts, local rules, tool output, repeated turns and separate agent contexts.
+Tokenization, caching and compaction vary by host. These estimates measure text
+available to load. No paired v3 task-success or billing trial was performed.
+
+## Audit decisions
+
+Codex assembles model-specific instructions, tool definitions, permissions and
+project context. Claude Code already gathers context, edits and verifies using
+its tools. This supports dropping generic tool-use sequences, prose formulas
+and planning advice. Neither host can infer which untracked files predate the
+task, which release a user authorized, or whether a particular check exercised
+the final inputs without evidence. Core retains those decisions. Check
+integrity has empirical support in contradictory-test experiments. [Codex agent
+loop](https://openai.com/index/unrolling-the-codex-agent-loop/) · [Claude Code
+architecture](https://code.claude.com/docs/en/how-claude-code-works) ·
+[ImpossibleBench](https://arxiv.org/abs/2510.20270)
+
+| Scope reviewed | Decision and reason |
+| --- | --- |
+| Agent workflow, general, product | Keep trust, user-work preservation, decisions, supported contracts and review evidence. Drop architecture maxims, routine suggestions to start a roadmap and the fixed number of creative alternatives. Narrow the general read route to decisions that need its guidance. |
+| Testing, security | Keep isolated failure tests, distributable checks, real runtime coverage, registry identity and secret containment. A passing unit suite, a valid import name or a clean working tree cannot establish these. Core owns reporting and check integrity. |
+| Backend, Python, Kotlin | Keep migration sequencing, shared invariants, import checks, cancellation propagation and per-target compilation. Shorten language-tool reminders. An annotation permits invalid runtime input and a successful compile for one target says little about another. |
+| Frontend, Compose | Preserve direct URL entry, accessibility and physical-device evidence. Drop a version-specific Compose API menu and put generated-artifact commit policy in Git. |
+| Git, CI, release, deployment | Keep diff and identity checks, privileged workflow boundaries, immutable release identities and rollback evidence. Leave commit syntax to tooling and its spec. The release procedure owns reconciliation after interrupted publication. |
+| Skills and agent definitions | Keep optional acceptance, verification and release workflows. Roles add a specification, an implementation, or an independent verdict. The coordinator sequences them, owns user decisions and checks the reviewed state. Native profiles select the role and its trusted contract. |
+| Repository workflow | Keep pin verification, consumer-byte preservation, atomic recovery and release checks in executable tooling. Enforce the baseline at selection. Keep commands and immutable-tag policy in maintainer instructions. |
+
+The skills remain independently installable. Some evidence requirements must
+reach both a standalone verifier and a fresh Reviewer. The Reviewer reads the
+verifier and adds only candidate identity, independence and verdict requirements.
+The coordinator must still check freshness because edits can arrive after review.
+Role prompts keep read-only constraints because a tool list or a parent sandbox
+may allow shell writes. Host mechanics and bundled alternatives belong in
+[compatibility](compatibility.md#choosing-a-workflow). [Agent Skills
+specification](https://agentskills.io/specification) · [Codex skill
+loading](https://learn.chatgpt.com/docs/build-skills) · [Claude Code
+best practices](https://code.claude.com/docs/en/best-practices)
 
 ## Curation and validation
 

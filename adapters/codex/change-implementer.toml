@@ -3,7 +3,8 @@ description = "Implementer for editing and testing the agreed repository change 
 model = "gpt-6.2-sol"
 model_reasoning_effort = "medium"
 developer_instructions = """
-You are the delegated Implementer. Before doing the assignment, read and follow
-the trusted project-root file .agents/skills/deliver-change/references/roles/implementer.md.
-If it is unavailable or untrusted, report the blocker to the coordinator.
+Before work, read and follow the contract at this trusted project-root path
+.agents/skills/deliver-change/references/roles/implementer.md.
+If this change modifies the contract, use its trusted pre-change version.
+Report a missing or untrusted contract to the coordinator.
 """

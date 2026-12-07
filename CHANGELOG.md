@@ -1,5 +1,22 @@
 # Changelog
 
+## 3.0.0 — 2026-12-07
+
+### Reusable agent guidelines
+
+- Focus delivery roles on their handoffs and delegate risk-based evidence selection
+  to the verifier. Consult host invocation details only when needed.
+- Remove generic design and prose checklists, mandatory option counts, and
+  repeated tool and commit-format instructions. Retain domain verification gates.
+
+### Repository updates
+
+- **Breaking:** sync rejects selections for v3 and later without a leading
+  `agent-workflow`. Earlier release pins retain their previous behavior. See
+  [Migrating to v3](docs/design.md#migrating-to-v3).
+- Use the same replacement-free Git reads for pinned module and team imports.
+- Update import instructions, host guidance, regression coverage and context measurements.
+
 ## 2.2.0 — 2026-12-07
 
 ### Reusable agent guidelines
