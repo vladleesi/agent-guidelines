@@ -232,6 +232,32 @@ trials, agents using the existing guidelines reached similar outcomes. The
 skills made some decisions more explicit, but the trials did not establish a
 consistent reduction in interruptions or repeated work.
 
+### Team delivery
+
+Projects can opt in to team delivery when independent verification is worth the
+additional model calls. The coordinator keeps the user's intent and decisions in
+one place. The Architect makes the expected behavior observable before editing.
+The Implementer owns edits so simultaneous writers cannot mix changes or make the
+review evidence stale. The Reviewer starts with a compact brief and the actual
+worktree so it can catch missing criteria and evidence that describes a different
+state. Including untracked deliverables matters because a tracked diff omits new
+files until they are staged.
+
+The native profiles contain model configuration and a pointer to one canonical
+role contract per role under `skills/deliver-change/`. Each installed host gets a
+copy of the same skill packages. Keeping one workflow and using native
+delegation avoids a second orchestrator, parallel prompt collections, and a
+dependency on a generator or shared cross-host filesystem links. Standalone
+delivery remains an option in projects where separate review is unnecessary or
+unavailable.
+
+The correction loop gives the Implementer independent feedback and limits
+cycles when the roles disagree or a prerequisite stays missing. A material
+design conflict goes back to the Architect with evidence. The final report keeps
+acceptance with the user. The roles are procedural, with isolation and
+permissions governed by the host. [Anthropic's evaluator-optimizer pattern](https://www.anthropic.com/research/building-effective-agents)
+describes when separate evaluation and iteration help.
+
 ## Context measurements
 
 These fixtures use the same module selection in each layout at v2.0.0. The source

@@ -7,6 +7,14 @@ Invocation and permissions depend on the host. [Agent Skills specification](http
 
 ## Codex CLI and IDE
 
+- For team delivery, use the installed project agents in `.codex/agents/` through
+  the host's subagent tools. In Codex CLI 0.174.0, pass the profile name in
+  `spawn_agent`'s `agent_type` and wait for its result. For the Reviewer select
+  `fork_turns: "none"` and provide the review brief explicitly. The profiles
+  supply model and effort without per-call overrides. Check what the current
+  client exposes. The parent session's sandbox and approval policy apply to
+  subagents.
+  [Codex subagents](https://learn.chatgpt.com/docs/agent-configuration/subagents)
 - In the CLI or IDE composer, a user can select `$deliver-change` or
   `$verify-change` explicitly. Codex also selects relevant available skills. A
   mention written inside a skill body is prose. At verification time, use a
@@ -31,6 +39,16 @@ Invocation and permissions depend on the host. [Agent Skills specification](http
 
 ## Claude Code
 
+- For team delivery, invoke the installed project agents in `.claude/agents/`
+  by name with the Agent tool, supplying a task brief. In interactive sessions,
+  start Claude with `CLAUDE_CODE_FORK_SUBAGENT=0` so it can wait for each result. Use a named
+  independent Reviewer and wait for its report. `claude -p` can wait for agents
+  without the interactive setting. The project profiles supply model and effort.
+  Check resolved values when an allowlist or environment override may affect
+  them. The Architect and Reviewer lack Claude's file-editing tools and still
+  have Bash for read-only checks. Their role instructions and the host
+  permissions apply to shell commands.
+  [Claude Code subagents](https://code.claude.com/docs/en/sub-agents)
 - A user can start with `/deliver-change`. After implementation, Claude can call
   the `Skill` tool with the verifier's advertised name, normally `verify-change`.
   Supply the criteria and prior evidence in context or as arguments. Terminal

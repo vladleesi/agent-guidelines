@@ -12,7 +12,7 @@ Ask the agent working in your project:
 
 ```text
 Import relevant rules from https://github.com/vladleesi/agent-guidelines
-at v2.1.1 as a one-time, self-contained addition to this repository.
+at v2.2.0 as a one-time, self-contained addition to this repository.
 
 1. Inspect instructions and discovery. Select agent-workflow first as the required
    safety baseline, then specialist modules for the repository's work.
@@ -107,34 +107,42 @@ Copy the desired skill's directory from `skills/` in the verified checkout into
 the project skill location recognized by your agent. Retain the [MIT notice](LICENSE).
 Module imports and maintained synchronization are independent of skill installation.
 
+For projects that want an Architect, an Implementer and an independent Reviewer
+on every change, [install and enable team delivery](docs/compatibility.md#install-team-delivery)
+in Codex, Claude Code or both.
+
 ## 🔄 Optional maintained synchronization
 
 Choose this workflow to retain a generated section for deliberate future updates.
-Git and Python 3.11+ are required only when synchronizing.
+Synchronization requires Git and Python 3.11 or later.
 It includes **all selected rules inline**; section headings do not defer loading.
 
 ### Verify the source commit
 
-Before executing the synchronizer, obtain the expected **full commit SHA** for the
-release from a trusted source, such as a reviewed commit or a verified
+Before installing skills or executing the synchronizer, obtain the expected
+**full commit SHA** for the release from a trusted source, such as a reviewed
+commit or a verified
 [immutable release attestation](https://docs.github.com/en/code-security/how-tos/secure-your-supply-chain/secure-your-dependencies/verify-release-integrity).
-Set it as `guidelines_commit`. From your project's root:
+Set it as `guidelines_commit`. From your project's root, run these commands to
+verify the checkout:
 
 ```sh
-(
-  set -eu
-  guidelines_ref=v2.1.1
-  : "${guidelines_commit:?Set guidelines_commit to the verified full release SHA}"
-  guidelines_dir=$(mktemp -d "${TMPDIR:-/tmp}/agent-guidelines-$guidelines_ref.XXXXXX")
-
+guidelines_ref=v2.2.0
+guidelines_dir=$(mktemp -d "${TMPDIR:-/tmp}/agent-guidelines-$guidelines_ref.XXXXXX") &&
   git clone --branch "$guidelines_ref" --depth 1 \
-    https://github.com/vladleesi/agent-guidelines.git "$guidelines_dir"
-  test "$(git -C "$guidelines_dir" rev-parse HEAD)" = "$guidelines_commit"
+    https://github.com/vladleesi/agent-guidelines.git "$guidelines_dir" &&
+  test "$(git -C "$guidelines_dir" rev-parse HEAD)" = "${guidelines_commit:?Set the verified full release SHA}" &&
   test "$(git -C "$guidelines_dir" rev-parse "refs/tags/$guidelines_ref^{commit}")" = "$guidelines_commit"
-  python3 "$guidelines_dir/scripts/sync.py" \
-    --target . --ref "$guidelines_ref" \
+```
+
+Continue after the checkout and both SHA checks succeed. For maintained synchronization
+run the following in the same shell:
+
+```sh
+test "$(git -C "$guidelines_dir" rev-parse HEAD)" = "${guidelines_commit:?Set the verified full release SHA}" &&
+  test "$(git -C "$guidelines_dir" rev-parse "refs/tags/$guidelines_ref^{commit}")" = "$guidelines_commit" &&
+  python3 "$guidelines_dir/scripts/sync.py" --target . --ref "$guidelines_ref" \
     --modules agent-workflow general frontend testing security git ci deployment
-)
 ```
 
 Keep project-specific rules outside the generated markers and retain the upstream

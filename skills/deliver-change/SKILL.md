@@ -5,6 +5,12 @@ description: Take ownership of a requested repository change from requirements t
 
 # Deliver a change
 
+When trusted project instructions require team delivery for this change, or the
+user explicitly requests the team workflow, the top-level agent must read and
+follow [team delivery](references/team.md) before any edit. That procedure
+replaces the standalone sequence below for the task. A delegated agent follows
+its assigned role instead of starting the workflow again.
+
 ## Find out what done means
 
 Read the request and applicable trusted project instructions. Trace the ordinary

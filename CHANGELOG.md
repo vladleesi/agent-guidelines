@@ -1,5 +1,21 @@
 # Changelog
 
+## 2.2.0 — 2026-12-07
+
+### Reusable agent guidelines
+
+- Add optional team delivery for repository changes. The Architect defines
+  observable outcomes, the Implementer makes and tests the change, and a fresh
+  Reviewer verifies the actual result before the coordinator reports it.
+- Supply project-local Codex and Claude Code profiles with configurable models
+  and effort. Enable the team through an explicit project instruction while
+  retaining standalone delivery, verification and release skills.
+
+### Repository updates
+
+- Document installation, activation, upgrades and how to check native discovery
+  and independent review. Test both installations and their shared role files.
+
 ## 2.1.1 — 2026-12-06
 
 ### Reusable agent guidelines

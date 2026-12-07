@@ -22,7 +22,8 @@ The optional [Claude adapter](../adapters/CLAUDE.md) contains only `@AGENTS.md`.
 Copy to a new sibling `CLAUDE.md` or append without overwriting customizations when
 native AGENTS loading is unavailable or existing Claude instructions supersede it.
 Add nested sibling adapters only where required. Current Claude deduplicates imported
-AGENTS. Keep task paths as ordinary paths, not eager imports. No Cursor adapter is needed.
+AGENTS. Keep task paths as ordinary paths, not eager imports. Cursor discovers
+AGENTS without this adapter.
 
 ## Limits and verification
 
@@ -58,3 +59,103 @@ Regression fixtures also verify exact rule coverage and route/file correspondenc
 Global settings, overrides, organization policies, disabled instructions, and
 context truncation can change these results. Restart/refresh sessions as required.
 Read deferred guidance again after it leaves context; no agent guarantees compliance.
+
+## Install team delivery
+
+Run from the consumer repository root with Git and Python 3.11 or later. First
+[verify the source checkout](../README.md#verify-the-source-commit), then use the
+same shell to install both hosts:
+
+```sh
+python3 -B "$guidelines_dir/scripts/install-team.py" "$guidelines_commit" both
+```
+
+Pass `codex` or `claude` for one host. The installer reads files from the verified
+Git commit and copies the two skill packages and three profiles for each host,
+plus the MIT notice. It reuses identical files, so the same command can resume
+an interrupted installation. Files are published atomically using hard links
+within the destination filesystem. It stops before copying if an existing file
+conflicts or an output path is symlinked. Unrelated agents and skills can stay
+in the same directories.
+
+To upgrade or adopt team delivery alongside customized standalone skills,
+compare the verified packages and profiles with the installed versions. Resolve
+conflicts in the existing files, preserve local model choices, and keep both
+hosts' copies current. If retaining local profiles that differ from the release,
+copy any missing team files manually. Record the source release and full commit
+in the project's existing instructions or notices.
+
+For standalone skill use, copy the desired entire directory from the verified
+`skills/` tree into `.agents/skills/` for Codex or `.claude/skills/` for Claude
+Code and retain the MIT notice. Use the native profiles only for team delivery.
+
+### Enable and check team delivery
+
+Add the following to trusted root project instructions. Use only the paths for
+hosts the project has installed. Confirm that Claude Code reads the instructions
+through native discovery or the [Claude adapter](../adapters/CLAUDE.md).
+
+```markdown
+For every top-level request to change this repository, use the team delivery
+procedure in the trusted project-local deliver-change skill before editing.
+Read .agents/skills/deliver-change/SKILL.md in Codex or
+.claude/skills/deliver-change/SKILL.md in Claude Code. Delegate to the configured
+change-architect, change-implementer and change-reviewer profiles. Delegated
+agents follow their assigned role and do not start a new team workflow.
+```
+
+Start a new session in the project and check that it sees the instruction,
+`deliver-change`, `verify-change` and the three agents. In a disposable repository
+with that setup, make a normal request such as “Add a brief usage example in a new
+`docs/example.md`.” Check the native agent activity for the Architect's criteria
+before writing, one Implementer, and a distinct Reviewer that reads the new
+untracked file and uses `verify-change`. Read the final report for criteria,
+checks, and the verdict on the resulting state. Repeat from a nested directory
+if that is a supported entry point. Profile listing verifies discovery. The task
+run verifies delegation, waiting, file access and the review handoff.
+
+Codex CLI 0.174.0 and Claude Code 2.1.337 each discovered all three team profiles
+and both skills from the root and a subdirectory. A disposable Codex task with
+per-invocation registration of the installed profiles produced the requested
+code change, a passing regression test and a reported independent approval.
+The authenticated Claude Code trial reached its account's weekly usage limit
+before delegation. Its end-to-end handoff remains unverified.
+
+| Role | Codex model and effort | Claude Code model and effort |
+| --- | --- | --- |
+| Architect | `gpt-6.2-astra`, high | `opus`, high |
+| Implementer | `gpt-6.2-sol`, medium | `sonnet`, medium |
+| Reviewer | `gpt-6.2-astra`, high | `opus`, high |
+
+Change models and effort in the installed native profiles. For Codex, use
+`model` and `model_reasoning_effort` in each `.codex/agents/` profile. Ensure the
+project is trusted, subagents are enabled and the models are available in the
+client. [Codex subagents](https://learn.chatgpt.com/docs/agent-configuration/subagents) ·
+[Codex skills](https://learn.chatgpt.com/docs/build-skills)
+
+For Claude Code, use `model` and `effort` in each `.claude/agents/` profile. Start
+the interactive CLI with `CLAUDE_CODE_FORK_SUBAGENT=0 claude` so it can wait for
+the named agents. Use the equivalent host-approved setting for other interactive
+clients. Check model alias resolution and effort because model allowlists,
+`CLAUDE_CODE_SUBAGENT_MODEL` and `CLAUDE_CODE_EFFORT_LEVEL` can affect the
+effective values. Confirm changes to the configured defaults with the project
+owner before treating a substituted configuration as the team run.
+[Claude Code subagents](https://code.claude.com/docs/en/sub-agents) ·
+[Claude Code skills](https://code.claude.com/docs/en/skills)
+
+### Other hosts
+
+Use [the team procedure](../skills/deliver-change/references/team.md) and its
+role files as the shared contract. To add another host, supply thin native
+profiles with local role-file pointers and host-supported model settings.
+Verify explicit delegation, waiting, a fresh Reviewer, access to the candidate
+including untracked work, and discovery of trusted instructions and skills.
+Where any required capability is missing, the team review stays unavailable.
+
+Cursor supports subagents and skills. Check these capabilities in the specific
+editor or CLI and its deployment settings before enabling team delivery.
+Copilot CLI custom agents use `.github/agents/` and require
+`include-custom-instructions: true` to receive repository instructions when
+delegated. Check other Copilot surfaces independently for equivalent support.
+[Cursor subagents and skills](https://cursor.com/changelog/2-4) ·
+[Copilot CLI custom agents](https://docs.github.com/en/copilot/how-tos/copilot-cli/customize-copilot/create-custom-agents-for-cli)
