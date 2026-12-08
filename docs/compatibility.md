@@ -141,7 +141,7 @@ before delegation. Its end-to-end handoff remains unverified.
 | Role | Codex model and effort | Claude Code model and effort |
 | --- | --- | --- |
 | Architect | `gpt-6.2-astra`, high | `opus`, high |
-| Implementer | `gpt-6.2-sol`, medium | `sonnet`, medium |
+| Implementer | `gpt-6.2-sol`, high | `sonnet`, high |
 | Reviewer | `gpt-6.2-astra`, high | `opus`, high |
 
 Change models and effort in the installed native profiles. For Codex, use

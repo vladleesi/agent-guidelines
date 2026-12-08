@@ -1,5 +1,11 @@
 # Changelog
 
+## 3.0.1 — 2026-12-07
+
+### Reusable agent guidelines
+
+- Set the Implementer’s default effort to high in Codex and Claude Code.
+
 ## 3.0.0 — 2026-12-07
 
 ### Reusable agent guidelines

@@ -17,7 +17,7 @@ HOSTS = {
 }
 MODELS = {
     "architect": ("gpt-6.2-astra", "opus", "high"),
-    "implementer": ("gpt-6.2-sol", "sonnet", "medium"),
+    "implementer": ("gpt-6.2-sol", "sonnet", "high"),
     "reviewer": ("gpt-6.2-astra", "opus", "high"),
 }
 TEAM_SKILLS = ("deliver-change", "verify-change")
