@@ -364,6 +364,22 @@ best practices](https://code.claude.com/docs/en/best-practices)
   start and dropped a sign-in provider's error return before the app read it, so
   the person landed on the home page signed out with no message. Tests that
   navigated to the page by clicking never loaded the return URL, so they passed.
+- Test boundary-crossing interfaces through the built artifact. Every UI test of a
+  web app replaced its exported Kotlin state holder with a TypeScript fake, so no
+  test ever loaded the compiled export. Tests against the real artifact caught
+  deliberate faults in unsubscribing, value identity, and duplicate notification.
+- Prove new tests against named deliberate faults. In one review, a removed
+  stale-response guard went undetected and was first judged harmless until a
+  reviewer's mutation showed a test was missing.
+- Scope local analyzers like CI. A root analyzer task scanned ignored local notes,
+  so the required local check failed on files CI never sees while every module
+  passed.
+- Ask comments for the reason. A class comment described how a lifecycle callback
+  counted activities but not why the app needed it, and the owner could not tell
+  what it protected against.
+- Copy identifiers from tool output. An agent wrote a commit hash it had completed
+  from memory into a CI watcher. Only a later check against `git rev-parse` caught
+  it before the watcher ran.
 - Require recovery evidence when changing high-impact data or rollout behavior.
   [Stripe's online migration](https://stripe.com/blog/online-migrations),
   [AWS guidance on retries](https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/),

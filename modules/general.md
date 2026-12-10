@@ -28,6 +28,9 @@
   operational risk.
 - When reverting a change, remove code used only by that change and validate
   the restored behavior.
+- In code comments and API docs, state why the code exists or departs from the
+  obvious, such as the failure it prevents or the platform behavior it works
+  around. Describe how only where the code cannot show it.
 - Match project prose to its audience and established voice. Keep prerequisites
   near the steps that need them and use examples you have run. Update generated
   specifications at their source and check affected links, anchors, and examples.

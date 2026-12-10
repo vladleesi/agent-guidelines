@@ -1,5 +1,20 @@
 # Changelog
 
+## 3.1.0 — 2026-12-09
+
+### Reusable agent guidelines
+
+- Test interfaces that cross a language, process, or build boundary through the built
+  artifact, prove each new test against a named deliberate fault, and run CI-equivalent
+  validation from a clean copy without ignored local configuration.
+- Scope local linters and analyzers to the files CI checks.
+- Have code comments and API docs say why the code exists.
+- Copy identifiers such as commit hashes from tool output instead of retyping them.
+
+### Repository updates
+
+- Record the failures behind the new rules in [design notes](docs/design.md#curation-and-validation).
+
 ## 3.0.1 — 2026-12-07
 
 ### Reusable agent guidelines
