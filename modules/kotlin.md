@@ -23,3 +23,9 @@
   and compiler compatibility. Scope experimental opt-ins narrowly; verify migrations
   on supported targets.
 - Test portable behavior in common tests and platform contracts in platform tests.
+- Before upgrading a library, check the Kotlin version that built it. Kotlin does
+  not guarantee forward binary compatibility, so a library built by a newer
+  compiler can break native targets and raises the standard library version.
+- On Android, Java APIs newer than `minSdk`, such as `java.time` below API 26,
+  need core library desugaring. Run code that newly reaches them on a `minSdk`
+  device.

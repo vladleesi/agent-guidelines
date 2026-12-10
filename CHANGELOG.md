@@ -1,5 +1,21 @@
 # Changelog
 
+## 3.2.0 — 2026-12-10
+
+### Reusable agent guidelines
+
+- Before pushing a CI fix, read every failed job and run the checks of the jobs it
+  skipped. Run locally the checks CI will run on a change that a build skips.
+- Wait for asynchronous state in tests, and reproduce CI-only failures as races
+  with a deliberate delay.
+- Point checks of a deployed environment at its users' address, and confirm the
+  environment accepts them before their first run.
+- Check the Kotlin version that built a library before upgrading it, and run code
+  that newly reaches Java APIs newer than Android's `minSdk` on a `minSdk` device.
+- Derive rendered values instead of copying them into state, define components at
+  module scope, register passive scroll listeners, and verify hosting rules as the
+  host serves them.
+
 ## 3.1.0 — 2026-12-09
 
 ### Reusable agent guidelines

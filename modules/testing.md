@@ -35,3 +35,12 @@
 - Run CI-equivalent validation from a clean copy of tracked and unignored files,
   without local credentials or ignored configuration. Local configuration can hide
   build failures and enable side effects CI never runs, such as artifact uploads.
+- Wait for asynchronously set state, such as effects, lazily loaded code, and
+  timers, before asserting it. Treat a test that fails only in CI as a race until
+  shown otherwise: in a disposable copy, delay the suspected step until the test
+  fails locally, and show the fix holds under that delay. Never rerun a race until
+  it passes.
+- Point checks of a deployed environment at the addresses its users open and
+  confirm each serves the revision under test. Before such a check first runs,
+  confirm the environment accepts it as it will run, including its access and
+  CORS policies.
