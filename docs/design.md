@@ -377,6 +377,9 @@ best practices](https://code.claude.com/docs/en/best-practices)
 - Ask comments for the reason. A class comment described how a lifecycle callback
   counted activities but not why the app needed it, and the owner could not tell
   what it protected against.
+- Name values for what they hold. A screen took a view model as `sections`, a list
+  of jobs was also `sections`, and a year field was `topOfYearYear`. Tests and two
+  reviews passed, and the owner caught the names on reading the code.
 - Copy identifiers from tool output. An agent wrote a commit hash it had completed
   from memory into a CI watcher. Only a later check against `git rev-parse` caught
   it before the watcher ran.

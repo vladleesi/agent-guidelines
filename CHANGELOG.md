@@ -1,5 +1,16 @@
 # Changelog
 
+## 3.3.0 — 2026-12-11
+
+### Reusable agent guidelines
+
+- Name parameters, properties, locals, and test helpers for the value they hold,
+  and check every added or changed name before handing work back.
+
+### Repository updates
+
+- Record the failure behind the naming rule in [design notes](docs/design.md#curation-and-validation).
+
 ## 3.2.0 — 2026-12-10
 
 ### Reusable agent guidelines
