@@ -16,9 +16,9 @@ HOSTS = {
     "claude": (".claude/agents", ".claude/skills", "md"),
 }
 MODELS = {
-    "architect": ("gpt-6.2-astra", "opus", "high"),
+    "architect": ("gpt-6.3-astra", "opus", "high"),
     "implementer": ("gpt-6.2-sol", "sonnet", "high"),
-    "reviewer": ("gpt-6.2-astra", "opus", "high"),
+    "reviewer": ("gpt-6.3-astra", "opus", "high"),
 }
 TEAM_SKILLS = ("deliver-change", "verify-change")
 

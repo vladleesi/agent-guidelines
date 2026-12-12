@@ -140,9 +140,14 @@ before delegation. Its end-to-end handoff remains unverified.
 
 | Role | Codex model and effort | Claude Code model and effort |
 | --- | --- | --- |
-| Architect | `gpt-6.2-astra`, high | `opus`, high |
+| Architect | `gpt-6.3-astra`, high | `opus`, high |
 | Implementer | `gpt-6.2-sol`, high | `sonnet`, high |
-| Reviewer | `gpt-6.2-astra`, high | `opus`, high |
+| Reviewer | `gpt-6.3-astra`, high | `opus`, high |
+
+Model names age. Before relying on team delivery, check the host's current model
+list for newer models for each role and ask the agent to suggest profile updates.
+Apply an update only after confirming the model is available in the client and
+suits the role.
 
 Change models and effort in the installed native profiles. For Codex, use
 `model` and `model_reasoning_effort` in each `.codex/agents/` profile. Ensure the

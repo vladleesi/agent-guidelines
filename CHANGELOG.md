@@ -1,5 +1,17 @@
 # Changelog
 
+## 3.4.0 — 2026-12-11
+
+### Reusable agent guidelines
+
+- Update the Codex Architect and Reviewer profiles from `gpt-6.2-astra` to
+  `gpt-6.3-astra`. Reinstall the profiles or change `model` locally to adopt it.
+
+### Repository updates
+
+- Tell users to check for newer role models and ask the agent to suggest profile
+  updates in [compatibility notes](docs/compatibility.md).
+
 ## 3.3.0 — 2026-12-11
 
 ### Reusable agent guidelines
