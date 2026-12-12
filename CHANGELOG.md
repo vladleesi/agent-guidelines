@@ -1,5 +1,14 @@
 # Changelog
 
+## 3.5.0 — 2026-12-12
+
+### Reusable agent guidelines
+
+- Agents can [suggest updates](docs/design.md#update-suggestions) every 30 days.
+  Updates require approval. Declining stops reminders in that clone.
+- The [team installer](docs/compatibility.md#install-team-delivery) now accepts
+  `--link-claude-skills` to share skills between Codex and Claude Code.
+
 ## 3.4.0 — 2026-12-11
 
 ### Reusable agent guidelines

@@ -147,6 +147,8 @@ class TeamDeliveryTests(unittest.TestCase):
         for host in HOSTS:
             with self.subTest(host=host):
                 self.check_host(self.project, host)
+                for skill in TEAM_SKILLS:
+                    self.assertFalse((self.project / HOSTS[host][1] / skill).is_symlink())
 
     def test_install_one_host_leaves_the_other_unconfigured(self):
         for selected, other in (("codex", "claude"), ("claude", "codex")):
@@ -180,6 +182,93 @@ class TeamDeliveryTests(unittest.TestCase):
         self.assertIn(".claude", result.stderr)
         self.assertEqual([], list(outside.iterdir()))
         self.assertFalse((self.project / ".codex").exists())
+
+    def test_linked_claude_skills_share_the_codex_copies(self):
+        result = self.install("both", "--link-claude-skills")
+        self.assertEqual(0, result.returncode, result.stderr)
+        for host in HOSTS:
+            self.check_host(self.project, host)
+        for skill in TEAM_SKILLS:
+            link = self.project / ".claude/skills" / skill
+            self.assertTrue(link.is_symlink())
+            self.assertEqual(f"../../.agents/skills/{skill}", os.readlink(link))
+            self.assertEqual((self.project / ".agents/skills" / skill).resolve(), link.resolve())
+
+    def test_linked_install_resumes_with_a_missing_target_and_a_missing_link(self):
+        link = self.project / ".claude/skills/deliver-change"
+        link.parent.mkdir(parents=True)
+        link.symlink_to("../../.agents/skills/deliver-change", target_is_directory=True)
+        unchanged = link.lstat().st_mtime_ns
+        for _ in range(2):
+            result = self.install("--link-claude-skills")
+            self.assertEqual(0, result.returncode, result.stderr)
+            self.assertEqual(unchanged, link.lstat().st_mtime_ns)
+            self.check_host(self.project, "claude")
+
+    def test_linked_install_rejects_noncanonical_link_before_copy(self):
+        link = self.project / ".claude/skills/verify-change"
+        link.parent.mkdir(parents=True)
+        target = "../../.agents/./skills/verify-change"
+        link.symlink_to(target, target_is_directory=True)
+        result = self.install("both", "--link-claude-skills")
+        self.assertNotEqual(0, result.returncode)
+        self.assertIn(".claude/skills/verify-change", result.stderr)
+        self.assertEqual(target, os.readlink(link))
+        self.assertEqual([".claude", ".git"], sorted(path.name for path in self.project.iterdir()))
+
+    def test_linked_install_rejects_redirected_skill_roots(self):
+        outside = self.workspace / "outside"
+        outside.mkdir()
+        for host in HOSTS:
+            with self.subTest(host=host):
+                skills = self.project / HOSTS[host][1]
+                skills.parent.mkdir()
+                skills.symlink_to(outside, target_is_directory=True)
+                result = self.install("both", "--link-claude-skills")
+                self.assertNotEqual(0, result.returncode)
+                self.assertIn(HOSTS[host][1], result.stderr)
+                self.assertFalse((self.project / "AGENT-GUIDELINES-LICENSE").exists())
+                self.assertEqual([], list(outside.iterdir()))
+                skills.unlink()
+
+    def test_copy_install_refuses_even_the_expected_claude_skill_links(self):
+        result = self.install("--link-claude-skills")
+        self.assertEqual(0, result.returncode, result.stderr)
+        result = self.install()
+        self.assertNotEqual(0, result.returncode)
+        self.assertIn(".claude/skills/deliver-change", result.stderr)
+        self.assertTrue((self.project / ".claude/skills/deliver-change").is_symlink())
+        self.check_host(self.project, "claude")
+
+    def test_foreign_claude_skill_link_stops_install_before_copy(self):
+        outside = self.workspace / "outside"
+        outside.mkdir()
+        skills = self.project / ".claude/skills"
+        skills.mkdir(parents=True)
+        (skills / "deliver-change").symlink_to(outside, target_is_directory=True)
+        result = self.install("both", "--link-claude-skills")
+        self.assertNotEqual(0, result.returncode)
+        self.assertIn(".claude/skills/deliver-change", result.stderr)
+        self.assertEqual([], list(outside.iterdir()))
+        self.assertFalse((self.project / ".codex").exists())
+        self.assertFalse((self.project / ".agents").exists())
+
+    def test_claude_skill_copy_stops_linked_install_before_change(self):
+        self.assertEqual(0, self.install("both").returncode)
+        before = tree_files(self.project)
+        result = self.install("both", "--link-claude-skills")
+        self.assertNotEqual(0, result.returncode)
+        self.assertIn("move .claude/skills/deliver-change aside", result.stderr)
+        self.assertEqual(before, tree_files(self.project))
+        self.assertFalse((self.project / ".claude/skills/deliver-change").is_symlink())
+
+    def test_linked_claude_skills_need_both_hosts(self):
+        for host in HOSTS:
+            with self.subTest(host=host):
+                result = self.install(host, "--link-claude-skills")
+                self.assertNotEqual(0, result.returncode)
+                self.assertIn("needs both hosts", result.stderr)
+                self.assertEqual([".git"], [path.name for path in self.project.iterdir()])
 
     def test_install_rejects_wrong_source_commit_before_copy(self):
         result = self.install("codex", source_commit="0" * len(self.source_commit))

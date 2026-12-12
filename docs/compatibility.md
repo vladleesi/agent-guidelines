@@ -72,18 +72,29 @@ same shell to install both hosts:
 python3 -B "$guidelines_dir/scripts/install-team.py" "$guidelines_commit" both
 ```
 
-Pass `codex` or `claude` for one host. The installer reads files from the verified
-Git commit and copies the two skill packages and three profiles for each host,
-plus the MIT notice. It reuses identical files, so the same command can resume
-an interrupted installation. Files are published atomically using hard links
-within the destination filesystem. It stops before copying if an existing file
-conflicts or an output path is symlinked. Unrelated agents and skills can stay
-in the same directories.
+Pass `codex` or `claude` for one host. By default the installer copies both skill
+packages and three profiles per host from the verified Git commit, plus the MIT
+notice. Unrelated agents and skills can stay in the same directories.
+
+Add `--link-claude-skills` to `both` to share skills while keeping profiles
+separate. [Claude Code follows links](https://code.claude.com/docs/en/skills#where-skills-live)
+from `.claude/skills/<name>` to `../../.agents/skills/<name>`. Use copies if
+[`core.symlinks=false`](https://git-scm.com/docs/git-config#Documentation/git-config.txt-coresymlinks)
+makes Git check out links as plain files.
+
+Rerun the same command to resume an interrupted install. The installer reuses
+identical files and, with the flag, exact links. It checks for conflicting files
+and unexpected symlinks before copying, then publishes each file atomically
+using a hard link within the destination filesystem.
+
+To switch to links, compare both copies, save local edits and move the Claude
+Code copies of `deliver-change` and `verify-change` aside. Rerun with the flag.
+To switch back, remove only those two links and rerun without it.
 
 To upgrade or adopt team delivery alongside customized standalone skills,
 compare the verified packages and profiles with the installed versions. Resolve
-conflicts in the existing files, preserve local model choices, and keep both
-hosts' copies current. If retaining local profiles that differ from the release,
+conflicts in the existing files, preserve local model choices, and update each
+skill copy. If retaining local profiles that differ from the release,
 copy any missing team files manually. Record the source release and full commit
 in the project's existing instructions or notices.
 

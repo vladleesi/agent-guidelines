@@ -66,7 +66,7 @@ guidance is unavailable, pause the affected action and report the gap.
 | Work | Read first |
 | --- | --- |
 | Recorded decisions, new abstractions or dependencies, state ownership, optimization, reverts, or substantial documentation and project prose | `docs/agent-guidance/general.md` |
-| Complex investigations, change reviews, or interruptible work | `docs/agent-guidance/agent-workflow.md` |
+| Complex investigations, change reviews, interruptible work, or agent-guidelines update checks | `docs/agent-guidance/agent-workflow.md` |
 | Changed behavior, test design, packaging, or integration risks | `docs/agent-guidance/testing.md` |
 | Kotlin, Gradle, Android, or Multiplatform | `docs/agent-guidance/kotlin.md` |
 | Compose UI, scrolling/rendering performance, Baseline Profiles, or platform integration | `docs/agent-guidance/compose.md` |
@@ -131,6 +131,24 @@ scanner results.
 For v2.0, follow [Migrating to v2](#migrating-to-v2).
 Verify changed placement on each supported interface.
 
+### Update suggestions
+
+Pinned imports can miss fixes. After interactive edits, the top-level agent can
+check [GitHub releases](https://docs.github.com/en/rest/releases/releases#get-the-latest-release)
+once every 30 days. Older imports need one manual refresh, including the read
+route for split layouts. Local restrictions still apply.
+
+[Local Git settings](https://git-scm.com/docs/git-config) prevent repeated prompts
+across agents and worktrees in the same clone. Silence skips that version.
+Declining stops checks until you opt back in. You can still request an update.
+
+- Disable suggestions with `git config --local agentGuidelines.updates off`.
+- Resume with `git config --local --unset agentGuidelines.updates`.
+
+After approval, [verify the release](../README.md#verify-the-source-commit),
+review migrations and repeat the original import or sync with the saved
+selection. Check the diff and report the new pin.
+
 ### Maintained synchronization
 
 Follow the [README sync commands](../README.md). The offline composer reads selected
@@ -139,7 +157,8 @@ and ordered module selection. The sync and team installer share a Git reader
 that disables local replacement objects for pinned reads. [Git options](https://git-scm.com/docs/git#Documentation/git.txt---no-replace-objects)
 
 The composer includes **Core and Task guidance inline**;
-headings do not defer loading. Upstream checks and updates are never automatic.
+headings do not defer loading. The synchronizer never contacts upstream.
+[Update suggestions](#update-suggestions) are handled by the agent.
 
 - Preserve local bytes outside the block; initial insertion may add separating
   newlines. `--check` detects shared-content/metadata drift offline without writing
@@ -265,10 +284,9 @@ state. Including untracked deliverables matters because a tracked diff omits new
 files until they are staged.
 
 The native profiles contain model configuration and a pointer to one canonical
-role contract per role under `skills/deliver-change/`. Each installed host gets a
-copy of the same skill packages. Keeping one workflow and using native
-delegation avoids a second orchestrator, parallel prompt collections, and a
-dependency on a generator or shared cross-host filesystem links. Standalone
+role contract per role under `skills/deliver-change/`. Hosts can use separate
+copies or [share the skill packages](compatibility.md#install-team-delivery).
+Native delegation keeps one workflow without a separate orchestrator. Standalone
 delivery remains an option in projects where separate review is unnecessary or
 unavailable.
 

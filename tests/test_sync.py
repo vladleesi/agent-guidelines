@@ -49,7 +49,7 @@ def one_time_files(contents, commit, ref="v1.2.0"):
         f"Source: vladleesi/agent-guidelines {ref} ({commit}).\n"
         f"Modules: {', '.join(contents)}.\n"
         "MIT notice: `docs/agent-guidance/LICENSE`.\n"
-        "One-time import: fetch, compare with, or update upstream only on explicit request.\n"
+        "One-time import. Updates require explicit approval.\n"
         "Apply within this directory and descendants; preserve narrower rule scopes.\n"
         "Project-specific instructions and recorded decisions override shared defaults."
     )
@@ -438,6 +438,8 @@ class SyncTests(unittest.TestCase):
                         route = next(line for line in root.splitlines()
                                      if f"`docs/agent-guidance/{name}.md`" in line)
                         self.assertIn(trigger, route)
+                        if name == "agent-workflow":
+                            self.assertIn("agent-guidelines update checks", route)
                 imported = "\n".join(value.decode() for path, value in files.items()
                                      if path.endswith(".md"))
                 def bullets(text):
@@ -481,7 +483,9 @@ class SyncTests(unittest.TestCase):
                                "Confirm authorization", "freeze", "within approved boundaries",
                                "Never make a check pass by weakening it",
                                "Claim a check passed only if you ran it",
-                               "while a required check is unresolved"],
+                               "while a required check is unresolved",
+                               "only the top-level agent", "Honor opt-outs until re-enabled",
+                               "explicit user approval for the proposed release"],
             "backend": ["unknown-field", "Verify mixed-version", "recovery before destructive changes",
                         "Never edit or delete a migration", "Keep private responses out by default"],
             "ci": ["untrusted contribution checks", "full commit SHAs in every job"],
