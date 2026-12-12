@@ -283,12 +283,14 @@ worktree so it can catch missing criteria and evidence that describes a differen
 state. Including untracked deliverables matters because a tracked diff omits new
 files until they are staged.
 
-The native profiles contain model configuration and a pointer to one canonical
-role contract per role under `skills/deliver-change/`. Hosts can use separate
-copies or [share the skill packages](compatibility.md#install-team-delivery).
-Native delegation keeps one workflow without a separate orchestrator. Standalone
-delivery remains an option in projects where separate review is unnecessary or
-unavailable.
+Native profiles set the model and point to role contracts in
+`skills/deliver-change/`. In v3.5.0, separate copies could drift apart.
+The [team installer](compatibility.md#install-team-delivery) shares a folder
+when the hosts have matching skills. Individual links preserve host-specific
+scope. Model and effort overrides survive migration. Changes to role
+instructions or permissions require review.
+Standalone delivery remains available when independent review is unnecessary
+or unavailable.
 
 The correction loop gives the Implementer independent feedback and limits
 cycles when the roles disagree or a prerequisite stays missing. A material

@@ -16,7 +16,7 @@ Use the README from the [latest published release](https://github.com/vladleesi/
 
 ```text
 Import relevant modules from https://github.com/vladleesi/agent-guidelines
-at v3.5.0 into this project as a one-time import.
+at v4.0.0 into this project as a one-time import.
 
 Follow “Verify the source commit” in the upstream README. Verify the tag and
 checkout against a trusted full commit SHA before running upstream code or editing this project.
@@ -37,8 +37,8 @@ overrides, conflicts and any checks you could not verify.
 
 ## Choose modules
 
-**Put `agent-workflow` first in every v3 selection.** For a project that only
-needs Git guidance, `agent-workflow git` is enough.
+**Start with `agent-workflow` in v3 and later.** For Git guidance alone, use
+`agent-workflow git`.
 
 | When the work involves | Modules |
 | --- | --- |
@@ -58,20 +58,20 @@ needs Git guidance, `agent-workflow git` is enough.
 
 </details>
 
-For an existing installation, see [migrating to v3](docs/design.md#migrating-to-v3).
+For older module selections, see [migrating to v3](docs/design.md#migrating-to-v3).
 For agent-specific discovery, see [compatibility](docs/compatibility.md).
 
 ## Optional workflows
 
-Skills are installed separately. Copy the skill directory from a verified checkout
-into your agent’s project skill directory and retain the [MIT notice](LICENSE).
+- [deliver-change](skills/deliver-change/SKILL.md) implements a change against agreed criteria.
+- [verify-change](skills/verify-change/SKILL.md) checks those criteria and reports evidence gaps.
+- [ship-release](skills/ship-release/SKILL.md) prepares, publishes or resumes an authorized release.
 
-- [deliver-change](skills/deliver-change/SKILL.md) implements a change against agreed acceptance criteria.
-- [verify-change](skills/verify-change/SKILL.md) checks those criteria and reports gaps in the evidence.
-- [ship-release](skills/ship-release/SKILL.md) prepares, publishes, or resumes an authorized release.
-
-When a change needs an Architect, an Implementer, and an independent Reviewer,
-follow the [team setup for Codex and Claude Code](docs/compatibility.md#install-team-delivery).
+[Team delivery](docs/compatibility.md#install-team-delivery) shares the first two
+skills between Codex and Claude Code, with separate Architect, Implementer and
+Reviewer profiles. [Upgrade from 3.5.0](docs/compatibility.md#upgrade-team-skills-from-v3)
+or [install standalone skills](docs/compatibility.md#install-standalone-skills).
+Verify the source and retain the [MIT notice](LICENSE).
 
 ## Verify the source commit
 
@@ -81,7 +81,7 @@ the **expected full commit SHA** from a trusted reviewed commit or a
 From the root of your project, verify that both the checkout and tag resolve to it.
 
 ```sh
-guidelines_ref=v3.5.0
+guidelines_ref=v4.0.0
 guidelines_dir=$(mktemp -d "${TMPDIR:-/tmp}/agent-guidelines-$guidelines_ref.XXXXXX") &&
   git clone --branch "$guidelines_ref" --depth 1 \
     https://github.com/vladleesi/agent-guidelines.git "$guidelines_dir" &&

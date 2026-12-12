@@ -64,43 +64,55 @@ Read deferred guidance again after it leaves context; no agent guarantees compli
 
 ## Install team delivery
 
-Run from the consumer repository root with Git and Python 3.11 or later. First
-[verify the source checkout](../README.md#verify-the-source-commit), then use the
-same shell to install both hosts:
+With Git and Python 3.11+, [verify the checkout](../README.md#verify-the-source-commit).
+From your project root, preview the changes, then rerun without `--dry-run`
+to apply them.
 
 ```sh
-python3 -B "$guidelines_dir/scripts/install-team.py" "$guidelines_commit" both
+python3 -B "$guidelines_dir/scripts/install-team.py" "$guidelines_commit" both --dry-run
 ```
 
-Pass `codex` or `claude` for one host. By default the installer copies both skill
-packages and three profiles per host from the verified Git commit, plus the MIT
-notice. Unrelated agents and skills can stay in the same directories.
+`both` installs `deliver-change` and `verify-change` in
+[Codex’s `.agents/skills/`](https://learn.chatgpt.com/docs/build-skills#where-codex-loads-local-skills).
+On fresh or matching installs, `.claude/skills` links to `../.agents/skills`.
+**Future skills in that folder are shared too.** Editors may display both paths.
 
-Add `--link-claude-skills` to `both` to share skills while keeping profiles
-separate. [Claude Code follows links](https://code.claude.com/docs/en/skills#where-skills-live)
-from `.claude/skills/<name>` to `../../.agents/skills/<name>`. Use copies if
-[`core.symlinks=false`](https://git-scm.com/docs/git-config#Documentation/git-config.txt-coresymlinks)
-makes Git check out links as plain files.
+| Installer arguments | Result |
+| --- | --- |
+| `both` (default) | Share one folder when scopes match. Keep existing individual links or use them when either host has private skills. |
+| `both --link-claude-skills` | [Link only the two team skills](https://code.claude.com/docs/en/skills#choose-where-skills-load). Leave other packages alone. |
+| `both --link-claude-skills-folder` | Share the whole folder. Reconcile Claude-only skills first. |
+| `codex` or `claude` | Install one host without links. Use `both` to add the other. |
 
-Rerun the same command to resume an interrupted install. The installer reuses
-identical files and, with the flag, exact links. It checks for conflicting files
-and unexpected symlinks before copying, then publishes each file atomically
-using a hard link within the destination filesystem.
+Both hosts need a checkout that supports symlinks.
+[Git writes plain files](https://git-scm.com/docs/git-config#Documentation/git-config.txt-coresymlinks)
+with `core.symlinks=false`. Preview checks Git settings. Installation also
+tests link creation.
 
-To switch to links, compare both copies, save local edits and move the Claude
-Code copies of `deliver-change` and `verify-change` aside. Rerun with the flag.
-To switch back, remove only those two links and rerun without it.
+### Upgrade team skills from v3
 
-To upgrade or adopt team delivery alongside customized standalone skills,
-compare the verified packages and profiles with the installed versions. Resolve
-conflicts in the existing files, preserve local model choices, and update each
-skill copy. If retaining local profiles that differ from the release,
-copy any missing team files manually. Record the source release and full commit
-in the project's existing instructions or notices.
+Use the same command. The installer replaces matching Claude copies with links
+and preserves model and effort overrides. It checks contents, permissions and
+Git exclusions before merging custom skills. With separate folders, ignored
+custom skills stay separate. Review conflicts or saved migration backups
+outside the project before retrying. To switch from folder sharing to team
+links, remove only the folder link first.
 
-For standalone skill use, copy the desired entire directory from the verified
-`skills/` tree into `.agents/skills/` for Codex or `.claude/skills/` for Claude
-Code and retain the MIT notice. Use the native profiles only for team delivery.
+Review the diff. Include links, targets, three profiles per host and the MIT
+notice. The installer reuses an identical notice in `LICENSES/`. Record the
+release and full commit in project notices. Module selections stay unchanged.
+
+### Install standalone skills
+
+Copy the verified `skills/<name>` directory into `.agents/skills/` for Codex
+or `.claude/skills/` for Claude Code. Retain the MIT notice. For both hosts,
+copy once for Codex. If the Claude folder already links there, you’re done.
+For a new `ship-release` link, run this only if `.claude/skills/` is a local
+directory and the destination is unused.
+
+```sh
+ln -s ../../.agents/skills/ship-release .claude/skills/ship-release
+```
 
 ### Choosing a workflow
 
@@ -141,6 +153,9 @@ untracked file and uses `verify-change`. Read the final report for criteria,
 checks, and the verdict on the resulting state. Repeat from a nested directory
 if that is a supported entry point. Profile listing verifies discovery. The task
 run verifies delegation, waiting, file access and the review handoff.
+
+With either link layout, Codex CLI 0.177.4 prompt input and Claude Code
+2.1.346 startup metadata listed each skill once at root and in a subdirectory.
 
 Codex CLI 0.174.0 and Claude Code 2.1.337 each discovered all three team profiles
 and both skills from the root and a subdirectory. A disposable Codex task with

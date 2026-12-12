@@ -1,5 +1,16 @@
 # Changelog
 
+## 4.0.0 — 2026-12-12
+
+### Reusable agent guidelines
+
+- **Breaking change.** The [team installer](docs/compatibility.md#install-team-delivery)
+  now requires symlinks for `both`. Matching skills share a folder. Individual
+  links keep host-specific skills separate. Single-host installs still work
+  without symlinks.
+- [Preview upgrades](docs/compatibility.md#upgrade-team-skills-from-v3) with
+  `--dry-run`. Migration preserves local models and effort settings.
+
 ## 3.5.0 — 2026-12-12
 
 ### Reusable agent guidelines
