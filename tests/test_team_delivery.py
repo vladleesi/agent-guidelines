@@ -121,14 +121,24 @@ class TeamDeliveryTests(unittest.TestCase):
         skill_text = (deliver / "SKILL.md").read_text(encoding="utf-8")
         workflow_target = re.search(r"\[team delivery\]\(([^)]+)\)", skill_text)[1]
         workflow = deliver / workflow_target
-        handoffs = re.findall(
-            r"\]\((roles/[^)]+)\)", workflow.read_text(encoding="utf-8")
-        )
-        self.assertEqual([f"roles/{role}.md" for role in MODELS], handoffs)
-        reviewer = workflow.parent / handoffs[-1]
+        procedure = workflow.read_text(encoding="utf-8")
+        handoffs = re.findall(r"\]\((roles/[^)]+)\)", procedure)
+        self.assertEqual([
+            "roles/architect.md",
+            "roles/reviewer.md#before-implementation",
+            "roles/implementer.md",
+            "roles/reviewer.md#candidate-review",
+        ], handoffs)
+        steps = " ".join(procedure.split())
+        self.assertIn(f"Only for high-risk changes, ask a [Reviewer]({handoffs[1]})", steps)
+        self.assertIn(f"Always start a [new Reviewer]({handoffs[3]})", steps)
+        reviewer = workflow.parent / "roles/reviewer.md"
+        contract = reviewer.read_text(encoding="utf-8")
+        before, candidate = contract.split("\n## Candidate review\n")
+        self.assertIn("\n## Before implementation\n", before)
+        self.assertNotIn("verify-change/SKILL.md", before)
         verifier_target = re.search(
-            r"\]\(([^)]+/verify-change/SKILL\.md)\)",
-            reviewer.read_text(encoding="utf-8"),
+            r"\]\(([^)]+/verify-change/SKILL\.md)\)", candidate,
         )[1]
         self.assertEqual(
             (verify / "SKILL.md").resolve(),

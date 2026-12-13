@@ -429,6 +429,7 @@ class SyncTests(unittest.TestCase):
                 routes = {
                     "general": "substantial documentation and project prose",
                     "agent-workflow": "change reviews",
+                    "testing": "service fakes",
                     "git": "Preparing commits",
                     "security": "third-party code",
                     "product": "redesigns",

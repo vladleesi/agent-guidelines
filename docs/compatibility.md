@@ -89,6 +89,11 @@ Both hosts need a checkout that supports symlinks.
 with `core.symlinks=false`. Preview checks Git settings. Installation also
 tests link creation.
 
+On upgrade, the installer stops for review if an existing skill file differs
+from the new release. Compare it with the previous pin, preserve local changes
+separately and update the shared source or individual copies from the verified
+release before retrying.
+
 ### Upgrade team skills from v3
 
 Use the same command. The installer replaces matching Claude copies with links
@@ -153,6 +158,13 @@ untracked file and uses `verify-change`. Read the final report for criteria,
 checks, and the verdict on the resulting state. Repeat from a nested directory
 if that is a supported entry point. Profile listing verifies discovery. The task
 run verifies delegation, waiting, file access and the review handoff.
+
+The documentation example should need only the final Reviewer. For a high-risk
+change, try a bug where a late response overwrites a newer edit.
+Check that the Architect specifies the resulting state, a read-only Reviewer
+proposes a test, and the Implementer shows the failure before the fix and
+success afterward. Confirm a fresh Reviewer independently checks the result.
+Only the final review issues a verdict.
 
 With either link layout, Codex CLI 0.177.4 prompt input and Claude Code
 2.1.346 startup metadata listed each skill once at root and in a subdirectory.

@@ -1,5 +1,24 @@
 # Changelog
 
+## 4.1.0 — 2026-12-13
+
+### Reusable agent guidelines
+
+- [Testing](modules/testing.md) and [standalone delivery](skills/deliver-change/SKILL.md)
+  cover event ordering, probes before implementation and recurring defects
+  across implementations.
+- [Team delivery](skills/deliver-change/references/team.md) adds decision tables
+  for stateful changes. Only high-risk changes get a separate Reviewer to propose
+  tests before implementation. Every change gets independent final review.
+  Later roles check for the same failure in other paths.
+- Build changed modules in full alongside applicable CI checks. Validate service
+  fakes with shared contract tests or sanitized fixtures from the real service.
+
+### Repository updates
+
+- Document the [failures behind these rules](docs/design.md#team-delivery)
+  and test the installed review stages and testing guidance route.
+
 ## 4.0.0 — 2026-12-12
 
 ### Reusable agent guidelines

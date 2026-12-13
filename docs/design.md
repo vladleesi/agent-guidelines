@@ -67,7 +67,7 @@ guidance is unavailable, pause the affected action and report the gap.
 | --- | --- |
 | Recorded decisions, new abstractions or dependencies, state ownership, optimization, reverts, or substantial documentation and project prose | `docs/agent-guidance/general.md` |
 | Complex investigations, change reviews, interruptible work, or agent-guidelines update checks | `docs/agent-guidance/agent-workflow.md` |
-| Changed behavior, test design, packaging, or integration risks | `docs/agent-guidance/testing.md` |
+| Changed behavior, test design, service fakes, packaging, or integration risks | `docs/agent-guidance/testing.md` |
 | Kotlin, Gradle, Android, or Multiplatform | `docs/agent-guidance/kotlin.md` |
 | Compose UI, scrolling/rendering performance, Baseline Profiles, or platform integration | `docs/agent-guidance/compose.md` |
 | Python code, packaging, or interpreter/dependency changes | `docs/agent-guidance/python.md` |
@@ -292,6 +292,23 @@ instructions or permissions require review.
 Standalone delivery remains available when independent review is unnecessary
 or unavailable.
 
+In a multi-platform feature, a late response overwrote a newer edit to the same
+item. The specification covered both writes in isolation and left their order
+undecided. The same defect then appeared on another platform. A decision table
+makes the missing case visible. For example, if the newer edit must win, a
+successful response for the old write must leave the new value intact **and**
+keep the new write pending. The trigger and the guarantee travel together in
+later handoffs so each role can check other implementations.
+
+A reviewer's tests reproduced the worst defects immediately. To limit extra
+agent calls, only high-risk changes get a read-only Reviewer to propose tests
+before implementation. The Implementer runs them. Every team change still
+requires a fresh Reviewer to judge the result. A probe
+for an existing guarantee can pass on the baseline. A regression test for a
+reported bug should expose that bug. In the same feature, the Implementer
+missed some CI checks and even the complete CI selection omitted a source set
+that failed to compile. This is why the full module build matters too.
+
 The correction loop gives the Implementer independent feedback and limits
 cycles when the roles disagree or a prerequisite stays missing. A material
 design conflict goes back to the Architect with evidence. The final report keeps
@@ -356,8 +373,9 @@ architecture](https://code.claude.com/docs/en/how-claude-code-works) ·
 | Repository workflow | Keep pin verification, consumer-byte preservation, atomic recovery and release checks in executable tooling. Enforce the baseline at selection. Keep commands and immutable-tag policy in maintainer instructions. |
 
 The skills remain independently installable. Some evidence requirements must
-reach both a standalone verifier and a fresh Reviewer. The Reviewer reads the
-verifier and adds only candidate identity, independence and verdict requirements.
+reach both a standalone verifier and a fresh Reviewer. During candidate review,
+the Reviewer reads the verifier and checks candidate identity and independence
+before issuing a verdict.
 The coordinator must still check freshness because edits can arrive after review.
 Role prompts keep read-only constraints because a tool list or a parent sandbox
 may allow shell writes. Host mechanics and bundled alternatives belong in
@@ -388,6 +406,11 @@ best practices](https://code.claude.com/docs/en/best-practices)
   web app replaced its exported Kotlin state holder with a TypeScript fake, so no
   test ever loaded the compiled export. Tests against the real artifact caught
   deliberate faults in unsubscribing, value identity, and duplicate notification.
+- A sync client passed tests because its fake server returned an item for an
+  ignored write. The real server omitted it, leaving the client with a change
+  the server had refused. A pagination loop also appeared only against the
+  real server. Shared contract cases or fixtures captured from an isolated
+  instance expose these differences without depending on production data.
 - Prove new tests against named deliberate faults. In one review, a removed
   stale-response guard went undetected and was first judged harmless until a
   reviewer's mutation showed a test was missing.
