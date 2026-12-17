@@ -1,5 +1,26 @@
 # Changelog
 
+## 4.2.0 — 2026-12-17
+
+### Reusable agent guidelines
+
+- [Kotlin](modules/kotlin.md) declares one top-level type per file, and
+  [general](modules/general.md) names files for their type or shared purpose,
+  keeps feature-independent helpers out of feature files, and asks for the
+  approach with fewer security and performance risks, with the trade-off stated.
+- [Agent workflow](modules/agent-workflow.md) keeps checkpoints until their work
+  is committed, and [git](modules/git.md) replays rebuilt commits in a disposable
+  clone before staging them.
+- [Backend](modules/backend.md) states enforced request limits in the API
+  contract and tests them on both sides, and derives memory settings from the
+  container limit and verifies them in a limited container.
+- [Security](modules/security.md) accepts a scanner finding only as one approved
+  entry with its reason and an enforced expiry.
+
+### Repository updates
+
+- Document the [failures behind these rules](docs/design.md#curation-and-validation).
+
 ## 4.1.0 — 2026-12-13
 
 ### Reusable agent guidelines

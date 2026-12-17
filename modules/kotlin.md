@@ -23,6 +23,11 @@
   and compiler compatibility. Scope experimental opt-ins narrowly; verify migrations
   on supported targets.
 - Test portable behavior in common tests and platform contracts in platform tests.
+- Declare one top-level class, interface, or object per file and name the
+  file after it, so a type is found by its file name. Kotlin's conventions
+  allow related declarations together, and this is stricter on purpose. Nest
+  the subtypes of a sealed type inside it. A private type that only that file
+  uses may stay with it.
 - Before upgrading a library, check the Kotlin version that built it. Kotlin does
   not guarantee forward binary compatibility, so a library built by a newer
   compiler can break native targets and raises the standard library version.

@@ -420,6 +420,38 @@ best practices](https://code.claude.com/docs/en/best-practices)
 - Ask comments for the reason. A class comment described how a lifecycle callback
   counted activities but not why the app needed it, and the owner could not tell
   what it protected against.
+- Declare one type per file. A sync feature's data-access file held nine DAO
+  interfaces and a query result, and its entity file held six tables, so
+  finding a type meant searching inside files. The owner asked for the split
+  on review. Kotlin's conventions allow related declarations in one file. The rule is
+  stricter on purpose, as the owner asked, and makes no exception for sealed
+  hierarchies, whose subtypes nest in their parent.
+- Name helpers for what they do. JSON and timestamp helpers that any table could
+  use sat in a file named after the library feature, so they read as
+  library-only, and the owner asked why the file existed.
+- Choose the approach with fewer security and performance risks, and state the
+  trade-off. The owner stated this as the deciding rule when a web app's Kotlin
+  and TypeScript split was reviewed, and "established industry practice" alone
+  gave an agent nothing to check, while a stated trade-off can be reviewed.
+- Keep checkpoints until their work is committed. A snapshot script kept only the
+  newest twenty states and deleted the two that a commit plan was built from. The
+  trees were recovered only from a reviewer's scratch copies.
+- Replay rebuilt commits before staging them. A staging script read one of its
+  saved trees from the wrong folder, and its first commit would have deleted 177
+  files. A dry run in a disposable clone, compared with the final tree, caught it.
+- State enforced request limits in the contract. A sync endpoint's 256 KiB body limit
+  lived only in server and client code. A body sent without a declared length that
+  passed it got 400, not the 413 a declared one got, because a broad catch swallowed
+  the framework's refusal, and the client's batch limit had no check against the
+  server's.
+- Derive memory from the container and check what takes effect. A JVM heap flag in
+  one environment variable was overridden by another, so an instance limited to
+  512 MiB ran with a larger heap than intended. A CI step that reads the effective
+  flags inside a container with the production limits now proves it.
+- Make scanner exceptions narrow and dated. An unfixed base-image advisory blocked
+  a container scan and with it a staging deploy. One entry with its reason and an
+  enforced expiry unblocked it without hiding new findings. The expiry date itself
+  is not covered, so the documentation names the last covered day.
 - Name values for what they hold. A screen took a view model as `sections`, a list
   of jobs was also `sections`, and a year field was `topOfYearYear`. Tests and two
   reviews passed, and the owner caught the names on reading the code.
