@@ -292,22 +292,18 @@ instructions or permissions require review.
 Standalone delivery remains available when independent review is unnecessary
 or unavailable.
 
-In a multi-platform feature, a late response overwrote a newer edit to the same
-item. The specification covered both writes in isolation and left their order
-undecided. The same defect then appeared on another platform. A decision table
-makes the missing case visible. For example, if the newer edit must win, a
-successful response for the old write must leave the new value intact **and**
-keep the new write pending. The trigger and the guarantee travel together in
-later handoffs so each role can check other implementations.
+A decision table captures event order as well as individual operations. Late
+responses overwrote newer edits across platforms when the specification left
+ordering undefined. Passing the trigger and violated guarantee to later roles
+helps them check other implementations for the same defect.
 
-A reviewer's tests reproduced the worst defects immediately. To limit extra
-agent calls, only high-risk changes get a read-only Reviewer to propose tests
-before implementation. The Implementer runs them. Every team change still
-requires a fresh Reviewer to judge the result. A probe
-for an existing guarantee can pass on the baseline. A regression test for a
-reported bug should expose that bug. In the same feature, the Implementer
-missed some CI checks and even the complete CI selection omitted a source set
-that failed to compile. This is why the full module build matters too.
+Only high-risk changes get a read-only Reviewer to propose tests before
+implementation. This limits extra calls while keeping early probes for the
+highest risks. The Implementer runs the probes. A probe for an existing
+guarantee can pass on the baseline. A regression test for a reported bug
+should expose that bug. Full module builds complement CI checks because a
+source set omitted from CI failed to compile. Every team change still
+requires a fresh Reviewer to judge the result.
 
 The correction loop gives the Implementer independent feedback and limits
 cycles when the roles disagree or a prerequisite stays missing. A material
@@ -397,67 +393,22 @@ best practices](https://code.claude.com/docs/en/best-practices)
   and [Android testing strategy](https://developer.android.com/training/testing/fundamentals/strategies)
   describe runtime fidelity. Use [W3C accessibility evaluation](https://www.w3.org/WAI/test-evaluate/)
   for interactions whose usability depends on semantics or assistive technology.
-- Read one-shot URL values before routing or history synchronization rewrites the
-  address. A web app's history sync replaced the address with its route path on
-  start and dropped a sign-in provider's error return before the app read it, so
-  the person landed on the home page signed out with no message. Tests that
-  navigated to the page by clicking never loaded the return URL, so they passed.
-- Test boundary-crossing interfaces through the built artifact. Every UI test of a
-  web app replaced its exported Kotlin state holder with a TypeScript fake, so no
-  test ever loaded the compiled export. Tests against the real artifact caught
-  deliberate faults in unsubscribing, value identity, and duplicate notification.
-- A sync client passed tests because its fake server returned an item for an
-  ignored write. The real server omitted it, leaving the client with a change
-  the server had refused. A pagination loop also appeared only against the
-  real server. Shared contract cases or fixtures captured from an isolated
-  instance expose these differences without depending on production data.
-- Prove new tests against named deliberate faults. In one review, a removed
-  stale-response guard went undetected and was first judged harmless until a
-  reviewer's mutation showed a test was missing.
-- Scope local analyzers like CI. A root analyzer task scanned ignored local notes,
-  so the required local check failed on files CI never sees while every module
-  passed.
-- Ask comments for the reason. A class comment described how a lifecycle callback
-  counted activities but not why the app needed it, and the owner could not tell
-  what it protected against.
-- Declare one type per file. A sync feature's data-access file held nine DAO
-  interfaces and a query result, and its entity file held six tables, so
-  finding a type meant searching inside files. The owner asked for the split
-  on review. Kotlin's conventions allow related declarations in one file. The rule is
-  stricter on purpose, as the owner asked, and makes no exception for sealed
-  hierarchies, whose subtypes nest in their parent.
-- Name helpers for what they do. JSON and timestamp helpers that any table could
-  use sat in a file named after the library feature, so they read as
-  library-only, and the owner asked why the file existed.
-- Choose the approach with fewer security and performance risks, and state the
-  trade-off. The owner stated this as the deciding rule when a web app's Kotlin
-  and TypeScript split was reviewed, and "established industry practice" alone
-  gave an agent nothing to check, while a stated trade-off can be reviewed.
-- Keep checkpoints until their work is committed. A snapshot script kept only the
-  newest twenty states and deleted the two that a commit plan was built from. The
-  trees were recovered only from a reviewer's scratch copies.
-- Replay rebuilt commits before staging them. A staging script read one of its
-  saved trees from the wrong folder, and its first commit would have deleted 177
-  files. A dry run in a disposable clone, compared with the final tree, caught it.
-- State enforced request limits in the contract. A sync endpoint's 256 KiB body limit
-  lived only in server and client code. A body sent without a declared length that
-  passed it got 400, not the 413 a declared one got, because a broad catch swallowed
-  the framework's refusal, and the client's batch limit had no check against the
-  server's.
-- Derive memory from the container and check what takes effect. A JVM heap flag in
-  one environment variable was overridden by another, so an instance limited to
-  512 MiB ran with a larger heap than intended. A CI step that reads the effective
-  flags inside a container with the production limits now proves it.
-- Make scanner exceptions narrow and dated. An unfixed base-image advisory blocked
-  a container scan and with it a staging deploy. One entry with its reason and an
-  enforced expiry unblocked it without hiding new findings. The expiry date itself
-  is not covered, so the documentation names the last covered day.
-- Name values for what they hold. A screen took a view model as `sections`, a list
-  of jobs was also `sections`, and a year field was `topOfYearYear`. Tests and two
-  reviews passed, and the owner caught the names on reading the code.
-- Copy identifiers from tool output. An agent wrote a commit hash it had completed
-  from memory into a CI watcher. Only a later check against `git rev-parse` caught
-  it before the watcher ran.
+
+The following failures explain why the modules retain these instructions.
+The modules define the full rules and exceptions.
+
+| Module | Observed failure |
+| --- | --- |
+| [Agent workflow](../modules/agent-workflow.md) | Cleanup deleted checkpoints needed to rebuild commits. An identifier completed from memory was incorrect. |
+| [General](../modules/general.md) | Misleading names obscured value types and made shared helpers look feature-specific. Comments omitted intent. Appeals to common practice left security and performance trade-offs unclear. |
+| [Kotlin](../modules/kotlin.md) | Grouping types made them hard to locate by filename. The collection intentionally uses a stricter file layout than [Kotlin conventions](https://kotlinlang.org/docs/coding-conventions.html). |
+| [Frontend](../modules/frontend.md) | Startup routing discarded URL values before they were read. Navigation tests missed direct entry. |
+| [Testing](../modules/testing.md) | Fakes left compiled exports untested and differed from the service on write results and pagination. Tests still passed after a stale-response guard was removed. |
+| [CI](../modules/ci.md) | Local analysis included ignored files outside CI's scope and failed on them. |
+| [Git](../modules/git.md) | Replaying commits in a disposable clone caught unintended deletions caused by using the wrong saved tree. |
+| [Backend](../modules/backend.md) | Undocumented limits went unchecked across clients and server. Oversized requests received different errors depending on whether they declared a length. An override raised the effective heap limit. |
+| [Security](../modules/security.md) | An unresolved advisory blocked deployment. A single approved exception with an enforced expiry kept other findings visible. |
+
 - Require recovery evidence when changing high-impact data or rollout behavior.
   [Stripe's online migration](https://stripe.com/blog/online-migrations),
   [AWS guidance on retries](https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/),

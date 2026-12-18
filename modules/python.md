@@ -2,7 +2,7 @@
 
 ## Core
 
-- Validate external values at runtime; annotations do not validate data.
+- Validate external values at runtime, even when they have type annotations.
 - Invoke executables directly with argument lists by default and handle expected
   exit codes explicitly. Keep untrusted inputs out of shell evaluation, including
   through wrappers or batch files.

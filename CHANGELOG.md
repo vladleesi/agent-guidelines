@@ -1,5 +1,16 @@
 # Changelog
 
+## 4.2.1 — 2026-12-18
+
+### Reusable agent guidelines
+
+- Clarify existing module and skill instructions by stating the action,
+  conditions and verification directly. Rule scope and exceptions are unchanged.
+
+### Repository updates
+
+- Condense past incidents into [brief reasons for retaining the rules](docs/design.md#curation-and-validation).
+
 ## 4.2.0 — 2026-12-17
 
 ### Reusable agent guidelines

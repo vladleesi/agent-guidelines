@@ -7,8 +7,8 @@
   checks. Control clocks and synchronize concurrency tests through events.
 - When a change affects cancellation, retries, authorization failures, or data
   loss, add or run tests for those paths; verify migrations on disposable data.
-- Validate distributables when build output or delivery changes; a dev server
-  cannot establish production behavior or performance.
+- Validate distributables when build output or delivery changes. Do not infer
+  production behavior or performance from a development server alone.
 - Exercise changed interactive workflows in a suitable runtime on the project's
   test matrix, using physical hardware when simulation cannot represent the
   behavior. Identify the user-visible behavior each missing runtime leaves unverified.

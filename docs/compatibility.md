@@ -159,8 +159,8 @@ checks, and the verdict on the resulting state. Repeat from a nested directory
 if that is a supported entry point. Profile listing verifies discovery. The task
 run verifies delegation, waiting, file access and the review handoff.
 
-The documentation example should need only the final Reviewer. For a high-risk
-change, try a bug where a late response overwrites a newer edit.
+The documentation example should need only the final Reviewer. Test the
+high-risk workflow with a reproducible defect that depends on event order.
 Check that the Architect specifies the resulting state, a read-only Reviewer
 proposes a test, and the Implementer shows the failure before the fix and
 success afterward. Confirm a fresh Reviewer independently checks the result.

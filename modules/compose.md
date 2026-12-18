@@ -7,8 +7,8 @@
   Report what you could not run on a device or emulator.
 - Base Android rendering-performance claims on physical-device before/after
   comparisons with the same device, journeys, and release/equivalently optimized build
-  settings. Debug/emulator timings do not establish production performance;
-  state when effects are unmeasured.
+  settings. Do not use debug or emulator timings to establish production
+  performance. State when effects are unmeasured.
 
 ## Task guidance
 
@@ -28,15 +28,14 @@
   for moving items and content types for heterogeneous structures. Scope opt-ins narrowly.
 - Move costly repeated work out of composition or cache it with correct inputs.
   Check compiler settings before adding memoization. Honor stability contracts.
-- Defer scroll/animation/pointer reads to layout/draw lambdas (`Modifier.offset { }`,
-  `graphicsLayer { }`, `drawBehind { }`) when composition does not need them. Use derived
-  state when composition decisions change less often than their inputs.
+- Defer scroll, animation, and pointer reads to layout or draw lambdas when
+  composition does not need them. Use derived state when composition decisions
+  change less often than their inputs.
 - When simplifying layouts, keep containers that provide semantics, clipping,
   insets, or touch targets. Size image requests for the display and preserve the
   loader's variant, freshness, and cache key contracts.
 - Prefer existing modifiers; implement custom behavior with `Modifier.Node` over
-  `Modifier.composed`. Avoid unnecessary offscreen rendering in scrolling content
-  (large translucent layers, blur, shadows, `CompositingStrategy.Offscreen`).
+  `Modifier.composed`. Avoid unnecessary offscreen rendering in scrolling content.
 - During Android rendering investigations, use matched runs and traces to attribute
   slow frames. Use overdraw as a diagnostic. Remove redundant fills only when visual
   coverage remains correct through startup, transitions, and insets.

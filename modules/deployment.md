@@ -12,8 +12,7 @@
   exposure plan, health signals, stop criteria, and verified recovery or
   roll-forward steps, including for changed data and configuration. Use protected
   environments and staged exposure where supported.
-- For declarative infrastructure (for example Terraform, Pulumi, or Kubernetes
-  manifests), show the plan or diff and get approval before applying it to a
-  shared environment.
+- For declarative infrastructure, show the plan or diff and get approval
+  before applying changes to a shared environment.
 - Deploy validated revisions or artifacts. When seeking approval, explain material
   cost and operational consequences, including recurring spend.

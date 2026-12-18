@@ -4,10 +4,9 @@
 
 - Inspect and follow versioning, tag, release, changelog, and publication
   conventions. Get user approval to change conventions or release automation.
-- Add changelog entries the way the project's release process expects: an
-  `Unreleased` section, fragment files, or none when a tool generates the
-  changelog from commits. Increment versions only under existing policy or
-  explicit authorization.
+- Add changelog entries as the project's release process expects.
+  Skip manual entries when tooling generates the changelog from commits.
+  Increment versions only under existing policy or explicit authorization.
 - Before publishing, verify required checks and artifacts for the release
   revision, and verify that the published identifier resolves to it.
 - Publish only within granted authorization. Preserve published tags, notes, and

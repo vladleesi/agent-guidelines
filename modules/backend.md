@@ -28,16 +28,14 @@
   and stable ordering with a tie-breaker where needed.
 - Distinguish UTC instants from local dates/times at storage/API boundaries;
   define precision and ordering rather than relying on driver defaults.
-- State every enforced request limit in the API contract in machine-readable
-  form: body size, item counts, and text lengths with their unit. Test each
-  against the server and its clients. Refuse an oversized body the same way
-  whether or not it declares its length.
-- Derive runtime memory settings from the container limit. Verify the settings
-  that take effect inside a container started with the production limits, since
-  launcher and environment options can override each other.
-- When state lives in process memory (caches, rate-limit counters, session or
-  revocation lists), confirm it still holds with several replicas or use the
-  shared store.
+- Make every enforced request limit machine-readable in the API contract.
+  Include body size, item counts, and text lengths with their units. Test each
+  limit against the server and its clients. Reject oversized bodies consistently
+  with and without a declared length.
+- Derive runtime memory settings from the container limit. Start a container
+  with production limits and verify the effective settings inside it.
+- For state held in process memory, verify that behavior stays correct across
+  multiple replicas or use the shared store.
 - Keep liveness and readiness checks purpose-specific. Make new failure paths
   observable with request context and no sensitive fields; keep metric labels
   bounded. State latency, error, and saturation effects as unmeasured unless
