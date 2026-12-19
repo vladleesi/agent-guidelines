@@ -1,5 +1,13 @@
 # Changelog
 
+## 4.4.0 — 2026-12-18
+
+### Reusable agent guidelines
+
+- [Git](modules/git.md) keeps commit and pull request text self-contained:
+  limitations stated in the text, links only to material readers can open, and
+  only risks and rollout steps under a risks heading.
+
 ## 4.3.0 — 2026-12-18
 
 ### Reusable agent guidelines

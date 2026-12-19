@@ -405,7 +405,7 @@ The modules define the full rules and exceptions.
 | [Frontend](../modules/frontend.md) | Startup routing discarded URL values before they were read. Navigation tests missed direct entry. |
 | [Testing](../modules/testing.md) | Fakes left compiled exports untested and differed from the service on write results and pagination. Tests still passed after a stale-response guard was removed. |
 | [CI](../modules/ci.md) | Local analysis included ignored files outside CI's scope and failed on them. |
-| [Git](../modules/git.md) | Replaying commits in a disposable clone caught unintended deletions caused by using the wrong saved tree. |
+| [Git](../modules/git.md) | Replaying commits in a disposable clone caught unintended deletions caused by using the wrong saved tree. A release pull request pointed reviewers to ignored local notes for its known limits and listed a feature's behaviour as a risk. |
 | [Backend](../modules/backend.md) | Undocumented limits went unchecked across clients and server. Oversized requests received different errors depending on whether they declared a length. An override raised the effective heap limit. |
 | [Security](../modules/security.md) | An unresolved advisory blocked deployment. A single approved exception with an enforced expiry kept other findings visible. |
 
