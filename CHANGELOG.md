@@ -1,5 +1,13 @@
 # Changelog
 
+## 4.3.0 — 2026-12-18
+
+### Reusable agent guidelines
+
+- [Kotlin](modules/kotlin.md) writes each condition to read in one pass:
+  `!` instead of a trailing `.not()`, and a named value for a compound,
+  null-chained, or multi-line condition.
+
 ## 4.2.1 — 2026-12-18
 
 ### Reusable agent guidelines

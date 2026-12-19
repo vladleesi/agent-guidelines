@@ -401,7 +401,7 @@ The modules define the full rules and exceptions.
 | --- | --- |
 | [Agent workflow](../modules/agent-workflow.md) | Cleanup deleted checkpoints needed to rebuild commits. An identifier completed from memory was incorrect. |
 | [General](../modules/general.md) | Misleading names obscured value types and made shared helpers look feature-specific. Comments omitted intent. Appeals to common practice left security and performance trade-offs unclear. |
-| [Kotlin](../modules/kotlin.md) | Grouping types made them hard to locate by filename. The collection intentionally uses a stricter file layout than [Kotlin conventions](https://kotlinlang.org/docs/coding-conventions.html). |
+| [Kotlin](../modules/kotlin.md) | Grouping types made them hard to locate by filename. The collection intentionally uses a stricter file layout than [Kotlin conventions](https://kotlinlang.org/docs/coding-conventions.html). A null-safe call chain ending in `.not()` spread a one-word condition over four lines. |
 | [Frontend](../modules/frontend.md) | Startup routing discarded URL values before they were read. Navigation tests missed direct entry. |
 | [Testing](../modules/testing.md) | Fakes left compiled exports untested and differed from the service on write results and pagination. Tests still passed after a stale-response guard was removed. |
 | [CI](../modules/ci.md) | Local analysis included ignored files outside CI's scope and failed on them. |
