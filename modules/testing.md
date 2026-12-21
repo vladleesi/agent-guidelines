@@ -3,41 +3,43 @@
 ## Core
 
 - Keep routine tests deterministic and isolated from live services and user
-  data; use dedicated environments and approved credentials for required live
-  checks. Control clocks and synchronize concurrency tests through events.
-- When a change affects cancellation, retries, authorization failures, or data
-  loss, add or run tests for those paths; verify migrations on disposable data.
-- Validate distributables when build output or delivery changes. Do not infer
-  production behavior or performance from a development server alone.
-- Exercise changed interactive workflows in a suitable runtime on the project's
-  test matrix, using physical hardware when simulation cannot represent the
-  behavior. Identify the user-visible behavior each missing runtime leaves unverified.
-- Identify pre-existing failures. Change assertions or budgets only for an
-  intended contract change.
+  data. Control clocks and synchronize through events. Use dedicated environments
+  and approved credentials for required live checks.
+- Test affected cancellation, retries, authorization failures and data loss.
+  Verify migrations on disposable data.
+- Validate distributables when builds or delivery change. A dev server alone
+  cannot establish production behavior or performance.
+- Exercise changed interactions in a suitable runtime across the project matrix.
+  Use physical hardware where simulation falls short. State which behaviors
+  each missing runtime leaves unverified.
+- Identify pre-existing failures. Change assertions or budgets only for intended
+  contract changes.
+- For code and tests, follow Task guidance for fault checks, clean builds and
+  CI equivalents. For docs alone, review links, examples and diffs unless more
+  is required.
 
 ## Task guidance
 
-- Focus on changed behavior. Broaden checks for shared APIs, packaging or platform
-  changes. For docs alone, review links, examples and diffs unless more is required.
-- Test observable success, boundary and failure cases. When practical, probe the
-  riskiest case before and after changes, reproduce bugs and add regression tests.
-  Confirm failure causes and check for them across affected paths and integrations.
-- For stateful changes, test distinct results, next states and side effects by
-  starting state and event order, including late results after edits or cancellation.
-- Mock external boundaries where useful. Keep integration tests for serialization,
-  persistence, framework behavior and contracts. Check project-owned service fakes
-  against isolated real instances via shared tests or sanitized fixtures refreshed
-  on contract changes. Include omissions, errors and paging where relevant.
-- Test across language, process and build boundaries through the built artifact
-  as consumers use it. Cover value identity, notifications, unsubscribing, disposal,
-  nulls and errors.
+- Test observable success, boundaries and failures. Scale extra checks to
+  risk, especially for shared APIs, packaging and platform changes. Where
+  practical, probe high risks before and after, reproduce bugs and add
+  regression tests. Check causes across integrations and affected paths.
+- Test distinct outcomes, next states and effects by initial state and event
+  order, including late results after edits or cancellation.
+- Keep integration tests for serialization, persistence, frameworks and contracts.
+  Check service fakes against isolated real instances via shared tests or
+  sanitized fixtures refreshed on contract changes. Cover omissions, errors
+  and paging where relevant.
+- Test across language, process and build boundaries using the built artifact.
+  Cover identity, notifications, unsubscribing, disposal, nulls and errors.
 - In a disposable copy, prove each new test fails for a named deliberate fault.
-  Report missed faults and why they are unreachable or covered elsewhere.
-- Run CI-equivalent checks and full builds of changed modules in a clean copy of
-  tracked and unignored files without local credentials or ignored configuration.
-- Await asynchronous state before asserting. Treat CI-only failures as races
-  until disproved. In a disposable copy, delay the suspected step to reproduce
-  the failure locally and verify the fix under that delay. Never retry to pass.
-- Before checking a deployment, confirm the environment permits the planned
-  checks, including access and CORS. Run them at user-facing addresses and
-  verify each serves the revision under test.
+  Batch compatible probes. Explain why missed faults are unreachable or
+  covered elsewhere.
+- Run applicable CI equivalents and full builds of changed modules in a clean
+  copy of tracked and unignored files without local credentials or ignored config.
+  Reuse matching results on identical final inputs where allowed.
+- Await async state. Compare CI inputs, environment and timing. For suspected
+  races, reproduce and verify the fix with a delayed step in a disposable copy.
+  Never retry to pass.
+- Before deployment checks, confirm permission, access and CORS. Verify the
+  tested revision at each user-facing address and run checks there.

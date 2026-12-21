@@ -4,10 +4,26 @@
 
 ### Reusable agent guidelines
 
-- [ship-release](skills/ship-release/SKILL.md) now rewrites your draft changelog
-  into a short guide to what improves after upgrading. It combines duplicate
-  entries, explains how to use new features and describes the problems each
-  fix solves. Readers can also see which upgrade steps they need to take.
+- [ship-release](skills/ship-release/SKILL.md) turns a draft changelog into a
+  guide to what improves after upgrading. It combines related changes, explains
+  how to use new features and describes the problems each fix solves. Ask for
+  notes alone to update the draft without starting publication.
+- Agents now compare CI inputs, environments and timing when a failure only
+  happens in CI. They can reuse matching verification results where allowed
+  and suggest commit messages only when you or your workflow request one.
+- Shorter guidelines keep shared safeguards in Core. Updated
+  [read routes](docs/design.md#task-based-loading) cover naming, pull request
+  descriptions, pre-push checks and deployment verification.
+
+### Repository updates
+
+- For a smaller starting context, add [`--layout routed`](docs/design.md#maintained-synchronization)
+  to sync after verifying that your agent reads local task files. Core stays in
+  `AGENTS.md` and the agent reads specialist guidance as needed. Inline remains
+  the default. Use `--max-bytes` to catch oversized instructions before writing.
+- The optional [update checker](docs/design.md#update-suggestions) remembers
+  which releases you've seen and checks at most once every 30 days. You still
+  decide whether to upgrade.
 
 ## 4.4.0 — 2026-12-18
 

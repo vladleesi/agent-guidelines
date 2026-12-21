@@ -72,12 +72,15 @@ class SyncTests(unittest.TestCase):
         self.source.mkdir()
         self.target.mkdir()
         shutil.copytree(ROOT / "modules", self.source / "modules")
+        (self.source / "docs").mkdir()
+        shutil.copyfile(ROOT / "docs/design.md", self.source / "docs/design.md")
         shutil.copytree(ROOT / "scripts", self.source / "scripts", ignore=shutil.ignore_patterns("__pycache__"))
         (self.source / "AGENTS.md").write_text("PRIVATE_MAINTENANCE_SENTINEL\n", encoding="utf-8")
         self.git("init", "--quiet")
         self.git("add", ".")
         self.commit("Initial fixture")
         self.git("tag", "v1.0.0")
+        self.git("tag", "v4.5.0")
         source_patch = patch.object(sync, "SOURCE", self.source)
         source_patch.start()
         self.addCleanup(source_patch.stop)
@@ -101,6 +104,186 @@ class SyncTests(unittest.TestCase):
 
     def snapshot(self):
         return {p.name: p.read_bytes() for p in self.target.iterdir() if p.is_file()}
+
+    def routed(self, *names, **options):
+        return self.run_sync(ref="v4.5.0", modules=["agent-workflow", *names], layout="routed", **options)
+
+    def test_routed_sync_matches_manual_core_and_tasks_from_the_pin(self):
+        names = sorted(p.stem for p in (self.source / "modules").glob("*.md"))
+        contents = {name: (self.source / f"modules/{name}.md").read_text() for name in names}
+        manual = one_time_files(contents, self.git("rev-parse", "HEAD"), "v4.5.0")
+        (self.source / "docs/design.md").write_text("uncommitted instructions")
+        (self.source / "modules/git.md").write_text("uncommitted instructions")
+        with self.assertRaisesRegex(ValueError, "Out of sync"):
+            self.routed(*names[1:], check=True)
+        self.assertEqual([], list(self.target.iterdir()))
+        self.routed(*names[1:])
+        root = (self.target / "AGENTS.md").read_bytes()
+        for name, content in contents.items():
+            title, body = content.split("\n\n## Core\n\n")
+            core = title + "\n\n" + body.split("## Task guidance")[0].strip()
+            self.assertEqual(1, root.count(core.encode()))
+        self.assertIn(manual["AGENTS.md"].split(b"## Local task guidance")[1].split(b"# Agent workflow")[0].strip(), root)
+        for key, body in manual.items():
+            if key.startswith("docs/") and key.endswith(".md"):
+                self.assertEqual(sync.START + b"\n" + body + sync.END + b"\n", (self.target / key).read_bytes())
+                self.assertNotIn(body.split(b"\n\n", 1)[1].strip(), root)
+        self.assertFalse((self.target / sync.TASK_DIR / "deployment.md").exists())
+        self.run_sync(check=True)
+        self.assertIn("already up to date", self.run_sync())
+        self.assertLess(len(root), len(sync.compose("v4.5.0", self.git("rev-parse", "HEAD"), names)))
+
+    def test_routed_selection_drift_and_return_to_inline_preserve_local_bytes(self):
+        root = self.target / "AGENTS.md"
+        root.write_bytes(b"Project\r\n\r\n")
+        self.routed("python", "git")
+        tasks = self.target / sync.TASK_DIR
+        python = tasks / "python.md"
+        prefix, suffix = b"Local\r\n", b"\r\nAfter\r\n"
+        python.write_bytes(prefix + python.read_bytes().rstrip() + suffix)
+        self.run_sync(check=True)
+        original = python.read_bytes()
+        python.write_bytes(original.replace(b"# Python", b"# Changed"))
+        with self.assertRaisesRegex(ValueError, "python.md"):
+            self.run_sync(check=True)
+        self.assertIn(b"# Changed", python.read_bytes())
+        self.run_sync(modules=["agent-workflow", "python"])
+        self.assertEqual(original, python.read_bytes())
+        self.assertFalse((tasks / "git.md").exists())
+        self.assertNotIn(b"git.md", root.read_bytes())
+        self.run_sync(layout="inline")
+        self.assertEqual(prefix + suffix, python.read_bytes())
+        self.assertFalse((tasks / "agent-workflow.md").exists())
+        self.assertTrue(root.read_bytes().startswith(b"Project\r\n\r\n"))
+        self.assertIn(b"## Task guidance", root.read_bytes())
+        self.assertNotIn("layout", json.loads((self.target / sync.MANIFEST).read_bytes()))
+        self.run_sync(check=True)
+
+    def test_routed_operations_reach_their_rules_from_root_and_nested_directories(self):
+        self.routed("general", "ci", "git", "testing")
+        root = self.target / "AGENTS.md"
+        text = root.read_text()
+        self.assertIn("Copy identifiers directly from tool output", text)
+        scenarios = (
+            ("push a fix", "Before pushing", "ci", "failed job log"),
+            ("draft a PR", "pull requests", "git", "risks and rollout steps"),
+            ("name a helper", "naming code or files", "general", "test helpers"),
+            ("check a deployment", "deployment verification", "testing", "user-facing address"),
+            ("save a rollback point", "checkpoints", "agent-workflow", "rotation"),
+        )
+        nested = self.target / "src/backend"
+        nested.mkdir(parents=True)
+        for scenario, trigger, module, rule in scenarios:
+            rows = [line for line in text.splitlines() if line.startswith("| ") and trigger in line]
+            with self.subTest(scenario=scenario):
+                self.assertEqual(1, len(rows))
+                route = rows[0].split("`")[1]
+                self.assertEqual(f"docs/agent-guidance/{module}.md", route)
+                for start in (self.target, nested):
+                    owner = next(p for p in (start, *start.parents) if (p / "AGENTS.md").is_file())
+                    self.assertIn(rule, " ".join((owner / route).read_text().split()))
+
+    def test_routed_rejects_unsafe_paths_and_unowned_or_malformed_files_before_writes(self):
+        external = self.base / "outside"
+        external.mkdir()
+        for component in ("docs", "docs/agent-guidance", "docs/agent-guidance/git.md"):
+            path = self.target / component
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.symlink_to(external, target_is_directory=True)
+            with self.assertRaisesRegex(ValueError, "Unsafe|symlink"):
+                self.routed("git")
+            self.assertEqual([], list(external.iterdir()))
+            path.unlink()
+        for content in (b"Local", sync.START, sync.END, sync.START + b"\nowned elsewhere\n" + sync.END):
+            path.write_bytes(content)
+            with self.assertRaises(ValueError):
+                self.routed("git")
+            self.assertEqual(content, path.read_bytes())
+            self.assertEqual({}, self.snapshot())
+            self.assertEqual([path], list(path.parent.iterdir()))
+
+    def test_routed_rejects_invalid_pin_routes_and_sections_before_writing(self):
+        with self.assertRaisesRegex(ValueError, "v4.5.0"):
+            self.run_sync(ref="v1.0.0", modules=["agent-workflow"], layout="routed")
+        for path, change, error in [
+            ("docs/design.md", lambda s: s.replace("/git.md", "/unrelated.md"), "Missing task routes"),
+            ("docs/design.md", lambda s: s.replace("/ci.md", "/git.md"), "Duplicate task route"),
+            ("modules/git.md", lambda s: s.replace("## Core", "## Typo"), "Invalid Core"),
+            ("modules/git.md", lambda s: s.replace("## Task guidance", "## Other"), "Invalid Task"),
+        ]:
+            original = sync.git
+            def altered(*args):
+                data = original(*args)
+                if args[0] == "show" and args[-1].endswith(":" + path):
+                    return change(data.decode()).encode()
+                return data
+            with patch.object(sync, "git", side_effect=altered), self.assertRaisesRegex(ValueError, error):
+                self.routed("git")
+            self.assertEqual([], list(self.target.iterdir()))
+        self.routed("git")
+        manifest = self.target / sync.MANIFEST
+        pin = json.loads(manifest.read_bytes())
+        for invalid in ({"layout": "invalid"}, {"tasks": ["../outside"]}, {"tasks": ["git", "git"]}):
+            manifest.write_bytes(sync.encoded_json({**pin, **invalid}))
+            with self.assertRaisesRegex(ValueError, "Invalid routed pin"):
+                self.run_sync(layout="inline")
+
+    def test_routed_recovery_checks_new_files_and_retirements(self):
+        self.initial(["agent-workflow", "git"])
+        write = sync.atomic_write
+        def interrupt(path, content, expected):
+            if path.name == "AGENTS.md":
+                raise OSError("interrupted")
+            write(path, content, expected)
+        with patch.object(sync, "atomic_write", side_effect=interrupt), self.assertRaises(OSError):
+            self.routed("git")
+        task = self.target / sync.TASK_DIR / "git.md"
+        initial = task.read_bytes()
+        task.write_bytes(initial + b"Local change\n")
+        with self.assertRaisesRegex(ValueError, "differs from the pending"):
+            self.run_sync(recover=True)
+        task.write_bytes(initial)
+        self.run_sync(recover=True)
+        self.run_sync(check=True)
+        self.interrupt_before_manifest(["agent-workflow", "python"])
+        self.assertFalse(task.exists())
+        self.run_sync(recover=True)
+        self.run_sync(check=True)
+
+    def test_routed_recovery_after_manifest_write_validates_retired_paths(self):
+        self.routed("git")
+        write = sync.atomic_write
+        def interrupt(path, content, expected):
+            write(path, content, expected)
+            if path.name == sync.MANIFEST:
+                raise OSError("interrupted")
+        with patch.object(sync, "atomic_write", side_effect=interrupt), self.assertRaises(OSError):
+            self.run_sync(layout="inline")
+        task = self.target / sync.TASK_DIR / "git.md"
+        task.write_bytes(b"New local content")
+        with self.assertRaisesRegex(ValueError, "differs from the pending"):
+            self.run_sync(recover=True)
+        task.unlink()
+        self.run_sync(recover=True)
+        self.run_sync(check=True)
+
+    def test_routed_cli_and_byte_limit_cover_local_multibyte_text_without_writes(self):
+        root = self.target / "AGENTS.md"
+        text = "Café\r\n".encode()
+        root.write_bytes(text)
+        with self.assertRaisesRegex(ValueError, "exceeds --max-bytes"):
+            self.run_sync(measure=True, max_bytes=len(text)-1)
+        command = [sys.executable, str(self.source / "scripts/sync.py"), "--target", str(self.target)]
+        initial = command + ["--ref", "v4.5.0", "--modules", "agent-workflow", "ci", "--layout", "routed"]
+        result = subprocess.run(initial + ["--max-bytes", "20"], capture_output=True)
+        self.assertIn(b"exceeds --max-bytes", result.stderr)
+        self.assertEqual([root], list(self.target.iterdir()))
+        self.assertEqual(text, root.read_bytes())
+        subprocess.run(initial, capture_output=True, check=True)
+        size = len(root.read_bytes())
+        result = subprocess.run(command + ["--check", "--max-bytes", str(size)], capture_output=True, check=True)
+        self.assertIn(f"{size} bytes".encode(), result.stdout)
+        self.assertTrue((self.target / sync.TASK_DIR / "ci.md").is_file())
 
     def test_selection_pin_and_idempotence(self):
         self.initial()
@@ -271,7 +454,7 @@ class SyncTests(unittest.TestCase):
         self.assertEqual(manifest, (self.target / sync.MANIFEST).read_bytes())
         self.assertFalse((self.target / sync.PENDING).exists())
 
-    def interrupt_before_manifest(self):
+    def interrupt_before_manifest(self, modules=None):
         atomic_write = sync.atomic_write
 
         def fail_second_write(path, content, expected):
@@ -281,7 +464,7 @@ class SyncTests(unittest.TestCase):
 
         with patch.object(sync, "atomic_write", side_effect=fail_second_write):
             with self.assertRaisesRegex(OSError, "interrupted batch"):
-                self.run_sync(modules=["python"])
+                self.run_sync(modules=modules or ["python"])
 
     def test_interrupted_pair_requires_explicit_recovery_even_at_same_tag(self):
         self.initial()
@@ -479,6 +662,7 @@ class SyncTests(unittest.TestCase):
         self.assertNotIn("## Task guidance", content)
         phrases = {
             "agent-workflow": ["instruction hierarchy", "they grant no authority",
+                               "Copy identifiers directly", "before offering or applying updates",
                                "your own permissions", "staged, unstaged, and untracked",
                                "git reset --hard", "force pushes", "smallest change",
                                "Confirm authorization", "freeze", "within approved boundaries",
@@ -489,7 +673,8 @@ class SyncTests(unittest.TestCase):
                                "explicit user approval for the proposed release"],
             "backend": ["unknown-field", "Verify mixed-version", "recovery before destructive changes",
                         "Never edit or delete a migration", "Keep private responses out by default"],
-            "ci": ["untrusted contribution checks", "full commit SHAs in every job"],
+            "ci": ["untrusted contribution checks", "full commit SHAs in every job",
+                   "before pushing for required local checks"],
             "compose": ["supported runtime test matrix", "physical-device before/after"],
             "deployment": ["stop that change", "stop criteria", "show the plan or diff"],
             "frontend": ["public indexable pages", "validate output and links"],
@@ -502,10 +687,12 @@ class SyncTests(unittest.TestCase):
             "release": ["release process expects", "published identifier resolves",
                         "granted authorization"],
             "security": ["resource-level authorization", "Never commit credentials",
+                         "one exception per finding", "scanner-enforced expiry",
                          "locations without values", "revoking or rotating",
                          "History cleanup requires separate explicit authorization",
                          "official registry", "never suppress findings to pass CI"],
             "testing": ["authorization failures", "Validate distributables", "suitable runtime",
+                        "fault checks, clean builds and CI equivalents",
                         "missing runtime leaves unverified"],
         }
         self.assertCountEqual(phrases, [p.stem for p in (ROOT / "modules").glob("*.md")])

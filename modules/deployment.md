@@ -2,17 +2,16 @@
 
 ## Core
 
-- Before changes that affect a shared or production environment, inspect the
-  setup, current settings, and operational guidance; if required information is
-  unavailable, stop that change and report the gap.
-- Reuse resources and choose the smallest safe change; preserve hosting, domains,
-  and deployment configuration unless the task requires otherwise. Assess security,
-  availability, compatibility, data preservation, and cost.
+- Before shared or production changes, inspect setup, current settings and
+  operational guidance. If required information is missing, stop that change
+  and report the gap.
+- Reuse resources. Preserve hosting, domains and configuration unless changes
+  are necessary. Assess security, availability, compatibility, data loss and cost.
 - Before high-impact rollouts, identify the checked artifact or configuration,
-  exposure plan, health signals, stop criteria, and verified recovery or
-  roll-forward steps, including for changed data and configuration. Use protected
-  environments and staged exposure where supported.
-- For declarative infrastructure, show the plan or diff and get approval
-  before applying changes to a shared environment.
-- Deploy validated revisions or artifacts. When seeking approval, explain material
-  cost and operational consequences, including recurring spend.
+  exposure plan, health signals, stop criteria and verified recovery or
+  roll-forward steps for code, data and settings. Use protected environments
+  and staged exposure where supported.
+- For declarative infrastructure, show the plan or diff and obtain approval
+  before applying to a shared environment.
+- Deploy validated revisions or artifacts. Explain material costs, including
+  recurring spend, and operational consequences when requesting approval.

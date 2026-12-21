@@ -2,18 +2,17 @@
 
 ## Core
 
-- Inspect and follow versioning, tag, release, changelog, and publication
-  conventions. Get user approval to change conventions or release automation.
-- Add changelog entries as the project's release process expects.
-  Skip manual entries when tooling generates the changelog from commits.
-  Increment versions only under existing policy or explicit authorization.
-- Before publishing, verify required checks and artifacts for the release
-  revision, and verify that the published identifier resolves to it.
-- Publish only within granted authorization. Preserve published tags, notes, and
-  assets; correct via a new release unless explicitly authorized to change history.
+- Inspect and follow version, tag, changelog and publication conventions.
+  Require user approval to change conventions or release automation.
+- Update notes as the release process expects. Skip manual entries for changelogs
+  generated from commits. Bump versions only by policy or explicit authorization.
+- Before publishing, verify checks and artifacts for the release revision.
+  Verify the published identifier resolves to it after publication.
+- Publish only within granted authorization. Preserve published tags, notes
+  and assets. Correct via new releases unless explicitly authorized to edit history.
 
 ## Task guidance
 
-- Where SemVer 2.0.0 is adopted, classify the declared public API from `1.0.0`:
-  MAJOR for incompatibility, MINOR for compatible additions or deprecations,
-  PATCH for compatible fixes. Document user-visible changes and migrations.
+- Under SemVer 2.0.0 from `1.0.0`, classify public API changes as MAJOR for
+  incompatibility, MINOR for compatible additions or deprecations, PATCH for
+  compatible fixes. Document user-visible changes and migrations.

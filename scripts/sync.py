@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Compose release-pinned modules into AGENTS.md using only the standard library."""
+"""Sync pinned guidelines into AGENTS.md and optional task files."""
 
 import argparse
 import hashlib
@@ -20,6 +20,7 @@ PENDING = ".agent-guidelines.pending"
 RELEASE = re.compile(r"v(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)", re.ASCII)
 MODULE = re.compile(r"[a-z][a-z0-9-]*", re.ASCII)
 BASELINE = "agent-workflow"
+TASK_DIR = Path("docs/agent-guidance")
 REMOVED = {"delivery": "git ci release deployment"}
 
 
@@ -46,7 +47,7 @@ def block_span(original: bytes) -> tuple[int, int] | None:
     if START not in original and END not in original:
         return None
     if original.count(START) != 1 or original.count(END) != 1:
-        raise ValueError("AGENTS.md must have one matching pair of managed markers")
+        raise ValueError("Expected one matching pair of managed markers")
     start = original.index(START)
     end = original.index(END) + len(END)
     if end < start or (start and original[start - 1:start] != b"\n"):
@@ -73,7 +74,7 @@ def replace_block(original: bytes, block: bytes) -> bytes:
     return original[:start] + block + original[end:]
 
 
-def size_report(content: bytes, max_lines: int | None) -> str:
+def size_report(content: bytes, max_lines: int | None, max_bytes: int | None = None) -> str:
     """Report always-loaded AGENTS.md lines; enforce the limit only when one is given."""
     total = len(content.splitlines())
     span = block_span(content)
@@ -84,10 +85,54 @@ def size_report(content: bytes, max_lines: int | None) -> str:
         report = f"AGENTS.md: {total} lines (shared block {shared}, local {total - shared})"
     if max_lines is not None and total > max_lines:
         raise ValueError(f"{report} exceeds --max-lines {max_lines}; route narrow rules to task files")
+    if max_bytes is not None:
+        report += f", {len(content)} bytes"
+        if len(content) > max_bytes:
+            raise ValueError(f"{report} exceeds --max-bytes {max_bytes}")
     return report
 
 
-def compose(ref: str, commit: str, modules: list[str]) -> bytes:
+def route_table(commit: str, tasks: dict[str, bytes]) -> str:
+    """Use the same pinned recipe for manual placement and managed sync."""
+    recipe = git("show", f"{commit}:docs/design.md").decode()
+    match = re.search(r"^```markdown\n(## Local task guidance\n.*?)\n```$", recipe, re.M | re.S)
+    if not match or START.decode() in match[1] or END.decode() in match[1]:
+        raise ValueError("Missing or invalid pinned routing table")
+    lines = []
+    remaining = set(tasks)
+    for line in match[1].splitlines():
+        row = re.fullmatch(r"\| [^|]+ \| `docs/agent-guidance/([a-z][a-z0-9-]*)\.md` \|", line)
+        if row:
+            if row[1] not in tasks:
+                continue
+            if row[1] not in remaining:
+                raise ValueError(f"Duplicate task route for {row[1]}")
+            remaining.remove(row[1])
+        elif "docs/agent-guidance/" in line:
+            raise ValueError(f"Malformed task route: {line}")
+        lines.append(line)
+    if remaining:
+        raise ValueError(f"Missing task routes: {sorted(remaining)}")
+    return "\n".join(lines)
+
+
+def split_module(name: str, content: str) -> tuple[str, bytes | None]:
+    title, *sections = re.split(r"^## ", content, flags=re.M)
+    if len(sections) not in (1, 2) or len(title.strip().splitlines()) != 1:
+        raise ValueError(f"Invalid module sections in {name}")
+    heading, _, core = sections[0].partition("\n")
+    if heading != "Core" or not core.strip():
+        raise ValueError(f"Invalid Core in {name}")
+    root = title.strip() + "\n\n" + core.strip()
+    if len(sections) == 1:
+        return root, None
+    heading, _, body = sections[1].partition("\n")
+    if heading != "Task guidance" or not body.strip():
+        raise ValueError(f"Invalid Task guidance in {name}")
+    return root, START + f"\n{title.strip()}\n\n{body.strip()}\n".encode() + END
+
+
+def compose_files(ref: str, commit: str, modules: list[str], layout: str) -> tuple[bytes, dict[str, bytes]]:
     parts = [
         START.decode(),
         "# Shared coding guidelines",
@@ -97,6 +142,7 @@ def compose(ref: str, commit: str, modules: list[str]) -> bytes:
         "Explicit project-specific rules outside this section and more specific",
         "directory instructions take precedence over these shared defaults.",
     ]
+    tasks = {}
     for name in modules:
         if not isinstance(name, str) or not MODULE.fullmatch(name):
             raise ValueError(f"Invalid module name: {name!r}")
@@ -106,9 +152,38 @@ def compose(ref: str, commit: str, modules: list[str]) -> bytes:
         content = git("show", f"{commit}:modules/{name}.md").decode("utf-8").strip()
         if not content.startswith("# ") or START.decode() in content or END.decode() in content:
             raise ValueError(f"Invalid module content: {name}")
+        if layout == "routed":
+            content, task = split_module(name, content)
+            if task:
+                tasks[name] = task
         parts.extend(["", content])
+    if tasks:
+        parts.extend(["", route_table(commit, tasks)])
     parts.extend(["", END.decode()])
-    return "\n".join(parts).encode("utf-8")
+    return "\n".join(parts).encode("utf-8"), tasks
+
+
+def compose(ref: str, commit: str, modules: list[str]) -> bytes:
+    return compose_files(ref, commit, modules, "inline")[0]
+
+
+def task_directory(target: Path, *, create: bool = False) -> Path:
+    directory = target
+    for part in TASK_DIR.parts:
+        directory /= part
+        if directory.is_symlink() or (directory.exists() and not directory.is_dir()):
+            raise ValueError(f"Unsafe task directory: {directory}")
+        if create:
+            directory.mkdir(exist_ok=True)
+    return directory
+
+
+def retire_task(original: bytes | None) -> bytes | None:
+    if original is None or (span := block_span(original)) is None:
+        return original
+    if span[0] == 0 and original[span[1]:] in (b"", b"\n", b"\r\n"):
+        return None
+    return original[:span[0]] + original[span[1]:]
 
 
 def atomic_write(path: Path, content: bytes, expected: bytes | None) -> None:
@@ -139,10 +214,16 @@ def validate_selection(ref: str | None, modules: list[str] | None) -> None:
 
 
 def validate_pin(pin: object) -> None:
-    if (not isinstance(pin, dict) or set(pin) != {"ref", "commit", "modules"}
+    fields = {"ref", "commit", "modules"}
+    if (not isinstance(pin, dict) or set(pin) not in (fields, fields | {"layout", "tasks"})
             or not isinstance(pin["commit"], str) or not re.fullmatch(r"[0-9a-f]{40}", pin["commit"])):
         raise ValueError("Invalid pin; expected ref, full commit, and modules")
     validate_selection(pin["ref"], pin["modules"])
+    if "layout" in pin:
+        tasks = pin["tasks"]
+        if (pin["layout"] != "routed" or not isinstance(tasks, list)
+                or tasks != [name for name in pin["modules"] if name in tasks]):
+            raise ValueError("Invalid routed pin")
 
 
 def resolve_pin(ref: str | None, modules: list[str] | None, saved: dict) -> dict:
@@ -163,6 +244,51 @@ def digest(content: bytes | None) -> str | None:
     return hashlib.sha256(content).hexdigest() if content is not None else None
 
 
+def plan_outputs(
+    target: Path,
+    original: bytes | None,
+    root: bytes,
+    manifest_bytes: bytes | None,
+    pin: dict,
+    tasks: dict[str, bytes],
+    previous: list[str],
+    recover: bool,
+) -> list[tuple[Path, bytes | None, bytes | None]]:
+    """Create tasks before linking them and retire old tasks after unlinking."""
+    outputs = []
+    for name, task in tasks.items():
+        path = task_directory(target) / f"{name}.md"
+        old = read_output(path)
+        if old and block_span(old) is None:
+            raise ValueError(f"Unmanaged task file: {path}. Reconcile local instructions first")
+        if old and name not in previous and not recover:
+            raise ValueError(f"Task file already exists outside the saved selection: {path}")
+        outputs.append((path, old, replace_block(old or b"", task)))
+    outputs.append((target / "AGENTS.md", original, root))
+    for name in previous:
+        if name not in tasks:
+            path = task_directory(target) / f"{name}.md"
+            old = read_output(path)
+            outputs.append((path, old, retire_task(old)))
+    # The manifest is last, so a new manifest implies all retirements have finished.
+    outputs.append((target / MANIFEST, manifest_bytes, encoded_json(pin)))
+    return outputs
+
+
+def verify_pending(target: Path, expected: dict, hashes: dict, manifest_written: bool) -> None:
+    for key in expected.keys() - hashes.keys():
+        # A crash after writing the manifest can leave only retired paths unaccounted for.
+        if not manifest_written or not re.fullmatch(r"docs/agent-guidance/[a-z][a-z0-9-]*\.md", key):
+            raise ValueError(f"Unexpected pending output: {key}")
+        content = read_output(task_directory(target) / Path(key).name)
+        hashes[key] = [digest(content), digest(content)]
+    for key, (old_hash, new_hash) in hashes.items():
+        recorded = expected.get(key)
+        if (not isinstance(recorded, list) or len(recorded) != 2
+                or new_hash != recorded[1] or old_hash not in recorded):
+            raise ValueError(f"{key} differs from the pending synchronization; review before recovery")
+
+
 def sync(
     target: Path,
     ref: str | None = None,
@@ -171,28 +297,32 @@ def sync(
     recover: bool = False,
     measure: bool = False,
     max_lines: int | None = None,
+    layout: str | None = None,
+    max_bytes: int | None = None,
 ) -> str:
     if not target.is_dir():
         raise ValueError(f"Target directory does not exist: {target}")
-    if max_lines is not None and (isinstance(max_lines, bool) or not isinstance(max_lines, int)
-                                  or max_lines < 1):
-        raise ValueError("--max-lines must be a positive integer")
+    for option, limit in (("--max-lines", max_lines), ("--max-bytes", max_bytes)):
+        if limit is not None and (type(limit) is not int or limit < 1):
+            raise ValueError(f"{option} must be a positive integer")
+    if layout not in (None, "inline", "routed"):
+        raise ValueError("Select --layout inline or routed")
     agents_path = target / "AGENTS.md"
     if measure:
-        if ref is not None or modules is not None or check or recover:
-            raise ValueError("--measure accepts only --target and --max-lines")
+        if ref is not None or modules is not None or check or recover or layout is not None:
+            raise ValueError("--measure accepts only --target, --max-lines and --max-bytes")
         content = read_output(agents_path)
         if content is None:
             raise ValueError(f"Nothing to measure: {agents_path} does not exist")
-        return size_report(content, max_lines)
+        return size_report(content, max_lines, max_bytes)
     manifest_path = target / MANIFEST
     pending_path = target / PENDING
     pending_bytes = read_output(pending_path)
     if pending_bytes is not None and not recover:
-        raise ValueError(f"Pending synchronization in {pending_path}; inspect both files and use --recover")
+        raise ValueError(f"Pending synchronization in {pending_path}; inspect outputs and use --recover")
     if recover and (pending_bytes is None or ref is not None or modules is not None or check
-                    or max_lines is not None):
-        raise ValueError("--recover requires a pending synchronization and no ref, modules, check, or max-lines")
+                    or max_lines is not None or max_bytes is not None or layout is not None):
+        raise ValueError("--recover requires a pending synchronization and only --target")
 
     original = read_output(agents_path)
     manifest_bytes = read_output(manifest_path)
@@ -203,45 +333,48 @@ def sync(
 
     if recover:
         pending = json.loads(pending_bytes)
-        if not isinstance(pending, dict) or set(pending) != {"pin", "outputs"}:
+        if (not isinstance(pending, dict) or set(pending) != {"pin", "outputs"}
+                or not isinstance(pending["outputs"], dict)):
             raise ValueError(f"Invalid pending synchronization in {pending_path}")
         pin = pending["pin"]
         validate_pin(pin)
         resolve_pin(pin["ref"], pin["modules"], pin)
+        layout = pin.get("layout", "inline")
     else:
         pin = resolve_pin(
             ref if ref is not None else saved.get("ref"),
             modules if modules is not None else saved.get("modules"),
             saved,
         )
-    block = compose(pin["ref"], pin["commit"], pin["modules"])
+        layout = layout or saved.get("layout", "inline")
+    if layout == "routed" and tuple(map(int, pin["ref"][1:].split("."))) < (4, 5, 0):
+        raise ValueError("Routed sync requires v4.5.0 or later; select --layout inline for older pins")
+    block, tasks = compose_files(pin["ref"], pin["commit"], pin["modules"], layout)
+    if layout == "routed":
+        if recover and pin["tasks"] != list(tasks):
+            raise ValueError("Pending task selection differs from pinned modules")
+        pin.update(layout=layout, tasks=list(tasks))
     if pin["modules"][0] != BASELINE:
         print(f"warning: select {BASELINE} first; other modules assume its Core safeguards",
               file=sys.stderr)
-    outputs = [
-        (agents_path, original, replace_block(original or b"", block)),
-        (manifest_path, manifest_bytes, encoded_json(pin)),
-    ]
-    changed = [path.name for path, old, new in outputs if old != new]
+    root = replace_block(original or b"", block)
+    report = size_report(root, max_lines, max_bytes)
+    outputs = plan_outputs(target, original, root, manifest_bytes, pin, tasks, saved.get("tasks", []), recover)
+    changed = [path.relative_to(target).as_posix() for path, old, new in outputs if old != new]
     if check:
         if read_output(pending_path) is not None:
             raise ValueError(f"Synchronization started during check: {pending_path}")
         if changed:
             raise ValueError("Out of sync: " + ", ".join(changed))
-        return "Instructions match the pinned release\n" + size_report(outputs[0][2], max_lines)
-    report = size_report(outputs[0][2], max_lines)
+        return "Instructions match the pinned release\n" + report
     if not changed and not recover:
         return "Instructions already up to date\n" + report
 
+    hashes = {path.relative_to(target).as_posix(): [digest(old), digest(new)] for path, old, new in outputs}
     if recover:
-        expected = pending["outputs"]
-        for path, old, new in outputs:
-            recorded = expected.get(path.name) if isinstance(expected, dict) else None
-            if (not isinstance(recorded, list) or len(recorded) != 2
-                    or digest(new) != recorded[1] or digest(old) not in recorded):
-                raise ValueError(f"{path} differs from the pending synchronization; review before recovery")
+        verify_pending(target, pending["outputs"], hashes, saved == pin)
     else:
-        pending = {"pin": pin, "outputs": {path.name: [digest(old), digest(new)] for path, old, new in outputs}}
+        pending = {"pin": pin, "outputs": hashes}
         try:
             with pending_path.open("xb") as stream:
                 stream.write(encoded_json(pending))
@@ -250,13 +383,24 @@ def sync(
     written = False
     try:
         for path, old, _ in outputs:
+            if path.parent != target:
+                task_directory(target)
             if read_output(path) != old:
                 raise ValueError(f"{path} changed during synchronization")
         for path, old, new in outputs:
             if old != new:
-                atomic_write(path, new, old)
+                if path.parent != target:
+                    task_directory(target, create=new is not None)
+                if new is None:
+                    if read_output(path) != old:
+                        raise ValueError(f"{path} changed during synchronization")
+                    path.unlink()
+                else:
+                    atomic_write(path, new, old)
                 written = True
         for path, _, new in outputs:
+            if path.parent != target:
+                task_directory(target)
             if read_output(path) != new:
                 raise ValueError(f"{path} changed during synchronization; inspect the pending state")
     except (ValueError, OSError):
@@ -278,16 +422,20 @@ def main():
     parser.add_argument("--target", type=Path, required=True, help="Existing consumer directory")
     parser.add_argument("--ref", help="Release tag; defaults to the saved pin")
     parser.add_argument("--modules", nargs="+", help="Module names in composition order; defaults to saved selection")
+    parser.add_argument("--layout", choices=("inline", "routed"),
+                        help="Save tasks inline (default) or under docs/agent-guidance/ with root read routes")
     parser.add_argument("--check", action="store_true", help="Report drift without writing")
     parser.add_argument("--recover", action="store_true", help="Finish a pending synchronization")
     parser.add_argument("--measure", action="store_true",
                         help="Report AGENTS.md size without a release, manifest, or writes")
     parser.add_argument("--max-lines", type=positive_int, metavar="N",
                         help="Fail when AGENTS.md would exceed N lines; sizes are always reported")
+    parser.add_argument("--max-bytes", type=positive_int, metavar="N",
+                        help="Report AGENTS.md bytes and fail if the file would exceed N bytes")
     args = parser.parse_args()
     try:
         print(sync(args.target.resolve(), args.ref, args.modules, args.check, args.recover,
-                   args.measure, args.max_lines))
+                   args.measure, args.max_lines, args.layout, args.max_bytes))
     except (ValueError, OSError) as error:
         parser.exit(1, f"error: {error}\n")
 

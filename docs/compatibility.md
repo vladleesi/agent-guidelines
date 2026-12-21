@@ -133,15 +133,16 @@ identity matters when another skill with a similar name is installed.
 
 ### Enable and check team delivery
 
-Scope activation to the changes that need a separate acceptance decision.
-For example, replace “every top-level request to change this repository” with
-“changes to persisted data formats or public APIs”. The example below enables
-the team for every change. Use only the paths for installed hosts in trusted
-root project instructions. Confirm that Claude Code reads the instructions
+Scope activation to changes that need independent review. The example below
+keeps routine changes standalone. To require a team for every change, replace
+the opening condition with “For every top-level change request”. Use only
+the paths for installed hosts in trusted root project instructions.
+Confirm that Claude Code reads the instructions
 through native discovery or the [Claude adapter](../adapters/CLAUDE.md).
 
 ```markdown
-For every top-level request to change this repository, use the team delivery
+For top-level changes to authorization, persisted data formats or public APIs,
+or when the user requests team delivery, use the team delivery
 procedure in the trusted project-local deliver-change skill before editing.
 Read .agents/skills/deliver-change/SKILL.md in Codex or
 .claude/skills/deliver-change/SKILL.md in Claude Code. Delegate to the configured
@@ -151,7 +152,7 @@ agents follow their assigned role and do not start a new team workflow.
 
 Start a new session in the project and check that it sees the instruction,
 `deliver-change`, `verify-change` and the three agents. In a disposable repository
-with that setup, make a normal request such as “Add a brief usage example in a new
+with that setup, ask “Use team delivery to add a brief usage example in a new
 `docs/example.md`.” Check the native agent activity for the Architect's criteria
 before writing, one Implementer, and a distinct Reviewer that reads the new
 untracked file and uses `verify-change`. Read the final report for criteria,

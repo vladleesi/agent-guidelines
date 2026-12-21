@@ -92,8 +92,7 @@ guidelines_dir=$(mktemp -d "${TMPDIR:-/tmp}/agent-guidelines-$guidelines_ref.XXX
 
 ## Maintained synchronization
 
-Choose this option for a generated block in `AGENTS.md` that you can refresh
-from a pinned release. **All selected rules load inline.** You need Git and
+Use sync to refresh instructions from a pinned release. You need Git and
 Python 3.11 or later. After verifying the checkout above, run this example in
 the same shell and adjust the module selection for your project.
 
@@ -104,10 +103,14 @@ test "$(git -C "$guidelines_dir" rev-parse HEAD)" = "${guidelines_commit:?Set th
     --modules agent-workflow general frontend testing security git ci deployment
 ```
 
-Keep local rules outside the generated markers. Retain `AGENTS.md`,
-`.agent-guidelines.json`, and the upstream MIT notice. Review the diff before
-committing. To update, verify the new release and run its synchronizer with the
-new ref. Omit `--modules` to reuse your saved selection.
+New syncs load all selected rules inline by default. For smaller initial
+instructions, add [`--layout routed`](docs/design.md#maintained-synchronization)
+after verifying that your agent reads local task files before work.
+
+Keep local rules outside managed markers. Retain `AGENTS.md`, any generated
+task files, `.agent-guidelines.json` and the upstream MIT notice. Review the
+diff before committing. To update, verify the new release and run its
+synchronizer with the new ref. Omit `--modules` and `--layout` to reuse both.
 
 Use `--check` for a read-only drift check. See [sync and recovery](docs/design.md#maintained-synchronization)
 for interrupted writes and [release protections](docs/design.md#release-publication)

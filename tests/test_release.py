@@ -3,6 +3,7 @@
 import importlib.util
 import json
 from pathlib import Path
+import re
 import subprocess
 import unittest
 from unittest.mock import call, patch
@@ -28,6 +29,18 @@ def tag_ref(commit=COMMIT):
 
 
 class ReleaseTests(unittest.TestCase):
+    def test_release_skill_routes_resolve_inside_the_standalone_package(self):
+        package = ROOT / "skills/ship-release"
+        entry = package / "SKILL.md"
+        references = set((package / "references").glob("*.md"))
+        def destinations(source):
+            return {(source.parent / link).resolve(strict=True)
+                    for link in re.findall(r"\]\(([^)]+\.md)\)", source.read_text())}
+        self.assertEqual(references, destinations(entry))
+        self.assertIn(package / "references/changelog.md", destinations(package / "references/preparation.md"))
+        for reference in references:
+            self.assertLessEqual(destinations(reference), references)
+
     def test_notes_select_first_entry_and_preserve_format(self):
         text = "# Changelog\n\n## 1.0.1 — 2026-10-25\n\n- Update.\n  More detail.\n\n## 1.0.0 — 2026-10-24\n\n- Old.\n"
         self.assertEqual(("v1.0.1", "- Update.\n  More detail.\n"), release.release_notes(text))
