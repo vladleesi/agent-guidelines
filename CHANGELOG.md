@@ -1,5 +1,14 @@
 # Changelog
 
+## 4.5.0 — 2026-12-20
+
+### Reusable agent guidelines
+
+- [ship-release](skills/ship-release/SKILL.md) now rewrites your draft changelog
+  into a short guide to what improves after upgrading. It combines duplicate
+  entries, explains how to use new features and describes the problems each
+  fix solves. Readers can also see which upgrade steps they need to take.
+
 ## 4.4.0 — 2026-12-18
 
 ### Reusable agent guidelines

@@ -1,6 +1,6 @@
 ---
 name: ship-release
-description: Prepare a release or its pull request, assess a candidate for shipment, ship an authorized release, or resume and verify an interrupted publication.
+description: Prepare a release, its changelog or pull request, assess a candidate for shipment, ship an authorized release, or resume and verify an interrupted publication.
 ---
 
 # Ship a release
@@ -28,15 +28,38 @@ production hotfixes, backports and unreleased work on the target. Check existing
 branches, release requests, tags, artifacts and runs before creating anything. Resume
 matching work at the first unfinished step. Investigate conflicting identities.
 
-## Prepare the notes and review
+## Write the changelog for people who use the product
+
+During preparation, update the project's source of truth for release notes.
+For a hand-written changelog, rewrite the draft entry in place or add it if
+missing. For generated notes, edit the supported inputs (such as fragments)
+and review the rendered result. If the generator uses commits alone, put the
+summary in the release description. Follow the project's format and preserve
+published entries and unrelated unreleased work.
+
+Compare the draft with everything shipping since the last release. Fill gaps,
+merge overlapping entries and follow-up fixes into one explanation per user
+outcome, and drop reverted work, already shipped changes and commit trivia.
+Use the final behavior to resolve conflicting descriptions.
+
+Open with a short summary of what improves for users. A single clear entry
+can serve as the summary for a small release. Explain each new feature in
+plain language. Say what people can do, why it helps and where to start when
+that isn't obvious. For fixes, name the symptom and what happens now.
+
+For example, combine draft storage, autosave and recovery into one note.
+“The editor now saves your draft automatically. If you close it by mistake,
+reopen it to pick up where you left off.”
+
+Read the result without the commit history. Check that each material change
+appears once, each benefit is supported by the candidate, and breaking changes,
+required actions, security or compatibility details and known limitations remain
+easy to find. Split by platform only where behavior differs.
+
+## Prepare the review
 
 Check version and build metadata, public examples, links and upgrade or migration
-instructions. Update only what the release makes inaccurate or incomplete. Follow
-the project's source of truth for notes, including fragments or generated notes.
-Group related changes by user outcome. Combine duplicates and omit already shipped
-fixes and commit trivia. Keep breaking changes, actions users must take, material
-security or compatibility details and known limitations. Split by platform only
-where behavior differs.
+instructions. Update only what the release makes inaccurate or incomplete.
 
 Where the process uses a release PR, apply its template to the existing request
 or open one if needed and authorized. Preserve human notes and the scope of each

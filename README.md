@@ -16,7 +16,7 @@ Use the README from the [latest published release](https://github.com/vladleesi/
 
 ```text
 Import relevant modules from https://github.com/vladleesi/agent-guidelines
-at v4.4.0 into this project as a one-time import.
+at v4.5.0 into this project as a one-time import.
 
 Follow “Verify the source commit” in the upstream README. Verify the tag and
 checkout against a trusted full commit SHA before running upstream code or editing this project.
@@ -65,7 +65,8 @@ For agent-specific discovery, see [compatibility](docs/compatibility.md).
 
 - [deliver-change](skills/deliver-change/SKILL.md) implements a change against agreed criteria.
 - [verify-change](skills/verify-change/SKILL.md) checks those criteria and reports evidence gaps.
-- [ship-release](skills/ship-release/SKILL.md) prepares, publishes or resumes an authorized release.
+- [ship-release](skills/ship-release/SKILL.md) writes the changelog for users
+  and prepares, publishes or resumes an authorized release.
 
 [Team delivery](docs/compatibility.md#install-team-delivery) shares the first two
 skills between Codex and Claude Code, with separate Architect, Implementer and
@@ -81,7 +82,7 @@ the **expected full commit SHA** from a trusted reviewed commit or a
 From the root of your project, verify that both the checkout and tag resolve to it.
 
 ```sh
-guidelines_ref=v4.4.0
+guidelines_ref=v4.5.0
 guidelines_dir=$(mktemp -d "${TMPDIR:-/tmp}/agent-guidelines-$guidelines_ref.XXXXXX") &&
   git clone --branch "$guidelines_ref" --depth 1 \
     https://github.com/vladleesi/agent-guidelines.git "$guidelines_dir" &&

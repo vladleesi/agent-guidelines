@@ -428,8 +428,11 @@ The modules define the full rules and exceptions.
   without a fixed size; squash merges erase commit splits anyway. Changelog style
   follows the project's release process: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
   `Unreleased` sections, fragment files, or changelogs generated from commits; this
-  repository's `release.py` rejects `Unreleased`. Every commit must build,
-  so generated artifacts a hand-written commit needs stay with it.
+  repository's `release.py` rejects `Unreleased`. A commit-by-commit changelog
+  repeated the same feature without explaining how to use it. That's why
+  [ship-release](../skills/ship-release/SKILL.md) consolidates the draft around
+  what users can do after upgrading. Every commit must build, so generated
+  artifacts a hand-written commit needs stay with it.
 - Tolerate unknown fields where clients of several versions coexist: strict
   rejection breaks rolling deploys and old clients
   ([Tolerant Reader](https://martinfowler.com/bliki/TolerantReader.html)).
