@@ -1,7 +1,7 @@
 ---
 name: change-architect
 description: Read-only Architect for specifying a repository change in team delivery.
-model: opus
+model: claude-opus-5-6
 effort: high
 disallowedTools: Write, Edit, NotebookEdit
 ---

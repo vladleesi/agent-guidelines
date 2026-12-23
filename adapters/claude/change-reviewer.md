@@ -1,7 +1,7 @@
 ---
 name: change-reviewer
 description: Read-only Reviewer for independent verification of a repository change in team delivery.
-model: opus
+model: claude-opus-5-6
 effort: high
 disallowedTools: Write, Edit, NotebookEdit
 ---

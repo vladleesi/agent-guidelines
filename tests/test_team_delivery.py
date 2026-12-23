@@ -18,9 +18,9 @@ HOSTS = {
     "claude": (".claude/agents", ".claude/skills", "md"),
 }
 MODELS = {
-    "architect": ("gpt-6.3-astra", "opus", "high"),
-    "implementer": ("gpt-6.2-sol", "sonnet", "high"),
-    "reviewer": ("gpt-6.3-astra", "opus", "high"),
+    "architect": ("gpt-6.3-astra", "claude-opus-5-6", "high"),
+    "implementer": ("gpt-6.2-sol", "claude-sonnet-5-6", "high"),
+    "reviewer": ("gpt-6.3-astra", "claude-opus-5-6", "high"),
 }
 TEAM_SKILLS = ("deliver-change", "verify-change")
 
@@ -214,13 +214,16 @@ class TeamDeliveryTests(unittest.TestCase):
     def test_preserves_local_model_and_effort_in_both_profile_formats(self):
         overrides = {
             ".codex/agents/change-architect.toml": (b"gpt-6.3-astra", b"local-model"),
-            ".claude/agents/change-architect.md": (b"opus", b"custom-model"),
+            ".claude/agents/change-architect.md": (MODELS["architect"][1].encode(), b"custom-model"),
+            ".claude/agents/change-implementer.md": (MODELS["implementer"][1].encode(), b"sonnet"),
         }
         for name, (default, local) in overrides.items():
             path = self.project / name
-            path.parent.mkdir(parents=True)
+            path.parent.mkdir(parents=True, exist_ok=True)
             source = ROOT / "adapters" / name.split("/")[0][1:] / path.name
-            path.write_bytes(source.read_bytes().replace(default, local).replace(b"high", b"xhigh"))
+            data = source.read_bytes()
+            self.assertIn(default, data)
+            path.write_bytes(data.replace(default, local).replace(b"high", b"xhigh"))
         before = {name: (self.project / name).read_bytes() for name in overrides}
         for _ in range(2):
             result = self.install()
@@ -230,11 +233,12 @@ class TeamDeliveryTests(unittest.TestCase):
         self.assertTrue((self.project / ".claude/skills/verify-change/SKILL.md").is_file())
 
     def test_overrides_cannot_hide_changes_to_permissions_or_instructions(self):
+        model = f"model: {MODELS['architect'][1]}".encode()
         cases = (
             ("claude", "md", b"disallowedTools: Write, Edit, NotebookEdit", b"tools: Write"),
-            ("claude", "md", b"model: opus", b"model: opus\nmodel: other"),
-            ("claude", "md", b"model: opus", b"model: |"),
-            ("claude", "md", b"model: opus", b"model:"),
+            ("claude", "md", model, model + b"\nmodel: other"),
+            ("claude", "md", model, b"model: |"),
+            ("claude", "md", model, b"model:"),
             ("codex", "toml", b"developer_instructions", b"other_instructions"),
             ("codex", "toml", b'model = "gpt-6.3-astra"', b'model = 2'),
         )

@@ -179,9 +179,15 @@ before delegation. Its end-to-end handoff remains unverified.
 
 | Role | Codex model and effort | Claude Code model and effort |
 | --- | --- | --- |
-| Architect | `gpt-6.3-astra`, high | `opus`, high |
-| Implementer | `gpt-6.2-sol`, high | `sonnet`, high |
-| Reviewer | `gpt-6.3-astra`, high | `opus`, high |
+| Architect | `gpt-6.3-astra`, high | `claude-opus-5-6`, high |
+| Implementer | `gpt-6.2-sol`, high | `claude-sonnet-5-6`, high |
+| Reviewer | `gpt-6.3-astra`, high | `claude-opus-5-6`, high |
+
+Claude Code profiles use [full model IDs](https://platform.claude.com/docs/en/models/overview)
+because a [subagent alias](https://code.claude.com/docs/en/sub-agents#model)
+can inherit the parent’s version of the same model family. The installer preserves
+existing `model` and `effort` values. To adopt these versions, update `model` in
+each installed `.claude/agents/change-*.md` file using the table above.
 
 Model names age. Before relying on team delivery, check the host's current model
 list for newer models for each role and ask the agent to suggest profile updates.
@@ -198,11 +204,11 @@ sensitive access in the session environment. [Codex subagents](https://learn.cha
 For Claude Code, use `model` and `effort` in each `.claude/agents/` profile. Start
 the interactive CLI with `CLAUDE_CODE_FORK_SUBAGENT=0 claude` so it can wait for
 the named agents. Use the equivalent host-approved setting for other interactive
-clients. Bash remains available to read-only roles. Check model alias resolution
-and effort because model allowlists,
-`CLAUDE_CODE_SUBAGENT_MODEL` and `CLAUDE_CODE_EFFORT_LEVEL` can affect the
-effective values. Confirm changes to the configured defaults with the project
-owner before treating a substituted configuration as the team run.
+clients. Bash remains available to read-only roles. Check the effective model
+and effort because allowlists, `CLAUDE_CODE_SUBAGENT_MODEL` and
+`CLAUDE_CODE_EFFORT_LEVEL` can affect them. Confirm changes to the configured
+defaults with the project owner before treating a substituted configuration
+as the team run.
 [Claude Code subagents](https://code.claude.com/docs/en/sub-agents) ·
 [Claude Code skills](https://code.claude.com/docs/en/skills)
 

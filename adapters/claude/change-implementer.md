@@ -1,7 +1,7 @@
 ---
 name: change-implementer
 description: Implementer for editing and testing the agreed repository change in team delivery.
-model: sonnet
+model: claude-sonnet-5-6
 effort: high
 ---
 

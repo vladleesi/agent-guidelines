@@ -1,5 +1,15 @@
 # Changelog
 
+## 4.6.0 — 2026-12-23
+
+### Reusable agent guidelines
+
+- New Claude Code profiles pin Opus 5.6 for the Architect and Reviewer and
+  Sonnet 5.6 for the Implementer so a parent session using an older version
+  won’t select it through an alias. Existing installations keep their settings.
+  To upgrade, copy the [model IDs](docs/compatibility.md#install-team-delivery)
+  into the corresponding `.claude/agents/` profiles.
+
 ## 4.5.0 — 2026-12-20
 
 ### Reusable agent guidelines
