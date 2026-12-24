@@ -22,8 +22,7 @@
   replayable mutations idempotent. Test duplicate delivery or timeout after
   commit. Acknowledge only durable, recoverable effects.
 - Enforce cross-write invariants with shared storage constraints and concurrency
-  controls. Paginate growing collections with bounded pages and stable ordering
-  including tie-breakers as needed.
+  controls. Paginate growing collections with bounded pages.
 - Distinguish UTC instants from local dates and times in APIs and storage.
   Specify precision and ordering explicitly.
 - Publish all enforced limits and units in machine-readable API contracts,

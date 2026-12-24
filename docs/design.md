@@ -43,28 +43,31 @@ Routed sync reads this same block from the pinned release.
 ```markdown
 ## Local task guidance
 
-Use bounded discovery to identify the scope. Read matching guidance before an
-affected edit or command. Paths are relative to this AGENTS.md. Recheck routes
-as scope changes and reread guidance lost to context compaction. If required
-guidance is unavailable, pause the affected action and report the gap.
+Read matching guidance before an affected edit or command. Paths are relative
+to this AGENTS.md. Recheck routes as scope changes and reread guidance lost to
+context compaction. If required guidance is unavailable, pause the affected
+action and report the gap.
 
 | Work | Read first |
 | --- | --- |
-| Decisions, naming code or files, dependencies, abstractions, state, optimization, reverts, comments or substantial documentation and project prose | `docs/agent-guidance/general.md` |
-| Investigations, version-sensitive claims, checkpoints, change reviews, interruptible work or due agent-guidelines update checks | `docs/agent-guidance/agent-workflow.md` |
-| Code changes, builds, test design, service fakes, packaging, integration risks or deployment verification | `docs/agent-guidance/testing.md` |
-| Kotlin, Gradle, Android, or Multiplatform | `docs/agent-guidance/kotlin.md` |
-| Compose UI, scrolling/rendering performance, Baseline Profiles, or platform integration | `docs/agent-guidance/compose.md` |
-| Python code, packaging, or interpreter/dependency changes | `docs/agent-guidance/python.md` |
-| Services, APIs, persistence, containers or backend concurrency | `docs/agent-guidance/backend.md` |
-| Browser UI, navigation, assets, or public web content | `docs/agent-guidance/frontend.md` |
+| New or renamed files or names, dependencies, abstractions, caches, compatibility code, failure or cleanup handling, optimization, reverts, comments, substantial documentation and project prose, or design decisions | `docs/agent-guidance/general.md` |
+| Unknown causes, stalled attempts, version-specific behavior, checkpoints, change reviews, interruptible work or due agent-guidelines update checks | `docs/agent-guidance/agent-workflow.md` |
+| Code, build, test, service fakes or packaging edits, failed or flaky checks, or deployment verification | `docs/agent-guidance/testing.md` |
+| Kotlin, Gradle or Android project files | `docs/agent-guidance/kotlin.md` |
+| Composables, their hosts, or Baseline Profiles | `docs/agent-guidance/compose.md` |
+| Python files, packaging, or interpreter/dependency changes | `docs/agent-guidance/python.md` |
+| Server code, its API contract, persistence, containers or concurrency | `docs/agent-guidance/backend.md` |
+| Files a browser loads, their URLs or response headers | `docs/agent-guidance/frontend.md` |
 | Preparing commits, writing or reviewing commit messages or pull requests | `docs/agent-guidance/git.md` |
 | Before pushing, changing workflows, diagnosing CI failures or using privileged triggers | `docs/agent-guidance/ci.md` |
 | Versions, changelogs, tags, release artifacts, or publication | `docs/agent-guidance/release.md` |
-| Browser security, security exceptions, scanners, or third-party code, assets, or data | `docs/agent-guidance/security.md` |
-| Feature planning, redesigns, or design/creative options | `docs/agent-guidance/product.md` |
+| Outside content in HTML, cookies, browser security headers or storage, authenticated caching, scanner findings, or third-party code, assets, or data | `docs/agent-guidance/security.md` |
+| New features, redesigns, or comparing design/creative options | `docs/agent-guidance/product.md` |
 ```
 
+Write each trigger as a fact of the task, such as a file it edits or a thing
+it adds, not a topic. One project's topic rows matched five guides for a
+one-line fix.
 Verify that every task section has a route and every path resolves relative
 to its owning `AGENTS.md`. Observe reads before representative tasks from root
 and nested directories. A successful `--check` verifies files only. Do not use
@@ -230,13 +233,25 @@ for handoffs and stopping conditions.
 Late responses once overwrote newer edits across platforms. Decision tables
 capture event order, and later roles check the same failure in other paths.
 A source set omitted from CI failed to compile, so full module builds
-complement CI checks.
+complement CI checks. The Implementer owed the smallest change, but no role
+compared the result with the request, so the Reviewer reports unrequested work.
 
 ## Curation and validation
 
 Give each rule one owner. Prefer [enforceable checks](enforcement.md) over
 more instructions. Retain a rule when it addresses a concrete failure or
 engineering constraint. Keep procedures and exceptions in their owning files.
+
+Before cutting a coding rule as an agent default, give small tasks that never
+mention it to the supported hosts without guidelines, at least three times
+each. Cut it only if every run follows it. On 2026-12-24, Sonnet 5.6 and
+`gpt-6.2-sol` wrote a Python backup module, a FastAPI orders API, a Compose
+notes screen and a React search box. All six runs of each task set text
+encodings and closed files, ordered pages with a tie-breaker, collected with
+lifecycle awareness, keyed list items, removed listeners and made scroll
+listeners passive, so those rules went. No Kotlin run injected a dispatcher or
+set content types, and `gpt-6.2-sol` never chained an exception, so those
+stayed. The tasks were small and new, so restore a rule if its failure returns.
 
 | Owner | Reason for the rule |
 | --- | --- |

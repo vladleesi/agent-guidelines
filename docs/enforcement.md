@@ -26,7 +26,7 @@ what the project already runs.
 | Version syntax and release identity | `release` | Release tooling that parses versions and verifies tags against the checked commit |
 | Unused code and constant conditions | `general` | Compiler warnings as errors, linter rules (for example detekt `UnusedParameter` and `UnusedPrivateMember`) and IDE inspections run in CI (for example Qodana) |
 | Generated data drift | `security` | The generator's `--check` mode in CI, with the source pinned by hash |
-| Language hygiene | `python`, `kotlin` | Formatters, linters, and type checkers (for example ruff and mypy or pyright; detekt and ktlint) with warnings as errors where practical |
+| Language hygiene | `python`, `kotlin` | Formatters, linters, and type checkers (for example ruff, with `SIM115` for unclosed files and preview rule `PLW1514` for text encodings, and mypy or pyright; detekt and ktlint) with warnings as errors where practical |
 | Compose and web accessibility | `compose`, `frontend` | Compose lint checks, the Android Accessibility Test Framework, axe or eslint-plugin-jsx-a11y; automated tools find only some barriers |
 
 ### Linter rules for task guidance
@@ -49,8 +49,6 @@ quoted bullet is in its module and that no module names a tool listed here.
 | `compose` | "prefer `Modifier.Node` over `Modifier.composed`" | compose-rules | `ModifierComposed` | Partial: flags a factory whose body is a `composed` call, and one inside a branch passes. |
 | `compose` | "Pass reusable components values and callbacks instead of screen dependencies" | compose-rules | `ViewModelForwarding`, `ViewModelInjection` | Partial: view models only. |
 | `python` | "Catch specific exceptions where possible, chain causes" | ruff | `BLE001`, `B904` | Partial: `BLE001` allows handlers that re-raise or log, and cancellation and termination signals are not checked. |
-| `python` | "Use context managers for files, locks, sessions and temporary resources" | ruff | `SIM115` | Partial: files only. |
-| `python` | "Specify persisted text encodings" | ruff | `PLW1514` | Full, but a preview rule in ruff 0.17.8: it needs `--preview`. |
 | `frontend` | "Define components at module scope" | Biome | `noComponentHookFactories`, `noNestedComponentDefinitions` | Full for React: the first is recommended once `package.json` lists React, and the second is opt-in. |
 | `general` | "Leave no new compiler, linter or IDE warnings in changed code" | detekt | `UnusedParameter`, `UnusedPrivateProperty` | Partial: the rules find unused parameters and properties, and leave always-true conditions and other compiler or IDE warnings unchecked. Compiler warnings as errors cover the compiler's own, and IDE-only inspections need an inspection run. |
 

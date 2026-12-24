@@ -90,14 +90,14 @@ class EnforcementTableTest(unittest.TestCase):
         self.assertEqual(1, len([error for error in errors if "bullet not in kotlin" in error]), errors)
 
     def test_an_unknown_module_fails(self):
-        changed = self.enforcement.replace("| `python` | \"Specify", "| `perl` | \"Specify", 1)
+        changed = self.enforcement.replace("| `python` | \"Catch", "| `perl` | \"Catch", 1)
         self.assertNotEqual(changed, self.enforcement)
         errors = check(changed, self.modules)
-        self.assertEqual(["row 9: unknown module `perl`"], errors)
+        self.assertEqual(["row 7: unknown module `perl`"], errors)
 
     def test_coverage_that_is_neither_full_nor_partial_with_a_reason_fails(self):
         for coverage in ("Some", "Partial", "Partial:", "partial: files only"):
-            changed = self.enforcement.replace("| Partial: files only. |", f"| {coverage} |", 1)
+            changed = self.enforcement.replace("| Partial: view models only. |", f"| {coverage} |", 1)
             self.assertNotEqual(changed, self.enforcement)
             errors = check(changed, self.modules)
             self.assertEqual(1, len([error for error in errors if "coverage must start" in error]), (coverage, errors))

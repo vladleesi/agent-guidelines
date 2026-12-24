@@ -51,9 +51,11 @@ guidance inline. A plain link, model assertion, or successful sync check alone i
 not evidence of a file read.
 
 In the v3 audit, Codex CLI 0.174.0 `debug prompt-input` included root guidance
-from root and both instruction files from a nested directory. Both prompts
-contained the revised delivery skill description. The skill body and the
-contents of an ordinary referenced task file were absent. This probe measures
+from root and both instruction files from a nested directory. The skill body and
+the contents of an ordinary referenced task file were absent. Since 0.176.0,
+Codex [lists skills by name only](https://learn.chatgpt.com/docs/build-skills#skill-descriptions-in-codex-cli),
+confirmed on 0.179.0. Mention `$ship-release` for changelog work there, or set
+`omit_skill_descriptions = false` under `[features]`. This probe measures
 prompt construction. Autonomous reads and adherence require task runs. The
 discovery table for other hosts describes documented behavior.
 Regression fixtures also verify exact rule coverage and route/file correspondence.

@@ -1,5 +1,35 @@
 # Changelog
 
+## 4.8.0 — 2026-12-24
+
+### Reusable agent guidelines
+
+Modules changed: `agent-workflow`, `backend`, `compose`, `frontend`, `python`.
+Routes and all three skills also changed.
+
+- In [team delivery](skills/deliver-change/references/roles/reviewer.md), the
+  Reviewer reports changes nobody asked for separately from blockers and marks
+  each finding as introduced or pre-existing.
+- [Read routes](docs/design.md#task-based-loading) name facts of the task, such
+  as a new file or a failed check, instead of topics, so agents can skip guides
+  that do not apply. If you import once and keep your own route table, copy the
+  rows you want. Some small edits no longer load the general guide.
+- Coding rules that Claude and Codex followed without being told are gone: text
+  encodings, context managers, tie-breakers when paging, lifecycle-aware
+  collection, list keys, and cleaning up or marking listeners passive. If you
+  use ruff, [Enforcement](docs/enforcement.md) names its rules for the Python ones.
+- The always-loaded update check is shorter. Opt-outs and approval are unchanged.
+- Skill descriptions say when to use each skill and when to skip it. Current
+  Codex shows the model only skill names, so mention `$ship-release` for
+  changelog work or [turn descriptions on](docs/compatibility.md#limits-and-verification).
+
+### Repository updates
+
+- [Curation](docs/design.md#curation-and-validation) records how coding defaults
+  are probed before they are cut, with the first results and limits.
+- Compatible changes are batched into at most one release a week, and each entry
+  names the modules it changed.
+
 ## 4.7.0 — 2026-12-24
 
 ### Reusable agent guidelines

@@ -167,7 +167,7 @@ class SyncTests(unittest.TestCase):
         scenarios = (
             ("push a fix", "Before pushing", "ci", "failed job log"),
             ("draft a PR", "pull requests", "git", "risks and rollout steps"),
-            ("name a helper", "naming code or files", "general", "test helpers"),
+            ("name a helper", "renamed files or names", "general", "test helpers"),
             ("check a deployment", "deployment verification", "testing", "user-facing address"),
             ("save a rollback point", "checkpoints", "agent-workflow", "rotation"),
         )

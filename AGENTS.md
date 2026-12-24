@@ -10,7 +10,8 @@
   control loading. Validate placement and coverage when changing either section.
 - Write direct, observable rules. Remove agent defaults unless they address a
   demonstrated failure or useful engineering constraint; cite that failure in
-  `docs/design.md`. Prefer the tools in `docs/enforcement.md` over instruction text.
+  `docs/design.md`. Probe a coding default as described there before cutting it.
+  Prefer the tools in `docs/enforcement.md` over instruction text.
 - Exclude project commands, infrastructure, personal details, and vendor
   adapters from modules. Verify technical claims against current primary
   sources.
@@ -25,7 +26,10 @@
   weakening a safeguard is incompatible.
 - Version the collection together with immutable `vMAJOR.MINOR.PATCH` tags from
   `v1.0.0`: MAJOR for incompatibility, MINOR for compatible additions, PATCH for
-  compatible fixes. Record material changes in `CHANGELOG.md`.
+  compatible fixes. Record material changes in `CHANGELOG.md` and name the
+  changed modules, so consumers can skip a release that misses their selection.
+- Batch compatible changes into at most one release a week. Release sooner only
+  to fix a broken or unsafe rule or tool.
 - Separate changelog entries into `### Reusable agent guidelines` and
   `### Repository updates`; omit empty sections.
 - A main push introducing a higher first changelog version is a release candidate.
