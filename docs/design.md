@@ -78,6 +78,13 @@ loaded file**. Report imported Core separately. Keep narrow tool and workflow
 rules in task files and decisions in the project's decision record. Never
 defer Core or broaden a rule's scope to meet a budget.
 
+Write no local rule that a configured check already enforces in full: enable
+the matching rule in a tool the project already runs (see the
+[linter rules](enforcement.md#linter-rules-for-task-guidance)) and let the
+tool's configuration be the record. Keep only the part a tool cannot judge,
+and the reason a matching rule stays off. Imported module text stays whole,
+because a project's checks can change without the guidance noticing.
+
 From the verified checkout, run
 `python3 scripts/sync.py --target /path/to/project --measure --max-lines N`
 with N set to the imported Core line count plus 100. Add `--max-bytes B` for
@@ -234,14 +241,15 @@ engineering constraint. Keep procedures and exceptions in their owning files.
 | Owner | Reason for the rule |
 | --- | --- |
 | [Agent workflow](../modules/agent-workflow.md) | Cleanup deleted checkpoints needed to rebuild commits. An identifier completed from memory was wrong. |
-| [General](../modules/general.md) | Names hid value types and made shared helpers look feature-specific. Comments omitted intent and trade-offs went unexplained. |
+| [General](../modules/general.md) | Names hid value types and made shared helpers look feature-specific. Comments omitted intent and trade-offs went unexplained. A review found unused parameters, an always-true condition, undocumented token functions, unmarked legacy addresses, a long security overview and a third copy of platform code. |
 | [Kotlin](../modules/kotlin.md) | Grouped types were hard to find by filename. A trailing `.not()` obscured a multi-line condition. The file rule is stricter than [Kotlin conventions](https://kotlinlang.org/docs/coding-conventions.html). |
 | [Frontend](../modules/frontend.md) | Startup routing discarded URL values before they were read. Navigation tests missed direct entry. |
 | [Testing](../modules/testing.md) | Fakes missed compiled exports and differed from real writes and pagination. Tests passed after a stale-response guard was removed. |
 | [CI](../modules/ci.md) | Local analysis failed on ignored files outside CI's scope. Tool and input differences can explain CI-only failures. |
 | [Git](../modules/git.md) | Replaying saved commits caught unintended deletions. A release PR hid limitations in ignored notes and listed features as risks. |
 | [Backend](../modules/backend.md) | Client tests missed undocumented limits. Oversized requests produced different errors with and without a declared length. An override raised the effective heap limit. |
-| [Security](../modules/security.md) | An advisory blocked deployment. An expiring exception for one finding kept the others visible. Generated imports can name [nonexistent packages](https://arxiv.org/abs/2406.10279). |
+| [Security](../modules/security.md) | An advisory blocked deployment. An expiring exception for one finding kept the others visible. Generated imports can name [nonexistent packages](https://arxiv.org/abs/2406.10279). A hand-encoded Unicode table could not be reviewed and shipped without its notice. |
+| [Compose](../modules/compose.md) | A remembered flag set before a background sign-out was lost when the screen was recreated. |
 | [Release notes](../skills/ship-release/references/changelog.md) | Listing commits repeated features without explaining how to use them. |
 
 ### Evidence for safeguards

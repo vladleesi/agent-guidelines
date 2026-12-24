@@ -1,5 +1,32 @@
 # Changelog
 
+## 4.7.0 — 2026-12-24
+
+### Reusable agent guidelines
+
+- Agents now leave no new compiler, linter or IDE warnings in the code they
+  change, reuse existing abstractions and extract repeated code at its third
+  copy. Compatibility code gets a deprecation note with the version and a
+  removal condition, recorded in the project's plans where it keeps them.
+- API docs now state results, failures and what null means, and overview docs
+  such as security docs keep to guarantees and limits.
+- Data taken from external standards is generated from a pinned source and
+  checked for drift in the project's automated checks. Compose screens keep
+  state that outlives a background action in their state holder.
+  [Enforcement](docs/enforcement.md) lists tools for unused code and generated
+  data.
+
+### Repository updates
+
+- [Enforcement](docs/enforcement.md#linter-rules-for-task-guidance) maps Task
+  guidance to the linter rules that cover it. Each row quotes its bullet,
+  names the tool and rule, and marks partial coverage with what the rule leaves
+  unchecked. The section names each tool's checked release.
+  `tests/test_enforcement.py` fails when a quoted bullet is missing from its
+  module, a module names a listed tool, or a coverage cell is unmarked. The [instruction budget](docs/design.md#instruction-budget)
+  asks projects that already run a tool to leave out local rules a configured
+  check enforces in full. Projects without one follow the guidance as written.
+
 ## 4.6.0 — 2026-12-23
 
 ### Reusable agent guidelines

@@ -24,8 +24,39 @@ what the project already runs.
 | Infrastructure changes | `deployment` | Plan output in pull requests and protected apply jobs |
 | Commit message conventions | `git` | commitlint or a commit-msg hook |
 | Version syntax and release identity | `release` | Release tooling that parses versions and verifies tags against the checked commit |
+| Unused code and constant conditions | `general` | Compiler warnings as errors, linter rules (for example detekt `UnusedParameter` and `UnusedPrivateMember`) and IDE inspections run in CI (for example Qodana) |
+| Generated data drift | `security` | The generator's `--check` mode in CI, with the source pinned by hash |
 | Language hygiene | `python`, `kotlin` | Formatters, linters, and type checkers (for example ruff and mypy or pyright; detekt and ktlint) with warnings as errors where practical |
 | Compose and web accessibility | `compose`, `frontend` | Compose lint checks, the Android Accessibility Test Framework, axe or eslint-plugin-jsx-a11y; automated tools find only some barriers |
+
+### Linter rules for task guidance
+
+These rules enforce a Task guidance bullet, or part of one, so a project that
+already runs the tool can enable the rule and keep no local rule repeating
+that part. Modules never name a tool: a project without one follows the bullet
+itself. Each rule was checked in the release named here: detekt 1.23.8,
+compose-rules 0.4.28, Biome 2.6.10, and ruff 0.17.8 (`ruff rule`). Coverage
+starts with `Full`, or with `Partial:` and what the rule leaves unchecked.
+[`tests/test_enforcement.py`](../tests/test_enforcement.py) checks that each
+quoted bullet is in its module and that no module names a tool listed here.
+
+| Module | Bullet | Tool | Rule | Coverage |
+| --- | --- | --- | --- | --- |
+| `kotlin` | "inject dispatchers" | detekt | `InjectDispatcher` | Partial: needs type resolution, so it checks only code analyzed in a JVM or Android compilation. That includes common Kotlin Multiplatform code compiled for Android, as with a type-resolved Android task, and not other platforms' source sets. It flags only `IO`, `Default` and `Unconfined` by default, so `Dispatchers.Main` passes, and a dispatcher used as a parameter's default passes. |
+| `kotlin` | "rethrow `CancellationException`" | detekt | `SuspendFunSwallowedCancellation` | Partial: needs type resolution and finds only `runCatching`. |
+| `kotlin` | "Name each file after its single top-level class, interface or object" | detekt | `MatchingDeclarationName` | Partial: checks the name only. |
+| `kotlin` | "Give compound, null-chained or multi-line conditions a named `val`" | detekt | `ComplexCondition` | Partial: counts conditions. |
+| `compose` | "prefer `Modifier.Node` over `Modifier.composed`" | compose-rules | `ModifierComposed` | Partial: flags a factory whose body is a `composed` call, and one inside a branch passes. |
+| `compose` | "Pass reusable components values and callbacks instead of screen dependencies" | compose-rules | `ViewModelForwarding`, `ViewModelInjection` | Partial: view models only. |
+| `python` | "Catch specific exceptions where possible, chain causes" | ruff | `BLE001`, `B904` | Partial: `BLE001` allows handlers that re-raise or log, and cancellation and termination signals are not checked. |
+| `python` | "Use context managers for files, locks, sessions and temporary resources" | ruff | `SIM115` | Partial: files only. |
+| `python` | "Specify persisted text encodings" | ruff | `PLW1514` | Full, but a preview rule in ruff 0.17.8: it needs `--preview`. |
+| `frontend` | "Define components at module scope" | Biome | `noComponentHookFactories`, `noNestedComponentDefinitions` | Full for React: the first is recommended once `package.json` lists React, and the second is opt-in. |
+| `general` | "Leave no new compiler, linter or IDE warnings in changed code" | detekt | `UnusedParameter`, `UnusedPrivateProperty` | Partial: the rules find unused parameters and properties, and leave always-true conditions and other compiler or IDE warnings unchecked. Compiler warnings as errors cover the compiler's own, and IDE-only inspections need an inspection run. |
+
+A rule that cannot see part of the code, such as an unused-parameter rule and
+parameters read inside an embedded-language string, is excluded by path for
+that rule only.
 
 When adding a rule to a module, check this table first. If a tool can enforce it
 reliably, prefer documenting the tool here over adding instruction text.
