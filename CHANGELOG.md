@@ -1,5 +1,22 @@
 # Changelog
 
+## 4.9.1 — 2026-12-26
+
+### Reusable agent guidelines
+
+No module changed. The `ship-release` skill did.
+
+- [ship-release](skills/ship-release/SKILL.md) now rewrites a version's notes
+  for their readers before every release, also when you only ask to ship. It
+  shows you the new text and stops the release while the rewrite is missing.
+  Before, notes that were complete could ship unedited.
+- To get this, update your project's copy of the skill.
+
+### Repository updates
+
+- [Curation](docs/design.md#curation-and-validation) records the failure behind
+  this change.
+
 ## 4.9.0 — 2026-12-26
 
 ### Reusable agent guidelines

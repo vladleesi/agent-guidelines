@@ -265,7 +265,7 @@ stayed. The tasks were small and new, so restore a rule if its failure returns.
 | [Backend](../modules/backend.md) | Client tests missed undocumented limits. Oversized requests produced different errors with and without a declared length. An override raised the effective heap limit. |
 | [Security](../modules/security.md) | An advisory blocked deployment. An expiring exception for one finding kept the others visible. Generated imports can name [nonexistent packages](https://arxiv.org/abs/2406.10279). A hand-encoded Unicode table could not be reviewed and shipped without its notice. |
 | [Compose](../modules/compose.md) | A remembered flag set before a background sign-out was lost when the screen was recreated. |
-| [Release notes](../skills/ship-release/references/changelog.md) | Listing commits repeated features without explaining how to use them. |
+| [Release notes](../skills/ship-release/references/changelog.md) | Listing commits repeated features without explaining how to use them. An agent asked to ship also dated and pushed long, unedited notes because they were complete and passed the format check. |
 
 ### Evidence for safeguards
 

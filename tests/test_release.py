@@ -41,6 +41,16 @@ class ReleaseTests(unittest.TestCase):
         for reference in references:
             self.assertLessEqual(destinations(reference), references)
 
+    def test_release_skill_requires_the_notes_rewrite_before_every_release(self):
+        package = ROOT / "skills/ship-release"
+        entry = " ".join((package / "SKILL.md").read_text(encoding="utf-8").split())
+        self.assertIn("Always rewrites the version's notes before a release is dated, merged or published", entry)
+        self.assertIn("This step is required for every release", entry)
+        self.assertIn("Do not ship while this step is missing", entry)
+        self.assertLess(entry.index("## Improve the notes before every release"), entry.index("## Follow the stage"))
+        for stage in ("preparation", "publication"):
+            self.assertIn("[changelog](changelog.md)", (package / f"references/{stage}.md").read_text(encoding="utf-8"))
+
     def test_notes_select_first_entry_and_preserve_format(self):
         text = "# Changelog\n\n## 1.0.1 — 2026-10-25\n\n- Update.\n  More detail.\n\n## 1.0.0 — 2026-10-24\n\n- Old.\n"
         self.assertEqual(("v1.0.1", "- Update.\n  More detail.\n"), release.release_notes(text))
