@@ -257,7 +257,7 @@ stayed. The tasks were small and new, so restore a rule if its failure returns.
 | --- | --- |
 | [Agent workflow](../modules/agent-workflow.md) | Cleanup deleted checkpoints needed to rebuild commits. An identifier completed from memory was wrong. |
 | [General](../modules/general.md) | Names hid value types and made shared helpers look feature-specific. Comments omitted intent and trade-offs went unexplained. A review found unused parameters, an always-true condition, undocumented token functions, unmarked legacy addresses, a long security overview and a third copy of platform code. |
-| [Kotlin](../modules/kotlin.md) | Grouped types were hard to find by filename. A trailing `.not()` obscured a multi-line condition. The file rule is stricter than [Kotlin conventions](https://kotlinlang.org/docs/coding-conventions.html). |
+| [Kotlin](../modules/kotlin.md) | Grouped types were hard to find by filename. A trailing `.not()` obscured a multi-line condition. A `when` without a subject repeated the value in every branch, and its `else` hid which cases it covered. The file rule is stricter than [Kotlin conventions](https://kotlinlang.org/docs/coding-conventions.html). |
 | [Frontend](../modules/frontend.md) | Startup routing discarded URL values before they were read. Navigation tests missed direct entry. |
 | [Testing](../modules/testing.md) | Fakes missed compiled exports and differed from real writes and pagination. Tests passed after a stale-response guard was removed. |
 | [CI](../modules/ci.md) | Local analysis failed on ignored files outside CI's scope. Tool and input differences can explain CI-only failures. |

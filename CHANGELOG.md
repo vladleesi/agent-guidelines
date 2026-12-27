@@ -1,5 +1,25 @@
 # Changelog
 
+## 4.9.0 — 2026-12-26
+
+### Reusable agent guidelines
+
+Modules changed: `frontend`, `kotlin`, `product`.
+
+- [Kotlin](modules/kotlin.md): a `when` whose branches all test one value takes
+  that value as its subject. Over a sealed type or enum it lists the cases when
+  a new one needs its own decision, so the compiler points it out.
+- [Product](modules/product.md): define each client analytics event once, with
+  the same name, parameters and meaning on every platform.
+- [Frontend](modules/frontend.md): run external web guidance for agents, such as
+  Modern Web Guidance, as a reviewed, pinned version with usage reporting off,
+  and treat its advice as input.
+
+### Repository updates
+
+- [Curation](docs/design.md#curation-and-validation) records the failure behind
+  the new Kotlin rule.
+
 ## 4.8.0 — 2026-12-24
 
 ### Reusable agent guidelines
