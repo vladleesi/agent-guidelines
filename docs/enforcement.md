@@ -27,6 +27,7 @@ what the project already runs.
 | Unused code and constant conditions | `general` | Compiler warnings as errors, linter rules (for example detekt `UnusedParameter` and `UnusedPrivateMember`) and IDE inspections run in CI (for example Qodana) |
 | Generated data drift | `security` | The generator's `--check` mode in CI, with the source pinned by hash |
 | Language hygiene | `python`, `kotlin` | Formatters, linters, and type checkers (for example ruff, with `SIM115` for unclosed files and preview rule `PLW1514` for text encodings, and mypy or pyright; detekt and ktlint) with warnings as errors where practical |
+| Exported Android components | `security` | Android Lint (for example `ExportedReceiver`, `ExportedService` and `ExportedContentProvider`) with warnings as errors where practical |
 | Compose and web accessibility | `compose`, `frontend` | Compose lint checks, the Android Accessibility Test Framework, axe or eslint-plugin-jsx-a11y; automated tools find only some barriers |
 
 ### Linter rules for task guidance

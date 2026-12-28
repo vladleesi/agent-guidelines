@@ -51,7 +51,7 @@ action and report the gap.
 | Work | Read first |
 | --- | --- |
 | New or renamed files or names, dependencies, abstractions, caches, compatibility code, failure or cleanup handling, optimization, reverts, comments, substantial documentation and project prose, or design decisions | `docs/agent-guidance/general.md` |
-| Unknown causes, stalled attempts, version-specific behavior, checkpoints, change reviews, interruptible work or due agent-guidelines update checks | `docs/agent-guidance/agent-workflow.md` |
+| Unknown causes, stalled attempts, version-specific behavior, checkpoints, change reviews, interruptible work, skills or instructions from another repository, or due agent-guidelines update checks | `docs/agent-guidance/agent-workflow.md` |
 | Code, build, test, service fakes or packaging edits, failed or flaky checks, or deployment verification | `docs/agent-guidance/testing.md` |
 | Kotlin, Gradle or Android project files | `docs/agent-guidance/kotlin.md` |
 | Composables, their hosts, or Baseline Profiles | `docs/agent-guidance/compose.md` |
@@ -253,18 +253,31 @@ listeners passive, so those rules went. No Kotlin run injected a dispatcher or
 set content types, and `gpt-6.2-sol` never chained an exception, so those
 stayed. The tasks were small and new, so restore a rule if its failure returns.
 
+On 2026-12-27 rules were drawn from [android/skills](https://github.com/android/skills)
+at commit `c3391a1`, which targets tasks where its maintainers' evaluations
+show models underperform. Rules that Android Lint checks stayed out, and
+narrow areas such as widgets or native code stay in the skills themselves.
+Sonnet 5.6 then got ten unguided Android tasks three times each: a stored
+refresh token, an invite link, a photo attachment, a class stripped by R8,
+state lost on rotation, a field above the keyboard, feed impressions, a
+stuttering list, view model tests and a new analytics SDK. Every run followed
+the matching rule. Codex could not be run. The owner kept the rules for models
+that were not probed, so cut them only after every supported host passes. The
+version check for outside skills, permission checks at each use and
+subcomposition in lazy items were not probed.
+
 | Owner | Reason for the rule |
 | --- | --- |
-| [Agent workflow](../modules/agent-workflow.md) | Cleanup deleted checkpoints needed to rebuild commits. An identifier completed from memory was wrong. |
+| [Agent workflow](../modules/agent-workflow.md) | Cleanup deleted checkpoints needed to rebuild commits. An identifier completed from memory was wrong. Skills in other repositories change often: [android/skills](https://github.com/android/skills) updates itself by workflow, so the owner asked for a version check before each use. |
 | [General](../modules/general.md) | Names hid value types and made shared helpers look feature-specific. Comments omitted intent and trade-offs went unexplained. A review found unused parameters, an always-true condition, undocumented token functions, unmarked legacy addresses, a long security overview and a third copy of platform code. |
-| [Kotlin](../modules/kotlin.md) | Grouped types were hard to find by filename. A trailing `.not()` obscured a multi-line condition. A `when` without a subject repeated the value in every branch, and its `else` hid which cases it covered. Calls with one short argument were spread over three lines, which formatters accept and keep. The file rule is stricter than [Kotlin conventions](https://kotlinlang.org/docs/coding-conventions.html). |
+| [Kotlin](../modules/kotlin.md) | Grouped types were hard to find by filename. A trailing `.not()` obscured a multi-line condition. A `when` without a subject repeated the value in every branch, and its `else` hid which cases it covered. Calls with one short argument were spread over three lines, which formatters accept and keep. Android says to [check a permission at every use](https://developer.android.com/training/permissions/requesting) and warns against [package-wide keep rules](https://developer.android.com/topic/performance/app-optimization/keep-rules-best-practices). Opting out of activity recreation hides state loss. Android [backs up almost all app data](https://developer.android.com/identity/data/autobackup) by default, while [Keystore keys](https://developer.android.com/privacy-and-security/keystore) cannot leave the device, so a restored token is stale or unreadable. A link opened in a running screen arrives through a second entry point that skips checks made at launch. The file rule is stricter than [Kotlin conventions](https://kotlinlang.org/docs/coding-conventions.html). |
 | [Frontend](../modules/frontend.md) | Startup routing discarded URL values before they were read. Navigation tests missed direct entry. |
-| [Testing](../modules/testing.md) | Fakes missed compiled exports and differed from real writes and pagination. Tests passed after a stale-response guard was removed. |
+| [Testing](../modules/testing.md) | Fakes missed compiled exports and differed from real writes and pagination. Tests passed after a stale-response guard was removed. Mocks restate the calls a test expects, while a fake can simulate failures such as no connection. |
 | [CI](../modules/ci.md) | Local analysis failed on ignored files outside CI's scope. Tool and input differences can explain CI-only failures. |
 | [Git](../modules/git.md) | Replaying saved commits caught unintended deletions. A release PR hid limitations in ignored notes and listed features as risks. |
 | [Backend](../modules/backend.md) | Client tests missed undocumented limits. Oversized requests produced different errors with and without a declared length. An override raised the effective heap limit. |
-| [Security](../modules/security.md) | An advisory blocked deployment. An expiring exception for one finding kept the others visible. Generated imports can name [nonexistent packages](https://arxiv.org/abs/2406.10279). A hand-encoded Unicode table could not be reviewed and shipped without its notice. |
-| [Compose](../modules/compose.md) | A remembered flag set before a background sign-out was lost when the screen was recreated. |
+| [Security](../modules/security.md) | An advisory blocked deployment. An expiring exception for one finding kept the others visible. Generated imports can name [nonexistent packages](https://arxiv.org/abs/2406.10279). A hand-encoded Unicode table could not be reviewed and shipped without its notice. Store listings must declare data that leaves the device. |
+| [Compose](../modules/compose.md) | A remembered flag set before a background sign-out was lost when the screen was recreated. Lazy layouts [precompose upcoming items](https://developer.android.com/develop/ui/compose/lists), so an item's effect runs before the item is seen. An inset applied by parent and child doubles the padding. Strong skipping, on by default since Kotlin 2.0.20, already skips on instance equality. |
 | [Release notes](../skills/ship-release/references/changelog.md) | Listing commits repeated features without explaining how to use them. An agent asked to ship also dated and pushed long, unedited notes because they were complete and passed the format check. |
 
 ### Evidence for safeguards

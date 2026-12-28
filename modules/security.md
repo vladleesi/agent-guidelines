@@ -11,6 +11,8 @@
 - Never commit credentials. Exclude secrets from URLs, bundles, logs, errors
   and public artifacts. Use managed secrets, least privilege and limited lifetimes
   where supported. Access only necessary secrets. Verify redaction before sharing.
+- When a change adds collected data, a device permission or a third-party SDK,
+  update the privacy policy and store data declarations with it.
 - Before commits or sharing, run configured secret scans and review all changed
   content including ignored files, config, fixtures, logs and generated artifacts
   for secrets and private identifiers. Use synthetic data or placeholders,

@@ -1,5 +1,40 @@
 # Changelog
 
+## 4.10.0 — 2026-12-27
+
+### Reusable agent guidelines
+
+Modules changed: `agent-workflow`, `kotlin`, `compose`, `security`, `testing`,
+`frontend`.
+
+- Agents now check for a newer version before they rely on a skill or
+  instructions from another repository, and suggest the update before they
+  implement. They use a reviewed, pinned copy and treat its advice as input
+  that your project rules override. This applies to every outside skill. It
+  replaces the web-only rule in [Frontend](modules/frontend.md), which checked
+  every 30 days, so remove that rule if your project copied it.
+- Mobile apps get two always-loaded safeguards in [Kotlin](modules/kotlin.md).
+  Stored keys and tokens stay under the platform key store and out of backups
+  and device transfers. Intents and deep links from other apps are checked at
+  every entry point, also when they reach a running screen.
+- Android work in [Kotlin](modules/kotlin.md) asks for a permission where its
+  feature starts and checks it at each use, keeps R8 keep rules narrow, and
+  fixes lost state by saving it.
+- [Compose](modules/compose.md) applies each window inset once, counts
+  impressions from visibility because lazy items compose before they are seen,
+  and leaves models that hold collections unannotated under strong skipping.
+- [Security](modules/security.md): a change that adds collected data, a device
+  permission or an SDK updates the privacy policy and store declarations.
+- [Testing](modules/testing.md) prefers a fake behind an interface to a mock.
+- Import or sync again to get the always-loaded changes. Sonnet 5.6 followed
+  the Android rules without them in a probe; they stay for other models.
+
+### Repository updates
+
+- [Curation](docs/design.md#curation-and-validation) records the reasons, the
+  source [android/skills](https://github.com/android/skills) and the probe.
+- [Enforcement](docs/enforcement.md) names Android Lint for exported components.
+
 ## 4.9.2 — 2026-12-27
 
 ### Reusable agent guidelines
