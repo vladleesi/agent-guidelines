@@ -13,6 +13,7 @@ what the project already runs.
 | Required baseline | Module selection | The v3 synchronizer validates the first selected module before writing. One-time layouts still need a discovery check. |
 | Instruction size and placement | Maintained sync | Use `--check` with `--max-bytes` or `--max-lines` to limit the root and detect drift in managed files. Verify agent reads separately. |
 | Update suggestions | Agent workflow | The optional [update checker](design.md#update-suggestions) handles the interval and deduplication. The user approves upgrades. |
+| External skills, plugins and MCP servers | `agent-workflow` | The [skill installer](external-skills.md#install-selected-skills) accepts full commits only and records a hash per skill, and its `--check` fails on any difference. Commit the skill folders so review shows every change. Keep host auto-update off, commit the tool's opt-out file, and allow only the pinned command in permission rules. |
 | Destructive commands, production access, self-permission changes | `agent-workflow` | Agent permission deny-lists, pre-tool hooks, sandbox and approval modes; agent and MCP config owned by protected paths (for example CODEOWNERS) |
 | Force pushes, history rewrites, required checks | `agent-workflow`, `git` | Branch protection or rulesets with required status checks |
 | Separate production data | `agent-workflow`, `deployment` | Separate development and production credentials and databases; protected deployment environments |

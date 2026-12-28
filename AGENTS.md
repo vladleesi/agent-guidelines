@@ -15,6 +15,10 @@
 - Exclude project commands, infrastructure, personal details, and vendor
   adapters from modules. Verify technical claims against current primary
   sources.
+- Keep vendor skills and MCP servers in `docs/external-skills.md` and
+  `scripts/external-skills.json`, with the same full commit and the date it
+  was read. Never copy their text into modules, name them there or let sync
+  install them. For installer changes, run the tests as for sync.
 - Keep sync dependency-free and deterministic. Preserve consumer bytes outside
   managed blocks; reject malformed markers and unsafe output paths.
 - Update tests/docs for selection, output, or compatibility changes. For

@@ -1,5 +1,51 @@
 # Changelog
 
+## 4.11.0 — 2026-12-27
+
+### Reusable agent guidelines
+
+Modules changed: `agent-workflow`, `kotlin`, `frontend`.
+
+- You no longer need to search for vendor skills. A new installer sets up
+  evaluated skills for Android, Kotlin Multiplatform, web, containers, cloud
+  and monitoring. From a verified checkout, run
+  `python3 -B "$guidelines_dir/scripts/install-skills.py" kmp web` in your
+  project, with the presets that match it. Codex and Claude Code then share
+  one copy of each skill, pinned to a reviewed commit.
+  [External skills](docs/external-skills.md) lists the nine sources and the
+  presets.
+- The installer runs no upstream code, turns off Modern Web Guidance's usage
+  reporting and prints the rows that route work to each skill in `AGENTS.md`.
+  Its `--updates` option reports newer versions. Nothing updates until you
+  approve a new commit.
+- The same page lists the MCP servers worth adding, with pinned commands for
+  Chrome DevTools. The installer adds none of them.
+- Agents now ask before they install, enable or update a skill, plugin or MCP
+  server from outside the project, and this rule is always loaded. They
+  install only what the work needs at a full commit, pin the tools a skill
+  runs, and keep automatic updates and usage reporting off. As before, they
+  check for a newer version before relying on a skill and suggest the update,
+  now with both versions and a link.
+- [Kotlin](modules/kotlin.md): guidance written for one platform, such as an
+  Android skill, applies in that platform's source sets only. Common code
+  uses an API after it is confirmed for every target.
+- [Frontend](modules/frontend.md): agents stay within the project's supported
+  browsers, add a fallback outside them and name the target they assumed
+  when the project states none.
+- Import or sync again to get the always-loaded rule. With routed loading
+  this also refreshes the route, which now names plugins and MCP servers.
+  Skills stay optional, and sync never installs one.
+
+### Repository updates
+
+- [Curation](docs/design.md#curation-and-validation) records the comparison
+  with the modules. No rule was removed.
+- New tests cover the installer offline, keep catalog pins at full commits
+  and vendor names out of the modules, and confirm that sync leaves skill
+  folders and their routes alone.
+- Not verified: a Codex task run, which stopped at the account's usage limit,
+  and installs through host plugins or MCP servers.
+
 ## 4.10.0 — 2026-12-27
 
 ### Reusable agent guidelines

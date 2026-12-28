@@ -121,6 +121,8 @@ directory and the destination is unused.
 ln -s ../../.agents/skills/ship-release .claude/skills/ship-release
 ```
 
+Skills from other vendors follow [external skills](external-skills.md).
+
 ### Choosing a workflow
 
 Codex has a built-in checkout review. Claude Code bundles app launch and

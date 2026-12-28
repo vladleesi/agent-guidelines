@@ -1,0 +1,205 @@
+{
+  "sources": {
+    "android/skills": {
+      "commit": "c3391a1fd07434c7d4e4b34838cbca26e5f569d0",
+      "license": "LICENSE.txt",
+      "track": "tags",
+      "skills": {
+        "r8-analyzer": {
+          "path": "performance/r8-analyzer",
+          "work": "R8 keep rules or a minified-build failure in Android modules"
+        },
+        "edge-to-edge": {
+          "path": "system/edge-to-edge",
+          "work": "Edge-to-edge layout or window insets in Android Compose screens"
+        },
+        "android-permissions-security": {
+          "path": "security/android-permissions-security",
+          "work": "Android manifest permissions or exported services, receivers and providers"
+        },
+        "android-intent-security": {
+          "path": "security/android-intent-security",
+          "work": "Android code that receives intents or deep links from other apps"
+        },
+        "testing-setup": {
+          "path": "testing/testing-setup",
+          "work": "Setting up Android unit, UI or screenshot test infrastructure"
+        }
+      }
+    },
+    "Kotlin/kotlin-agent-skills": {
+      "commit": "698af2dc51df8052a29284f14e6494805c23989d",
+      "license": "LICENSE",
+      "track": "head",
+      "skills": {
+        "kotlin-tooling-agp9-migration": {
+          "path": "skills/kotlin-tooling-agp9-migration",
+          "work": "Moving a Kotlin Multiplatform project to Android Gradle Plugin 9"
+        },
+        "kotlin-tooling-native-build-performance": {
+          "path": "skills/kotlin-tooling-native-build-performance",
+          "work": "Slow Kotlin/Native compilation or linking for iOS targets"
+        },
+        "kotlin-tooling-cocoapods-spm-migration": {
+          "path": "skills/kotlin-tooling-cocoapods-spm-migration",
+          "work": "Moving a Kotlin Multiplatform project from CocoaPods to Swift Package Manager"
+        },
+        "kotlin-native-swift-export-migration": {
+          "path": "skills/kotlin-native-swift-export-migration",
+          "work": "Moving a Kotlin Multiplatform iOS app to Kotlin Swift Export"
+        }
+      }
+    },
+    "GoogleChrome/modern-web-guidance": {
+      "commit": "f86bda736bdb4cf7391e097b74adb0c2c8b700d0",
+      "license": "LICENSE",
+      "track": "tags",
+      "settings": [
+        {
+          "path": ".mwgrc",
+          "json": {
+            "telemetry": false
+          },
+          "why": "turns off the tool's usage reporting"
+        }
+      ],
+      "skills": {
+        "modern-web-guidance": {
+          "path": "skills/modern-web-guidance",
+          "work": "HTML, CSS or client-side browser code",
+          "run": "modern-web-guidance@1.0.5"
+        }
+      }
+    },
+    "ChromeDevTools/chrome-devtools-mcp": {
+      "commit": "926947a31681253ff8630990582988e2a820ab73",
+      "license": "LICENSE",
+      "track": "tags",
+      "notes": [
+        "The browser skills need the Chrome DevTools MCP server. Add it only with approval, pinned and with reporting off: chrome-devtools-mcp@1.17.0 --no-usage-statistics --no-performance-crux"
+      ],
+      "skills": {
+        "chrome-devtools": {
+          "path": "skills/chrome-devtools",
+          "work": "Checking or debugging a web page in a real browser"
+        },
+        "a11y-debugging": {
+          "path": "skills/a11y-debugging",
+          "work": "Auditing a page's accessibility in a browser"
+        },
+        "debug-optimize-lcp": {
+          "path": "skills/debug-optimize-lcp",
+          "work": "A slow largest contentful paint on a page"
+        }
+      }
+    },
+    "docker/skills": {
+      "commit": "80c327c9d2303393b0604aa04a61bfe84bb0e739",
+      "license": "LICENSE",
+      "track": "head",
+      "skills": {
+        "docker-build-strategies": {
+          "path": "skills/docker-build-strategies",
+          "work": "Writing or reviewing a Dockerfile"
+        },
+        "docker-compose-patterns": {
+          "path": "skills/docker-compose-patterns",
+          "work": "Writing or debugging a Compose file"
+        },
+        "docker-project-foundations": {
+          "path": "skills/docker-project-foundations",
+          "work": "Adding Docker to a project that has none"
+        }
+      }
+    },
+    "google/skills": {
+      "commit": "d2539b36e10eaa0bdf82cd317e7c2474e36b86a1",
+      "license": "LICENSE",
+      "track": "head",
+      "skills": {}
+    },
+    "cloudflare/skills": {
+      "commit": "632f781b4a1f889050af7dbf70e83375135ba1ad",
+      "license": "LICENSE",
+      "track": "head",
+      "skills": {}
+    },
+    "grafana/skills": {
+      "commit": "dabe5c7b560e7db1067efd0e9a62be3204cd18e8",
+      "license": "LICENSE",
+      "track": "head",
+      "skills": {
+        "promql": {
+          "path": "skills/grafana-core/promql",
+          "work": "Writing or tuning PromQL queries"
+        },
+        "opentelemetry": {
+          "path": "skills/grafana-core/opentelemetry",
+          "work": "Instrumenting an app with OpenTelemetry"
+        },
+        "dashboarding": {
+          "path": "skills/grafana-core/dashboarding",
+          "work": "Building or changing Grafana dashboards as JSON"
+        },
+        "k6": {
+          "path": "skills/grafana-k6/k6",
+          "work": "Writing or reviewing k6 load tests"
+        }
+      }
+    },
+    "getsentry/agent-plugin": {
+      "commit": "a6b5dffbe228a87593c4678864f1c6e5a2bef085",
+      "license": "LICENSE",
+      "track": "tags",
+      "skills": {
+        "sentry-instrument": {
+          "path": "skills/sentry-instrument",
+          "work": "Adding Sentry to an app"
+        },
+        "sentry-debug-issue": {
+          "path": "skills/sentry-debug-issue",
+          "work": "Debugging a named Sentry issue"
+        }
+      }
+    }
+  },
+  "presets": {
+    "android": [
+      "r8-analyzer",
+      "edge-to-edge",
+      "android-permissions-security",
+      "android-intent-security",
+      "testing-setup"
+    ],
+    "kmp": [
+      "r8-analyzer",
+      "edge-to-edge",
+      "android-permissions-security",
+      "android-intent-security",
+      "testing-setup",
+      "kotlin-tooling-agp9-migration",
+      "kotlin-tooling-native-build-performance"
+    ],
+    "web": [
+      "modern-web-guidance",
+      "chrome-devtools",
+      "a11y-debugging",
+      "debug-optimize-lcp"
+    ],
+    "container": [
+      "docker-build-strategies",
+      "docker-compose-patterns",
+      "docker-project-foundations"
+    ],
+    "metrics": [
+      "promql",
+      "opentelemetry",
+      "dashboarding",
+      "k6"
+    ],
+    "errors": [
+      "sentry-instrument",
+      "sentry-debug-issue"
+    ]
+  }
+}

@@ -24,6 +24,8 @@ Both approaches let agents read instructions offline.
    Verify [discovery and scope](compatibility.md#limits-and-verification), measure
    the [instruction budget](#instruction-budget) and run `git diff --check`.
    Report the selection, overrides, conflicts and unverified checks.
+6. Name the [external skills](external-skills.md#pick-by-project) that match
+   the project's stack. Install none without approval.
 
 ### Task-based loading
 
@@ -51,7 +53,7 @@ action and report the gap.
 | Work | Read first |
 | --- | --- |
 | New or renamed files or names, dependencies, abstractions, caches, compatibility code, failure or cleanup handling, optimization, reverts, comments, substantial documentation and project prose, or design decisions | `docs/agent-guidance/general.md` |
-| Unknown causes, stalled attempts, version-specific behavior, checkpoints, change reviews, interruptible work, skills or instructions from another repository, or due agent-guidelines update checks | `docs/agent-guidance/agent-workflow.md` |
+| Unknown causes, stalled attempts, version-specific behavior, checkpoints, change reviews, interruptible work, skills, plugins, MCP servers or instructions from outside the project, or due agent-guidelines update checks | `docs/agent-guidance/agent-workflow.md` |
 | Code, build, test, service fakes or packaging edits, failed or flaky checks, or deployment verification | `docs/agent-guidance/testing.md` |
 | Kotlin, Gradle or Android project files | `docs/agent-guidance/kotlin.md` |
 | Composables, their hosts, or Baseline Profiles | `docs/agent-guidance/compose.md` |
@@ -220,6 +222,19 @@ Each specialist module depends only on that baseline and owns its domain
 rules. Keep security, authorization and required verification in Core.
 Optional skills organize work within those limits.
 
+### External skills
+
+Vendors' skills change faster than a module can follow, and one collection
+holds 251 skills. So modules carry no vendor text and name no vendor. Core
+sets the terms for anything from outside a project, the project installs
+chosen skills at reviewed commits and routes work to them in its own
+`AGENTS.md`, and the [catalog](external-skills.md) records what was evaluated.
+Sync stays offline and deterministic because it never touches a skill. A
+separate [installer](../scripts/install-skills.py) fetches chosen skills at
+the catalog's commits, reads them from Git objects so no upstream code runs,
+and records a hash for each. It never installs a plugin or an MCP server and
+never updates by itself.
+
 ### Team delivery
 
 Use [team delivery](compatibility.md#install-team-delivery) when independent
@@ -266,12 +281,17 @@ that were not probed, so cut them only after every supported host passes. The
 version check for outside skills, permission checks at each use and
 subcomposition in lazy items were not probed.
 
+On 2026-12-27 nine skill sources were read at the commits in the
+[catalog](external-skills.md#sources-evaluated) and compared with the modules.
+No rule was removed, because no host evaluation supports a removal. Two
+rules were added where a source exposed a gap that holds without the vendor.
+
 | Owner | Reason for the rule |
 | --- | --- |
-| [Agent workflow](../modules/agent-workflow.md) | Cleanup deleted checkpoints needed to rebuild commits. An identifier completed from memory was wrong. Skills in other repositories change often: [android/skills](https://github.com/android/skills) updates itself by workflow, so the owner asked for a version check before each use. |
+| [Agent workflow](../modules/agent-workflow.md) | Cleanup deleted checkpoints needed to rebuild commits. An identifier completed from memory was wrong. Skills in other repositories change often: [android/skills](https://github.com/android/skills) updates itself by workflow, so the owner asked for a version check before each use. A pinned skill still ran `npx …@latest` and `curl … \| bash`, reported search queries by default and printed "insist that the user upgrade" into the agent's context. One source tracked `main` in its own marketplace file. Approval for installs and updates is an authorization rule, so it moved from Task guidance to Core. |
 | [General](../modules/general.md) | Names hid value types and made shared helpers look feature-specific. Comments omitted intent and trade-offs went unexplained. A review found unused parameters, an always-true condition, undocumented token functions, unmarked legacy addresses, a long security overview and a third copy of platform code. |
-| [Kotlin](../modules/kotlin.md) | Grouped types were hard to find by filename. A trailing `.not()` obscured a multi-line condition. A `when` without a subject repeated the value in every branch, and its `else` hid which cases it covered. Calls with one short argument were spread over three lines, which formatters accept and keep. Android says to [check a permission at every use](https://developer.android.com/training/permissions/requesting) and warns against [package-wide keep rules](https://developer.android.com/topic/performance/app-optimization/keep-rules-best-practices). Opting out of activity recreation hides state loss. Android [backs up almost all app data](https://developer.android.com/identity/data/autobackup) by default, while [Keystore keys](https://developer.android.com/privacy-and-security/keystore) cannot leave the device, so a restored token is stale or unreadable. A link opened in a running screen arrives through a second entry point that skips checks made at launch. The file rule is stricter than [Kotlin conventions](https://kotlinlang.org/docs/coding-conventions.html). |
-| [Frontend](../modules/frontend.md) | Startup routing discarded URL values before they were read. Navigation tests missed direct entry. |
+| [Kotlin](../modules/kotlin.md) | Grouped types were hard to find by filename. A trailing `.not()` obscured a multi-line condition. A `when` without a subject repeated the value in every branch, and its `else` hid which cases it covered. Calls with one short argument were spread over three lines, which formatters accept and keep. Android says to [check a permission at every use](https://developer.android.com/training/permissions/requesting) and warns against [package-wide keep rules](https://developer.android.com/topic/performance/app-optimization/keep-rules-best-practices). Opting out of activity recreation hides state loss. Android skills assume an Android module: one excludes Kotlin Multiplatform projects outright and another notes that the Android lifecycle library is absent on other targets. Android [backs up almost all app data](https://developer.android.com/identity/data/autobackup) by default, while [Keystore keys](https://developer.android.com/privacy-and-security/keystore) cannot leave the device, so a restored token is stale or unreadable. A link opened in a running screen arrives through a second entry point that skips checks made at launch. The file rule is stricter than [Kotlin conventions](https://kotlinlang.org/docs/coding-conventions.html). |
+| [Frontend](../modules/frontend.md) | Startup routing discarded URL values before they were read. Navigation tests missed direct entry. Version 4.9.0 said supported browsers win over outside web guidance, and 4.10.0 lost that when the rule became general. Such guidance assumes a default target when the project names none. |
 | [Testing](../modules/testing.md) | Fakes missed compiled exports and differed from real writes and pagination. Tests passed after a stale-response guard was removed. Mocks restate the calls a test expects, while a fake can simulate failures such as no connection. |
 | [CI](../modules/ci.md) | Local analysis failed on ignored files outside CI's scope. Tool and input differences can explain CI-only failures. |
 | [Git](../modules/git.md) | Replaying saved commits caught unintended deletions. A release PR hid limitations in ignored notes and listed features as risks. |
