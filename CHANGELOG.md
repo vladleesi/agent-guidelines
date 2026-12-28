@@ -1,5 +1,20 @@
 # Changelog
 
+## 4.9.2 — 2026-12-27
+
+### Reusable agent guidelines
+
+Module changed: `kotlin`.
+
+- [Kotlin](modules/kotlin.md): a call's only argument, or a short condition,
+  stays on the same line when it fits. Formatters accept it spread over three
+  lines with a trailing comma, so agents left it that way.
+
+### Repository updates
+
+- [Curation](docs/design.md#curation-and-validation) records the failure behind
+  the new rule.
+
 ## 4.9.1 — 2026-12-26
 
 ### Reusable agent guidelines
