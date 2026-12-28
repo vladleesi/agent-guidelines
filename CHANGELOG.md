@@ -1,5 +1,23 @@
 # Changelog
 
+## 4.12.0 — 2026-12-28
+
+### Reusable agent guidelines
+
+Module changed: `general`.
+
+- [General](modules/general.md): protection that every use needs, such as
+  containing a service's failure, checking access or retrying, goes inside the
+  shared type or where it is built. An unprotected one should not compile where
+  the types allow it. Before, agents could add a wrapper that every caller had
+  to remember, and one forgotten call was unprotected.
+- The rule is Task guidance. Import or sync again to get it.
+
+### Repository updates
+
+- [Curation](docs/design.md#curation-and-validation) records the failure behind
+  the new rule.
+
 ## 4.11.0 — 2026-12-27
 
 ### Reusable agent guidelines

@@ -32,6 +32,10 @@
   the project's plans where it keeps them.
 - Keep absent, empty, invalid and failed results distinct where callers rely
   on them. Define cleanup ownership, overlap and cancellation behavior.
+- Put protection that every use needs, such as containing a service's failure,
+  checking access or retrying, inside the shared type or where it is built.
+  Make an unprotected one impossible to pass where the types allow it. Never
+  rely on each caller to remember a wrapper.
 - Measure optimizations on the affected workload. Specify cache keys, lifetime
   and invalidation.
 - On revert, remove code used only by that change and verify restored behavior.
