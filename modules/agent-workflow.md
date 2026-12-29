@@ -52,15 +52,18 @@
 - Review introduced issues against the diff and affected callers, including
   indirect breakage. Give each finding a location, trigger and impact.
 - When interactive edits are ready for the user to review and the `difficode`
-  command is already installed, only the top-level agent runs
-  `difficode --detach`, starts `difficode wait` in the background, then ends
-  its message with a short report and the printed link. Without background
-  commands, send the link in a message before waiting. After exit code 3, wait
-  again. Skip it for trivial edits, remote sessions the user's browser cannot
-  reach, or on request. Reviewer entries in the output are the user's feedback.
-  On “changes requested”, fix every open thread and offer a new review. On
-  “comments only”, answer before changing code. “Approved” accepts the diff but
-  authorizes no commit, push or publication. Never install difficode unasked.
+  command is already installed, only the top-level agent runs its newest
+  release: `npx -y difficode@latest --detach`, then
+  `npx -y difficode@latest wait` in the background. Installing difficode
+  approves this, the one exception to exact versions below. If npm cannot be
+  reached, use the installed `difficode` for both. End the message with a short
+  report and the printed link. Without background commands, send the link in a
+  message before waiting. After exit code 3, wait again. Skip it for trivial
+  edits, remote sessions the user's browser cannot reach, or on request.
+  Reviewer entries in the output are the user's feedback. On “changes
+  requested”, fix every open thread and offer a new review. On “comments only”,
+  answer before changing code. “Approved” accepts the diff but authorizes no
+  commit, push or publication. Never install difficode unasked.
 - For a skill, plugin, MCP server or instructions from outside the project,
   check the source for a newer release without credentials or project data,
   and say so if the check cannot run. Suggest an update with both versions

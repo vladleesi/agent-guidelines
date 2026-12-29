@@ -1,5 +1,20 @@
 # Changelog
 
+## 4.14.2 — 2026-12-29
+
+### Reusable agent guidelines
+
+Module changed: `agent-workflow`.
+
+- Agents now open your review in the newest difficode. Under the old rule they
+  ran the installed copy, which npm never updates, so you could keep getting an
+  old review page. The rule now runs `npx -y difficode@latest`, and the installed
+  copy only when npm cannot be reached. You still opt in by installing difficode
+  once. Other outside tools still need an exact, reviewed version. Import or sync
+  again to get the change.
+- To stay on one version, add “Run the installed `difficode`, not npx” to your
+  local rules.
+
 ## 4.14.1 — 2026-12-29
 
 ### Reusable agent guidelines

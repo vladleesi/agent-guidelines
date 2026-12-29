@@ -210,6 +210,15 @@ names finished edits, so agents open the task file before handing them over.
 npm install -g difficode
 ```
 
+Installing it is how you opt in. npm never updates an installed command, so an
+agent that runs it directly keeps opening the review page of the day it was
+installed. The rule therefore asks npm for the newest release each time, which
+takes about a second, and uses the installed copy only when npm cannot be
+reached. Each review then runs code published since you installed it. This is the
+one exception to the exact versions required of outside tools: difficode has the
+same owner as these guidelines and no dependencies. To stay on one version, add
+“Run the installed `difficode`, not npx” to the local rules.
+
 To turn it off in one project, add “Do not use difficode” to its local rules.
 
 ### Team delivery
