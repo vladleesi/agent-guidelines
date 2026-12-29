@@ -1,5 +1,27 @@
 # Changelog
 
+## 4.14.0 — 2026-12-29
+
+### Reusable agent guidelines
+
+Module changed: `agent-workflow`.
+
+- You can review an agent's changes in the browser before they are committed.
+  Install [difficode](https://github.com/vladleesi/difficode) once with
+  `npm install -g github:vladleesi/difficode`. In every project that uses these
+  guidelines, the agent then gives you a link when a change is ready, waits for
+  your comments and fixes the open threads.
+- Approving a review accepts the diff only. The agent still needs your
+  permission to commit, push or publish.
+- Without difficode installed nothing changes, and agents never install it
+  unasked. The rule is Task guidance. Import or sync again to get it and, with
+  routed loading, its new route.
+
+### Repository updates
+
+- [Design notes](docs/design.md#browser-review) explain why this rule names a
+  tool and how to turn it off in one project.
+
 ## 4.13.0 — 2026-12-28
 
 ### Reusable agent guidelines

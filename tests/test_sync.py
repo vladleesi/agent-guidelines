@@ -173,6 +173,8 @@ class SyncTests(unittest.TestCase):
                             "release notes", "commit and PR text", "posts")),
             ("check a deployment", "deployment verification", "testing", "user-facing address"),
             ("save a rollback point", "checkpoints", "agent-workflow", "rotation"),
+            ("hand over finished edits", "ready for the user's review", "agent-workflow",
+             "authorizes no commit, push or publication"),
         )
         nested = self.target / "src/backend"
         nested.mkdir(parents=True)
@@ -628,6 +630,7 @@ class SyncTests(unittest.TestCase):
                         self.assertIn(trigger, route)
                         if name == "agent-workflow":
                             self.assertIn("agent-guidelines update checks", route)
+                            self.assertIn("difficode is installed", route)
                 imported = "\n".join(value.decode() for path, value in files.items()
                                      if path.endswith(".md"))
                 def bullets(text):

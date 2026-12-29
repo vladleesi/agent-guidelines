@@ -57,7 +57,7 @@ action and report the gap.
 | Work | Read first |
 | --- | --- |
 | New or renamed files or names, dependencies, abstractions, caches, compatibility code, failure or cleanup handling, optimization, reverts, comments, design decisions, or any prose for people, such as docs, UI text, error messages, landing pages, release notes, commit and PR text or posts | `docs/agent-guidance/general.md` |
-| Unknown causes, stalled attempts, version-specific behavior, checkpoints, change reviews, interruptible work, skills, plugins, MCP servers or instructions from outside the project, or due agent-guidelines update checks | `docs/agent-guidance/agent-workflow.md` |
+| Unknown causes, stalled attempts, version-specific behavior, checkpoints, change reviews, edits ready for the user's review when difficode is installed, interruptible work, skills, plugins, MCP servers or instructions from outside the project, or due agent-guidelines update checks | `docs/agent-guidance/agent-workflow.md` |
 | Code, build, test, service fakes or packaging edits, failed or flaky checks, or deployment verification | `docs/agent-guidance/testing.md` |
 | Kotlin, Gradle or Android project files | `docs/agent-guidance/kotlin.md` |
 | Composables, their hosts, or Baseline Profiles | `docs/agent-guidance/compose.md` |
@@ -197,6 +197,21 @@ installs them at reviewed commits and routes work to them in its own
 [installer](external-skills.md#install-selected-skills) runs no upstream code
 and never updates by itself.
 
+### Browser review
+
+[difficode](https://github.com/vladleesi/difficode) shows a local change as a
+diff in the browser and prints the user's review for the agent. It is the one
+tool a module names, because the handoff is the same in every project and
+`agent-workflow` is in every selection. The rule applies only where the command
+is installed, so other projects see no change. With routed loading, the route
+names finished edits, so agents open the task file before handing them over.
+
+```sh
+npm install -g github:vladleesi/difficode
+```
+
+To turn it off in one project, add “Do not use difficode” to its local rules.
+
 ### Team delivery
 
 Use [team delivery](compatibility.md#install-team-delivery) when independent
@@ -279,7 +294,7 @@ These are the less obvious reasons. Rules that explain themselves are not listed
 
 | Module | Without the rule |
 | --- | --- |
-| [Agent workflow](../modules/agent-workflow.md) | Cleanup deletes checkpoints needed to rebuild commits. Identifiers completed from memory are wrong. Outside skills update themselves, run `npx …@latest` or `curl … \| bash`, report search queries by default and put upgrade demands into the agent's context. |
+| [Agent workflow](../modules/agent-workflow.md) | Cleanup deletes checkpoints needed to rebuild commits. Identifiers completed from memory are wrong. The user reviews a finished change from a summary in the terminal, or an approved diff is taken as permission to push. Outside skills update themselves, run `npx …@latest` or `curl … \| bash`, report search queries by default and put upgrade demands into the agent's context. |
 | [General](../modules/general.md) | Names hide value types or tie shared helpers to one feature. Comments leave out intent. Changed code gains unused parameters, conditions that are always true, unmarked compatibility code and third copies. One caller forgets a wrapper that all of them need. Hype and forced patterns hide what readers need, also in short text such as errors and commits. |
 | [Kotlin](../modules/kotlin.md) | Grouped types are hard to find by filename, so the file rule is stricter than [Kotlin conventions](https://kotlinlang.org/docs/coding-conventions.html). A trailing `.not()` obscures a multi-line condition, and `else` hides which cases a `when` covers. Users can [revoke a permission between uses](https://developer.android.com/training/permissions/requesting). [Package-wide keep rules](https://developer.android.com/topic/performance/app-optimization/keep-rules-best-practices) limit optimization. Opting out of activity recreation hides state loss. [Backups include almost all app data](https://developer.android.com/identity/data/autobackup), while [Keystore keys](https://developer.android.com/privacy-and-security/keystore) cannot leave the device, so a restored token is stale or unreadable. A link opened in a running screen skips checks made at launch. Android guidance reaches common code, where some of its libraries do not exist for other targets. |
 | [Frontend](../modules/frontend.md) | Startup routing discards URL values before they are read. Navigation tests miss direct entry. Outside web guidance assumes a default browser target when the project names none. |
