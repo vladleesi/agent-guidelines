@@ -1,5 +1,16 @@
 # Changelog
 
+## 4.14.1 — 2026-12-29
+
+### Reusable agent guidelines
+
+Module changed: `agent-workflow`.
+
+- Agents now show you the difficode review link before they wait for the review.
+  Under the old order, an agent could start waiting without sending the link in
+  a message. It now waits in the background and ends its message with a short
+  report and the link. Import or sync again to get the change.
+
 ## 4.14.0 — 2026-12-29
 
 ### Reusable agent guidelines
