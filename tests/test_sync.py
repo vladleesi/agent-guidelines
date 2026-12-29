@@ -168,13 +168,17 @@ class SyncTests(unittest.TestCase):
             ("push a fix", "Before pushing", "ci", "failed job log"),
             ("draft a PR", "pull requests", "git", "risks and rollout steps"),
             ("name a helper", "renamed files or names", "general", "test helpers"),
+            *((f"write {prose}", prose, "general", "reread new or materially changed prose")
+              for prose in ("docs", "UI text", "error messages", "landing pages",
+                            "release notes", "commit and PR text", "posts")),
             ("check a deployment", "deployment verification", "testing", "user-facing address"),
             ("save a rollback point", "checkpoints", "agent-workflow", "rotation"),
         )
         nested = self.target / "src/backend"
         nested.mkdir(parents=True)
         for scenario, trigger, module, rule in scenarios:
-            rows = [line for line in text.splitlines() if line.startswith("| ") and trigger in line]
+            rows = [line for line in text.splitlines() if line.startswith("| ")
+                    and re.search(rf"\b{re.escape(trigger)}\b", line.split("|")[1])]
             with self.subTest(scenario=scenario):
                 self.assertEqual(1, len(rows))
                 route = rows[0].split("`")[1]
@@ -610,7 +614,7 @@ class SyncTests(unittest.TestCase):
                 files = one_time_files(contents, commit, ref="v1.0.0")
                 root = files["AGENTS.md"].decode()
                 routes = {
-                    "general": "substantial documentation and project prose",
+                    "general": "any prose for people",
                     "agent-workflow": "change reviews",
                     "testing": "service fakes",
                     "git": "Preparing commits",

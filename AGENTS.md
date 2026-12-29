@@ -9,8 +9,9 @@
   Task guidance needs explicit read-before-work routes; headings alone do not
   control loading. Validate placement and coverage when changing either section.
 - Write direct, observable rules. Remove agent defaults unless they address a
-  demonstrated failure or useful engineering constraint; cite that failure in
-  `docs/design.md`. Probe a coding default as described there before cutting it.
+  demonstrated failure or useful engineering constraint; state what goes wrong
+  without the rule in `docs/design.md`, in the present tense and without task
+  history. Probe a coding default as described there before cutting it.
   Prefer the tools in `docs/enforcement.md` over instruction text.
 - Exclude project commands, infrastructure, personal details, and vendor
   adapters from modules. Verify technical claims against current primary

@@ -1,5 +1,35 @@
 # Changelog
 
+## 4.13.0 — 2026-12-28
+
+### Reusable agent guidelines
+
+Module changed: `general`.
+
+- [General](modules/general.md) now tells agents how to write for people. The
+  rules cover docs, UI text, errors, landing pages, release notes, commits, PRs
+  and posts. Agents use concrete details in place of hype, cut filler and
+  forced patterns, and never invent experiences or opinions. They leave out
+  task history, such as who asked for a change.
+- Articles, posts, landing pages and release highlights give readers a concrete
+  reason to keep reading, from real situations, results and numbers. Agents tell
+  a story only where it helps, and ask you only for facts the text cannot do
+  without. Reference docs, errors and UI text stay plain.
+- When agents edit your text, they keep your voice and leave good text alone.
+- Agents reread new or materially changed prose once before delivery. The
+  rules are signals for that edit. They ban no words, and an AI detection score
+  never decides whether a text is accepted.
+- With routed loading, sync or import again to get the new route too. The old
+  one named only substantial documentation, and an agent asked for a commit
+  message did not open the rules.
+
+### Repository updates
+
+- [Design notes](docs/design.md) are easier to read. They cover adding,
+  loading and updating the guidelines first and maintenance last. Each reason
+  says what goes wrong without the rule, and task history is gone.
+- Tests check that each kind of prose routes to the rules.
+
 ## 4.12.0 — 2026-12-28
 
 ### Reusable agent guidelines

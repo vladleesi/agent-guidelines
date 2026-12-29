@@ -49,6 +49,34 @@
   where it happens. Describe mechanics only where the code cannot show them.
 - Keep overview docs, such as security docs, to guarantees and limits. Leave
   mechanics to code docs.
-- Match project prose to audience and voice. Place prerequisites near use.
-  Run examples, edit generated specs at their source and check affected links
-  and anchors.
+- Write prose for its readers in the project's voice: docs, UI text, errors,
+  notifications, landing pages, release notes, commits, PRs and posts. Lead
+  with what readers need. Replace buzzwords, hype and vague benefits with
+  concrete, supported details. Keep technical precision, trade-offs and
+  uncertainty that affects a decision. Leave out task history, who asked for a
+  change and other context readers cannot use.
+- In articles, posts, landing pages and release highlights, give readers a
+  concrete reason to keep reading: real situations, specific observations,
+  meaningful results and relevant numbers. Tell a story when it serves the
+  content. Never manufacture drama or force a narrative structure. Keep
+  reference docs, errors and UI text plain.
+- Never invent experiences, emotions, opinions, achievements, quotes or
+  numbers, even to make text sound human. Use available evidence and omit
+  unsupported details. Ask the author only when missing facts are essential.
+- Cut stock openers, filler transitions, artificial contrasts, explanations of
+  what readers know and endings that repeat the text. Let content set sentence,
+  list and section structure. Avoid forced groups of three, repeated sentence
+  patterns and problem-solution-benefit templates. Use em dashes, semicolons,
+  emojis, headings and bold only where they help readers.
+- Avoid generic enthusiasm, promotional language, unnecessary rhetorical
+  questions and exaggerated significance. Not every observation is an insight,
+  and not every improvement transforms anything. In conversational writing, use
+  natural phrasing and contractions.
+- When editing, keep the author's voice. Change what hurts clarity or accuracy
+  and leave good text alone, even where its style differs.
+- Before delivery, reread new or materially changed prose once as its reader
+  and fix what these rules catch. They are editorial signals: a pattern that
+  helps readers may stay. Style never proves who wrote a text, so never use an
+  AI detection score to accept or reject it.
+- Place prerequisites near use. Run examples, edit generated specs at their
+  source and check affected links and anchors.

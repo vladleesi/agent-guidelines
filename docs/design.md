@@ -1,5 +1,9 @@
 # Design notes
 
+How to add the guidelines to a project, load them, keep them current and
+[migrate older versions](#migration). The last part, for contributors, covers
+[releases](#release-publication) and [how rules are chosen](#curation-and-validation).
+
 ## Integration workflows
 
 Default to a [one-time import](../README.md#quick-start). Use
@@ -52,7 +56,7 @@ action and report the gap.
 
 | Work | Read first |
 | --- | --- |
-| New or renamed files or names, dependencies, abstractions, caches, compatibility code, failure or cleanup handling, optimization, reverts, comments, substantial documentation and project prose, or design decisions | `docs/agent-guidance/general.md` |
+| New or renamed files or names, dependencies, abstractions, caches, compatibility code, failure or cleanup handling, optimization, reverts, comments, design decisions, or any prose for people, such as docs, UI text, error messages, landing pages, release notes, commit and PR text or posts | `docs/agent-guidance/general.md` |
 | Unknown causes, stalled attempts, version-specific behavior, checkpoints, change reviews, interruptible work, skills, plugins, MCP servers or instructions from outside the project, or due agent-guidelines update checks | `docs/agent-guidance/agent-workflow.md` |
 | Code, build, test, service fakes or packaging edits, failed or flaky checks, or deployment verification | `docs/agent-guidance/testing.md` |
 | Kotlin, Gradle or Android project files | `docs/agent-guidance/kotlin.md` |
@@ -68,8 +72,7 @@ action and report the gap.
 ```
 
 Write each trigger as a fact of the task, such as a file it edits or a thing
-it adds, not a topic. One project's topic rows matched five guides for a
-one-line fix.
+it adds. Topics match too much and can load five guides for a one-line fix.
 Verify that every task section has a route and every path resolves relative
 to its owning `AGENTS.md`. Observe reads before representative tasks from root
 and nested directories. A successful `--check` verifies files only. Do not use
@@ -176,6 +179,38 @@ review migrations and repeat the original import or sync. Preserve selection,
 scope and overrides. Refresh Core, routes and task files together. Review
 the diff and report the new pin.
 
+## Module boundaries
+
+[Agent workflow Core](../modules/agent-workflow.md) owns shared safeguards
+for trust, permissions, user work, cost, secrets, check integrity and reporting.
+Each specialist module depends only on that baseline and owns its domain
+rules. Keep security, authorization and required verification in Core.
+Optional skills organize work within those limits.
+
+### External skills
+
+Vendors' skills change faster than these modules, so modules contain no vendor
+text and name no vendor. Core sets the terms for anything from outside a
+project. Your project chooses skills from the [catalog](external-skills.md),
+installs them at reviewed commits and routes work to them in its own
+`AGENTS.md`. Sync never touches a skill. The separate
+[installer](external-skills.md#install-selected-skills) runs no upstream code
+and never updates by itself.
+
+### Team delivery
+
+Use [team delivery](compatibility.md#install-team-delivery) when independent
+review justifies the extra calls. The Architect defines observable criteria,
+the Implementer owns edits and a fresh Reviewer checks the actual candidate,
+including untracked files. The Reviewer also reports work nobody requested.
+The coordinator verifies that the reviewed state still matches the worktree.
+Only high-risk changes get a pre-implementation Reviewer.
+
+Where events can arrive in any order, a decision table records the expected
+result for each order. Full module builds complement CI, which can omit a
+source set. See the [team procedure](../skills/deliver-change/references/team.md)
+for handoffs and stopping conditions.
+
 ## Migration
 
 ### Migrating to v2
@@ -214,98 +249,54 @@ that the remote tag resolves to the tested commit. Investigate any mismatched
 tag, changed notes or draft before retrying. Never move a published tag or
 replace published notes. Issue corrections in a new version.
 
-## Module boundaries
-
-[Agent workflow Core](../modules/agent-workflow.md) owns shared safeguards
-for trust, permissions, user work, cost, secrets, check integrity and reporting.
-Each specialist module depends only on that baseline and owns its domain
-rules. Keep security, authorization and required verification in Core.
-Optional skills organize work within those limits.
-
-### External skills
-
-Vendors' skills change faster than a module can follow, and one collection
-holds 251 skills. So modules carry no vendor text and name no vendor. Core
-sets the terms for anything from outside a project, the project installs
-chosen skills at reviewed commits and routes work to them in its own
-`AGENTS.md`, and the [catalog](external-skills.md) records what was evaluated.
-Sync stays offline and deterministic because it never touches a skill. A
-separate [installer](../scripts/install-skills.py) fetches chosen skills at
-the catalog's commits, reads them from Git objects so no upstream code runs,
-and records a hash for each. It never installs a plugin or an MCP server and
-never updates by itself.
-
-### Team delivery
-
-Use [team delivery](compatibility.md#install-team-delivery) when independent
-review justifies the extra calls. The Architect defines observable criteria,
-the Implementer owns edits and a fresh Reviewer checks the actual candidate,
-including untracked files. The coordinator verifies that the reviewed state
-still matches the worktree. Only high-risk changes get a pre-implementation
-Reviewer. See the [team procedure](../skills/deliver-change/references/team.md)
-for handoffs and stopping conditions.
-
-Late responses once overwrote newer edits across platforms. Decision tables
-capture event order, and later roles check the same failure in other paths.
-A source set omitted from CI failed to compile, so full module builds
-complement CI checks. The Implementer owed the smallest change, but no role
-compared the result with the request, so the Reviewer reports unrequested work.
-
 ## Curation and validation
 
 Give each rule one owner. Prefer [enforceable checks](enforcement.md) over
 more instructions. Retain a rule when it addresses a concrete failure or
 engineering constraint. Keep procedures and exceptions in their owning files.
 
-Before cutting a coding rule as an agent default, give small tasks that never
-mention it to the supported hosts without guidelines, at least three times
-each. Cut it only if every run follows it. On 2026-12-24, Sonnet 5.6 and
-`gpt-6.2-sol` wrote a Python backup module, a FastAPI orders API, a Compose
-notes screen and a React search box. All six runs of each task set text
-encodings and closed files, ordered pages with a tie-breaker, collected with
-lifecycle awareness, keyed list items, removed listeners and made scroll
-listeners passive, so those rules went. No Kotlin run injected a dispatcher or
-set content types, and `gpt-6.2-sol` never chained an exception, so those
-stayed. The tasks were small and new, so restore a rule if its failure returns.
+### Test a rule before cutting it
 
-On 2026-12-27 rules were drawn from [android/skills](https://github.com/android/skills)
-at commit `c3391a1`, which targets tasks where its maintainers' evaluations
-show models underperform. Rules that Android Lint checks stayed out, and
-narrow areas such as widgets or native code stay in the skills themselves.
-Sonnet 5.6 then got ten unguided Android tasks three times each: a stored
-refresh token, an invite link, a photo attachment, a class stripped by R8,
-state lost on rotation, a field above the keyboard, feed impressions, a
-stuttering list, view model tests and a new analytics SDK. Every run followed
-the matching rule. Codex could not be run. The owner kept the rules for models
-that were not probed, so cut them only after every supported host passes. The
-version check for outside skills, permission checks at each use and
-subcomposition in lazy items were not probed.
+Agents follow some rules without being told. To find out which, give each
+supported host small tasks that never mention the rule, without guidelines, at
+least three times each. Cut the rule only if every run follows it. Small, new
+tasks are easier than real projects, so restore a rule if its failure returns.
 
-On 2026-12-27 nine skill sources were read at the commits in the
-[catalog](external-skills.md#sources-evaluated) and compared with the modules.
-No rule was removed, because no host evaluation supports a removal. Two
-rules were added where a source exposed a gap that holds without the vendor.
-
-| Owner | Reason for the rule |
+| Rules | Status |
 | --- | --- |
-| [Agent workflow](../modules/agent-workflow.md) | Cleanup deleted checkpoints needed to rebuild commits. An identifier completed from memory was wrong. Skills in other repositories change often: [android/skills](https://github.com/android/skills) updates itself by workflow, so the owner asked for a version check before each use. A pinned skill still ran `npx …@latest` and `curl … \| bash`, reported search queries by default and printed "insist that the user upgrade" into the agent's context. One source tracked `main` in its own marketplace file. Approval for installs and updates is an authorization rule, so it moved from Task guidance to Core. |
-| [General](../modules/general.md) | Names hid value types and made shared helpers look feature-specific. Comments omitted intent and trade-offs went unexplained. A review found unused parameters, an always-true condition, undocumented token functions, unmarked legacy addresses, a long security overview and a third copy of platform code. A wrapper that each reporter had to call to survive a failing service was missing in one of five. |
-| [Kotlin](../modules/kotlin.md) | Grouped types were hard to find by filename. A trailing `.not()` obscured a multi-line condition. A `when` without a subject repeated the value in every branch, and its `else` hid which cases it covered. Calls with one short argument were spread over three lines, which formatters accept and keep. Android says to [check a permission at every use](https://developer.android.com/training/permissions/requesting) and warns against [package-wide keep rules](https://developer.android.com/topic/performance/app-optimization/keep-rules-best-practices). Opting out of activity recreation hides state loss. Android skills assume an Android module: one excludes Kotlin Multiplatform projects outright and another notes that the Android lifecycle library is absent on other targets. Android [backs up almost all app data](https://developer.android.com/identity/data/autobackup) by default, while [Keystore keys](https://developer.android.com/privacy-and-security/keystore) cannot leave the device, so a restored token is stale or unreadable. A link opened in a running screen arrives through a second entry point that skips checks made at launch. The file rule is stricter than [Kotlin conventions](https://kotlinlang.org/docs/coding-conventions.html). |
-| [Frontend](../modules/frontend.md) | Startup routing discarded URL values before they were read. Navigation tests missed direct entry. Version 4.9.0 said supported browsers win over outside web guidance, and 4.10.0 lost that when the rule became general. Such guidance assumes a default target when the project names none. |
-| [Testing](../modules/testing.md) | Fakes missed compiled exports and differed from real writes and pagination. Tests passed after a stale-response guard was removed. Mocks restate the calls a test expects, while a fake can simulate failures such as no connection. |
-| [CI](../modules/ci.md) | Local analysis failed on ignored files outside CI's scope. Tool and input differences can explain CI-only failures. |
-| [Git](../modules/git.md) | Replaying saved commits caught unintended deletions. A release PR hid limitations in ignored notes and listed features as risks. |
-| [Backend](../modules/backend.md) | Client tests missed undocumented limits. Oversized requests produced different errors with and without a declared length. An override raised the effective heap limit. |
-| [Security](../modules/security.md) | An advisory blocked deployment. An expiring exception for one finding kept the others visible. Generated imports can name [nonexistent packages](https://arxiv.org/abs/2406.10279). A hand-encoded Unicode table could not be reviewed and shipped without its notice. Store listings must declare data that leaves the device. |
-| [Compose](../modules/compose.md) | A remembered flag set before a background sign-out was lost when the screen was recreated. Lazy layouts [precompose upcoming items](https://developer.android.com/develop/ui/compose/lists), so an item's effect runs before the item is seen. An inset applied by parent and child doubles the padding. Strong skipping, on by default since Kotlin 2.0.20, already skips on instance equality. |
-| [Release notes](../skills/ship-release/references/changelog.md) | Listing commits repeated features without explaining how to use them. An agent asked to ship also dated and pushed long, unedited notes because they were complete and passed the format check. |
+| Text encodings, closing files, a tie-breaker in ordered pages, lifecycle-aware collection, list keys, listener removal, passive scroll listeners | Left out. Sonnet 5.6 and `gpt-6.2-sol` follow them unguided. |
+| Dispatcher injection, content types, exception chaining | Kept. At least one of those hosts misses each. |
+| Android rules for stored tokens, links, attachments, R8, saved state, insets, impressions, list stability, test fakes and SDK declarations | Kept until every supported host passes. Sonnet 5.6 follows them unguided. |
+| Version checks for outside skills, permission checks at each use, subcomposition in lazy items, prose | Kept. Untested. |
+
+Leave out Android rules that Android Lint checks. Leave narrow areas such as
+widgets or native code to [android/skills](https://github.com/android/skills),
+the source of several Android rules.
+
+### What the rules prevent
+
+These are the less obvious reasons. Rules that explain themselves are not listed.
+
+| Module | Without the rule |
+| --- | --- |
+| [Agent workflow](../modules/agent-workflow.md) | Cleanup deletes checkpoints needed to rebuild commits. Identifiers completed from memory are wrong. Outside skills update themselves, run `npx …@latest` or `curl … \| bash`, report search queries by default and put upgrade demands into the agent's context. |
+| [General](../modules/general.md) | Names hide value types or tie shared helpers to one feature. Comments leave out intent. Changed code gains unused parameters, conditions that are always true, unmarked compatibility code and third copies. One caller forgets a wrapper that all of them need. Hype and forced patterns hide what readers need, also in short text such as errors and commits. |
+| [Kotlin](../modules/kotlin.md) | Grouped types are hard to find by filename, so the file rule is stricter than [Kotlin conventions](https://kotlinlang.org/docs/coding-conventions.html). A trailing `.not()` obscures a multi-line condition, and `else` hides which cases a `when` covers. Users can [revoke a permission between uses](https://developer.android.com/training/permissions/requesting). [Package-wide keep rules](https://developer.android.com/topic/performance/app-optimization/keep-rules-best-practices) limit optimization. Opting out of activity recreation hides state loss. [Backups include almost all app data](https://developer.android.com/identity/data/autobackup), while [Keystore keys](https://developer.android.com/privacy-and-security/keystore) cannot leave the device, so a restored token is stale or unreadable. A link opened in a running screen skips checks made at launch. Android guidance reaches common code, where some of its libraries do not exist for other targets. |
+| [Frontend](../modules/frontend.md) | Startup routing discards URL values before they are read. Navigation tests miss direct entry. Outside web guidance assumes a default browser target when the project names none. |
+| [Testing](../modules/testing.md) | Fakes miss compiled exports and differ from real writes and pagination. A test still passes after the guard it covers is removed. Mocks only restate the calls a test expects, while a fake can simulate failures such as no connection. |
+| [CI](../modules/ci.md) | Local analysis fails on ignored files that CI never sees. Other tool versions or inputs cause failures that appear only in CI. |
+| [Git](../modules/git.md) | Rebuilt commits contain unintended deletions. A pull request points to private notes for its limitations or lists features as risks. |
+| [Backend](../modules/backend.md) | Clients meet undocumented limits. Oversized requests fail differently with and without a declared length. An override raises the effective heap limit. |
+| [Security](../modules/security.md) | One advisory blocks a deployment, or a broad exception hides other findings. Generated imports name [nonexistent packages](https://arxiv.org/abs/2406.10279). Hand-encoded data cannot be reviewed and ships without its notice. Store listings miss data that leaves the device. |
+| [Compose](../modules/compose.md) | A remembered flag is lost when the screen is recreated. Lazy layouts [precompose upcoming items](https://developer.android.com/develop/ui/compose/lists), so an item's effect runs before the item is seen. An inset applied by parent and child doubles the padding. Models holding collections get needless stability annotations, although strong skipping already compares instances. |
+| [Release notes](../skills/ship-release/references/changelog.md) | Notes list commits and repeat features without explaining how to use them. Complete but unedited notes pass the format check and ship. |
 
 ### Evidence for safeguards
 
 - Restrict authority at the [tool boundary](https://genai.owasp.org/llmrisk/llm062025-excessive-agency/).
   [Prompt injection](https://embracethered.com/blog/posts/2025/github-copilot-remote-code-execution-via-prompt-injection)
-  enabled self-approval, and [retagged actions](https://www.cisa.gov/news-events/alerts/2025/03/18/supply-chain-compromise-third-party-github-action-cve-2025-30066)
-  exposed CI secrets.
+  can make an agent approve itself, and [retagged actions](https://www.cisa.gov/news-events/alerts/2025/03/18/supply-chain-compromise-third-party-github-action-cve-2025-30066)
+  can expose CI secrets.
 - [Test manipulation](https://arxiv.org/abs/2510.20270) can hide failures.
   Legitimate [test corrections](https://arxiv.org/abs/2511.21654) require
   user agreement under this project's rules.

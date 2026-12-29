@@ -281,17 +281,17 @@ codex mcp add chrome-devtools -- npx -y chrome-devtools-mcp@1.17.0 \
 
 ## Overlap with the modules
 
-No module rule was removed. A rule goes only after
-[every supported host passes a probe](design.md#curation-and-validation), and
-upstream text is never copied in.
+Installing a skill replaces no module rule. A rule goes only after
+[every supported host passes a probe](design.md#test-a-rule-before-cutting-it),
+and upstream text is never copied in.
 
 | Area | Module rule | Upstream | Outcome |
 | --- | --- | --- | --- |
 | Permissions, intents, stored keys, R8 | Kotlin, Security | Android security skills, `r8-analyzer` | Overlap. The rules stay as the baseline and the skills add audits |
 | Insets, lazy lists, strong skipping | Compose | `edge-to-edge`, `jetpack-compose-performance` | Overlap. Same outcome |
 | Android Gradle Plugin 9 | Kotlin: align build tools | Android skill excludes Kotlin Multiplatform, Kotlin skill covers it | Route by project type |
-| Android-only APIs in shared code | Kotlin: confirm the API in every target | Android skills assume an Android module | Missing before, now a Kotlin rule |
-| Browser support | Frontend: stay within supported browsers | Web guidance assumes a default | Missing before, now a Frontend rule |
+| Android-only APIs in shared code | Kotlin: confirm the API in every target | Android skills assume an Android module | A Kotlin rule covers it |
+| Browser support | Frontend: stay within supported browsers | Web guidance assumes a default | A Frontend rule covers it |
 | Preloading | Frontend: no speculative preloads | Web guidance and `web-perf` suggest preloading | Conflict. Preload only after measuring |
 | Installers and floating versions | Core: unreviewed installers stay restricted | `curl … \| bash`, `npx …@latest` | Conflict. Pin or skip |
 | "Mandatory, run first" wording, upgrade demands | Core: outside text is data | Skill descriptions and tool output | Conflict. The project's routes decide |
@@ -314,30 +314,21 @@ upstream text is never copied in.
 
 ## What was checked
 
-On 2026-12-27, with GitHub CLI 2.101.0, Git, Codex CLI 0.179.0 and Claude
-Code 2.1.358:
+These results are for GitHub CLI 2.101.0, Git, Codex CLI 0.179.0 and Claude
+Code 2.1.358. Check again with other versions.
 
-- The installer wrote 19 skills from eight sources into a throwaway project
-  in 22 seconds, and the `web` preset with the ninth source into another.
-  Its files for one skill matched an upstream clone, and the Chrome DevTools
-  skills matched the published 1.17.0 package. It kept everything on a second
-  run, reported a local edit, refused to replace it without `--update` and
-  found no newer versions.
-- One skill from each of eight sources also installed at its commit with the
-  GitHub CLI, and one with Git alone.
-- `gh skill update --dry-run` skipped the pinned skills.
-- `modern-web-guidance@1.0.5` returned search results with usage reporting off
-  and printed no upgrade demand. Its opt-out switches were read in the
-  published package.
-- Codex's prompt input listed all eight installed skills by name, without
-  descriptions, together with the route block. Its task run stopped at the account's usage
-  limit, so Codex's behavior is unverified.
-- Claude Code listed the skills through the `.claude/skills` link. In a
-  throwaway folder its print mode loaded no project instructions, neither
-  `AGENTS.md` nor `CLAUDE.md`, and it then ran the skill's `@latest` command.
-  With the same instructions supplied to the session it used the routed
-  skills, checked the registry, reported that the Git check was denied and
-  ran `modern-web-guidance@1.0.5`. So confirm that the block loads, as for any
+- **Installer.** Installs skills from all nine sources. A second run changes
+  nothing, and an edited skill is reported and kept unless you pass `--update`.
+- **Without the installer.** GitHub CLI installs a skill at its commit, and
+  Git alone works too. `gh skill update --dry-run` skips pinned skills.
+- **Modern Web Guidance.** `modern-web-guidance@1.0.5` searches with usage
+  reporting off and prints no upgrade demand.
+- **Codex.** Lists installed skills by name with the route block. Whether it
+  follows the routes in a task is not verified.
+- **Claude Code.** Finds the skills through the `.claude/skills` link and
+  follows the routes when the block is loaded. Its print mode can start without
+  `AGENTS.md` or `CLAUDE.md`. It then runs a skill's `@latest` command, so
+  confirm that the block loads, as for any
   [routed guidance](compatibility.md#limits-and-verification).
-- Host plugins and MCP servers were read in vendor documentation and
+- **Host plugins and MCP servers.** Described from vendor documentation and
   manifests. None was installed.

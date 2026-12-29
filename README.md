@@ -16,7 +16,7 @@ Use the README from the [latest published release](https://github.com/vladleesi/
 
 ```text
 Import relevant modules from https://github.com/vladleesi/agent-guidelines
-at v4.12.0 into this project as a one-time import.
+at v4.13.0 into this project as a one-time import.
 
 Follow “Verify the source commit” in the upstream README. Verify the tag and
 checkout against a trusted full commit SHA before running upstream code or editing this project.
@@ -44,7 +44,7 @@ skills from docs/external-skills.md that fit this project. Install none unasked.
 | When the work involves | Modules |
 | --- | --- |
 | Shared safeguards and verification claims | [agent-workflow](modules/agent-workflow.md) |
-| Project decisions, priorities, or behavioral tests | [general](modules/general.md), [product](modules/product.md), [testing](modules/testing.md) |
+| Project decisions, prose, priorities, or behavioral tests | [general](modules/general.md), [product](modules/product.md), [testing](modules/testing.md) |
 | Trust boundaries, secrets, or dependencies | [security](modules/security.md) |
 | Web UI, services, or Python | [frontend](modules/frontend.md), [backend](modules/backend.md), [python](modules/python.md) |
 | Kotlin, Android, or Compose UI | [kotlin](modules/kotlin.md), [compose](modules/compose.md) |
@@ -88,7 +88,7 @@ the **expected full commit SHA** from a trusted reviewed commit or a
 From the root of your project, verify that both the checkout and tag resolve to it.
 
 ```sh
-guidelines_ref=v4.12.0
+guidelines_ref=v4.13.0
 guidelines_dir=$(mktemp -d "${TMPDIR:-/tmp}/agent-guidelines-$guidelines_ref.XXXXXX") &&
   git clone --branch "$guidelines_ref" --depth 1 \
     https://github.com/vladleesi/agent-guidelines.git "$guidelines_dir" &&
