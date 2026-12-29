@@ -207,7 +207,7 @@ is installed, so other projects see no change. With routed loading, the route
 names finished edits, so agents open the task file before handing them over.
 
 ```sh
-npm install -g github:vladleesi/difficode
+npm install -g difficode
 ```
 
 To turn it off in one project, add “Do not use difficode” to its local rules.
