@@ -1,5 +1,21 @@
 # Changelog
 
+## 4.16.0 — 2026-12-30
+
+### Reusable agent guidelines
+
+Module changed: `testing`.
+
+- Agents spend less time on repeated checks. While they edit, they run only the
+  tests an edit can affect. They run every required check once, when all edits are
+  done and before they hand the work over. After a later edit they repeat the
+  checks whose result it could change, or all of them if unsure.
+- Agents no longer prove the same test twice. The old rule asked them to break the
+  code on purpose for every new test, even when the test had already failed on
+  the old code. They now do it only for tests that never failed.
+- A problem in an unrelated part can now show up later, in the final run.
+  Nothing is left unchecked.
+
 ## 4.15.0 — 2026-12-30
 
 ### Reusable agent guidelines
