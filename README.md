@@ -16,7 +16,7 @@ Use the README from the [latest published release](https://github.com/vladleesi/
 
 ```text
 Import relevant modules from https://github.com/vladleesi/agent-guidelines
-at v4.14.2 into this project as a one-time import.
+at v4.15.0 into this project as a one-time import.
 
 Follow “Verify the source commit” in the upstream README. Verify the tag and
 checkout against a trusted full commit SHA before running upstream code or editing this project.
@@ -34,6 +34,7 @@ Compare the import with the pin. Check discovery from root and nested directorie
 measure the layout per the recipe, and run git diff --check. Report the selection,
 overrides, conflicts and any checks you could not verify. Name the external
 skills from docs/external-skills.md that fit this project. Install none unasked.
+Offer the commit check from docs/enforcement.md and add it only if I agree.
 ```
 
 ## Choose modules
@@ -92,7 +93,7 @@ the **expected full commit SHA** from a trusted reviewed commit or a
 From the root of your project, verify that both the checkout and tag resolve to it.
 
 ```sh
-guidelines_ref=v4.14.2
+guidelines_ref=v4.15.0
 guidelines_dir=$(mktemp -d "${TMPDIR:-/tmp}/agent-guidelines-$guidelines_ref.XXXXXX") &&
   git clone --branch "$guidelines_ref" --depth 1 \
     https://github.com/vladleesi/agent-guidelines.git "$guidelines_dir" &&

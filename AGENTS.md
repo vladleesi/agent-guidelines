@@ -2,6 +2,19 @@
 
 - Keep reusable rules in `modules/`. This file governs this repository only;
   never generate it into consumer instructions.
+- Work only on `main`. Commit and push there directly, and create no branches or
+  pull requests. A push still needs the user's request, and one with a new first
+  changelog version publishes a release.
+- When a change is ready for review, run `difficode --detach`, then start
+  `difficode wait` in the background. End your message with a short report and
+  the link, so I can open it. If you can't run commands in the background, send
+  me the link in a message before you wait. If `difficode wait` exits with code
+  3, run it again. When the review arrives, act on it: "approved" means
+  continue, "changes requested" means fix every open thread first, and "comments
+  only" means answer the questions before changing code. If you change anything
+  after an approval, open another review before the commit. Run
+  `difficode clean` only after the approved change is committed, or merged if I
+  reviewed a whole branch.
 - Give each rule one owning module. Agent workflow Core is the required baseline
   and sole owner of shared safeguards; other modules assume it, depend on nothing
   else, and do not repeat it. Split only for practical reuse.

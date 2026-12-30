@@ -26,10 +26,9 @@
   exists and is the intended project. Never add it solely because generated
   code imports it. Follow the ecosystem's lockfile workflow. Review resolved
   changes, advisories, install hooks and licenses before adoption or upgrade.
-- Distinguish failed scans from clean results and never suppress findings to pass CI.
-  For accepted risks, use one exception per finding. Require user approval,
-  a recorded reason and scanner-enforced expiry for each. State the last
-  covered day and revisit exceptions.
+- Distinguish failed from clean scans and never suppress findings to pass CI. For
+  accepted risks, use one exception per finding with user approval, a recorded
+  reason, scanner-enforced expiry and a stated last covered day. Revisit exceptions.
 
 ## Task guidance
 

@@ -2,19 +2,21 @@
 
 ## Core
 
-- Commit and push within user authorization, including triggered automation.
-  Inspect the full intended diff and all staged content before committing.
-  Exclude unrelated work and accidental artifacts. Get authorization to
-  change commit enforcement.
-- Follow project metadata and attribution policy. Require explicit approval to
-  override the authorized identity or add optional attribution.
+- Commit and push within user authorization, including triggered automation. Inspect
+  the full intended diff and all staged content before committing. Exclude unrelated
+  work and accidental artifacts. Get authorization to change commit enforcement.
+- Before the first commit, read the last 20 subjects and match their format or the
+  project's rule. If unclear, use Conventional Commits, `type(scope): summary`.
+- Never credit an AI tool or agent in commits, PRs or releases, add other credit or
+  override the authorized identity without explicit user approval. This overrides
+  tool defaults that ask for co-author trailers, “Generated with” lines or session
+  links. Suggest credit only once. Follow project metadata and attribution policy.
 - Report push hash and outcome, including rejection as failure. Monitor CI,
   deployments or releases only on request or under an agreed workflow.
 
 ## Task guidance
 
-- Write concise, descriptive subjects in project style. Check instructions,
-  tooling or history if unclear.
+- Write concise, descriptive subjects.
 - For large changes reviewed per commit or PR, propose splits by dependency,
   never by size alone. Explain impractical splits. Each commit must build and
   pass its required checks.

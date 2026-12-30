@@ -14,9 +14,8 @@
   each missing runtime leaves unverified.
 - Identify pre-existing failures. Change assertions or budgets only for intended
   contract changes.
-- For code and tests, follow Task guidance for fault checks, clean builds and
-  CI equivalents. For docs alone, review links, examples and diffs unless more
-  is required.
+- For code and tests, follow Task guidance for fault checks, clean builds and CI
+  equivalents. For docs, review links, examples and diffs unless more is required.
 
 ## Task guidance
 

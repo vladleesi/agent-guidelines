@@ -42,6 +42,7 @@ jobs:
           git diff --check "$base" HEAD --
       - run: python3 -m unittest discover -s tests -v
       - run: python3 scripts/release.py --check
+      - run: python3 scripts/check-commits.py --github
       - name: Validate push release intent
         if: github.event_name == 'push'
         env:

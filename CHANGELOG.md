@@ -1,5 +1,45 @@
 # Changelog
 
+## 4.15.0 — 2026-12-30
+
+### Reusable agent guidelines
+
+Modules changed: `agent-workflow` and `git`. `deployment`, `security` and
+`testing` say the same in fewer words.
+
+- Agents no longer add themselves to your commits, pull requests and releases.
+  The old rule only barred “optional” credit, and agents whose built-in
+  instructions ask for a `Co-Authored-By` line took it as required. The new rule
+  names the trailer, the “Generated with” line and the session link, and overrides
+  those instructions. An agent may suggest credit once, and adds it only if you
+  approve or your project's policy asks for it.
+- Agents match your commit style from the first commit. They read the last 20
+  subjects, and use Conventional Commits when there is no clear pattern. The rule
+  is now in Core, so routed imports always load it.
+- A new [commit check](docs/enforcement.md#commit-check) stops both mistakes even
+  when an agent ignores the rules. Add it as a commit-msg hook, in CI, or both.
+  It is optional, and the import prompt now offers it.
+- When you report one broken rule, the agent rechecks its work against the whole
+  module. With routed loading, a summary of a guidance file no longer counts as
+  reading it.
+- Agents now clean up after a difficode review. difficode keeps the last review
+  and copies of the reviewed files in the git directory, and nothing removed
+  them. After the commit, or after the merge if you reviewed a whole branch, the
+  agent runs `difficode clean`, which needs difficode 0.6.1. It never touches your
+  files, and threads you left open are kept. Import or sync again to get the
+  change.
+- When an agent edits something after your approval, it opens another review
+  before the commit, and you see only what is new.
+- Agents offer dependency reports where a GitHub project has none: Renovate with a
+  [shared preset](https://github.com/vladleesi/renovate-config), and Dependabot
+  alerts. Everything arrives in one issue instead of pull requests. The agent asks
+  first and changes nothing without your approval. To stop the question in one
+  project, run `git config --local agentGuidelines.renovate off`.
+
+### Repository updates
+
+- CI runs the commit check on every push and pull request.
+
 ## 4.14.2 — 2026-12-29
 
 ### Reusable agent guidelines

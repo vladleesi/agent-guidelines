@@ -631,6 +631,7 @@ class SyncTests(unittest.TestCase):
                         if name == "agent-workflow":
                             self.assertIn("agent-guidelines update checks", route)
                             self.assertIn("difficode is installed", route)
+                            self.assertIn("without Renovate or Dependabot alerts", route)
                 imported = "\n".join(value.decode() for path, value in files.items()
                                      if path.endswith(".md"))
                 def bullets(text):
@@ -687,7 +688,9 @@ class SyncTests(unittest.TestCase):
             "frontend": ["public indexable pages", "validate output and links"],
             "general": ["recorded decisions", "supported contracts", "mixed-version behavior",
                         "successful-looking defaults", "copyright and license notices", "add no unsupported claims"],
-            "git": ["within user authorization", "all staged content", "attribution policy"],
+            "git": ["within user authorization", "all staged content", "attribution policy",
+                    "Never credit an AI tool or agent", "read the last 20 subjects",
+                    "override the authorized identity without explicit user approval"],
             "kotlin": ["every affected target and source set", "compile affected source sets"],
             "python": ["Validate external values at runtime", "untrusted inputs out of shell evaluation"],
             "product": ["outside the current milestone", "proceed unless the user redirects"],

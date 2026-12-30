@@ -23,13 +23,63 @@ what the project already runs.
 | Workflow permissions, injection, action pinning | `ci` | Workflow linters (for example actionlint and zizmor), OpenSSF Scorecard, organization policy requiring SHA-pinned actions where available |
 | Migration locks and applied-migration edits | `backend` | Migration linters (for example squawk for PostgreSQL or strong_migrations for Rails) and migration-tool checksum validation |
 | Infrastructure changes | `deployment` | Plan output in pull requests and protected apply jobs |
-| Commit message conventions | `git` | commitlint or a commit-msg hook |
+| Commit message conventions, credit to AI tools | `git` | The [commit check](#commit-check) as a commit-msg hook and in CI, or commitlint for the format alone |
 | Version syntax and release identity | `release` | Release tooling that parses versions and verifies tags against the checked commit |
 | Unused code and constant conditions | `general` | Compiler warnings as errors, linter rules (for example detekt `UnusedParameter` and `UnusedPrivateMember`) and IDE inspections run in CI (for example Qodana) |
 | Generated data drift | `security` | The generator's `--check` mode in CI, with the source pinned by hash |
 | Language hygiene | `python`, `kotlin` | Formatters, linters, and type checkers (for example ruff, with `SIM115` for unclosed files and preview rule `PLW1514` for text encodings, and mypy or pyright; detekt and ktlint) with warnings as errors where practical |
 | Exported Android components | `security` | Android Lint (for example `ExportedReceiver`, `ExportedService` and `ExportedContentProvider`) with warnings as errors where practical |
 | Compose and web accessibility | `compose`, `frontend` | Compose lint checks, the Android Accessibility Test Framework, axe or eslint-plugin-jsx-a11y; automated tools find only some barriers |
+
+### Commit check
+
+Agents' built-in instructions can ask them to credit themselves in commits, and
+an agent can skip a rule it has read.
+[`check-commits.py`](../scripts/check-commits.py) fails when a subject is not
+`type(scope): summary` or when a commit credits an AI tool with a co-author
+trailer, a “Generated with” line or a session link. It needs Git and Python 3.11
+or later and nothing else. Human co-authors pass.
+
+From a [verified checkout](../README.md#verify-the-source-commit), run this in
+your project root. It copies the script and adds a local hook, and stops if you
+already have a commit-msg hook. In that case add the `python3` line to yours.
+If `core.hooksPath` points to a folder shared by several repositories, use CI
+alone, because the hook would run in all of them.
+
+```sh
+hook=$(git rev-parse --git-path hooks)/commit-msg
+test ! -e "$hook" && mkdir -p scripts "$(dirname "$hook")" &&
+  cp "$guidelines_dir/scripts/check-commits.py" scripts/ &&
+  printf '#!/bin/sh\nexec python3 scripts/check-commits.py "$1"\n' > "$hook" &&
+  chmod +x "$hook"
+```
+
+Git does not copy hooks to other clones, and `--no-verify` skips them, so run
+the check in CI too. This GitHub Actions step covers the commits of a push or
+pull request and the pull request's title and description. The checkout needs
+`fetch-depth: 0`.
+
+```yaml
+- run: python3 scripts/check-commits.py --github
+```
+
+- On a new branch or after a force push, there is no earlier commit to compare
+  with, so a push run checks the last commit only.
+- GitHub does not rerun the check when someone edits the description, unless
+  the workflow lists the `edited` type for `pull_request`.
+- Elsewhere, pass the commits: `--range origin/main..HEAD`.
+- For another format, pass a pattern for the whole subject, such as
+  `--subject '[A-Z]+-[0-9]+ .+'`, in both the hook and CI.
+- The check knows the common tools. It can miss a new one, or wording of the
+  agent's own.
+
+Claude Code can also leave the lines out at the source. Its
+[attribution settings](https://code.claude.com/docs/en/settings-reference#attribution)
+go in the project's `.claude/settings.json`:
+
+```json
+{ "attribution": { "commit": "", "pr": "", "sessionUrl": false } }
+```
 
 ### Linter rules for task guidance
 

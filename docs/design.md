@@ -30,6 +30,8 @@ Both approaches let agents read instructions offline.
    Report the selection, overrides, conflicts and unverified checks.
 6. Name the [external skills](external-skills.md#pick-by-project) that match
    the project's stack. Install none without approval.
+7. Offer the [commit check](enforcement.md#commit-check) if nothing in the
+   project checks commit messages. Add it only with approval.
 
 ### Task-based loading
 
@@ -51,13 +53,13 @@ Routed sync reads this same block from the pinned release.
 
 Read matching guidance before an affected edit or command. Paths are relative
 to this AGENTS.md. Recheck routes as scope changes and reread guidance lost to
-context compaction. If required guidance is unavailable, pause the affected
-action and report the gap.
+context compaction. A summary or memory of a file does not count as reading it.
+If required guidance is unavailable, pause the affected action and report the gap.
 
 | Work | Read first |
 | --- | --- |
 | New or renamed files or names, dependencies, abstractions, caches, compatibility code, failure or cleanup handling, optimization, reverts, comments, design decisions, or any prose for people, such as docs, UI text, error messages, landing pages, release notes, commit and PR text or posts | `docs/agent-guidance/general.md` |
-| Unknown causes, stalled attempts, version-specific behavior, checkpoints, change reviews, edits ready for the user's review when difficode is installed, interruptible work, skills, plugins, MCP servers or instructions from outside the project, or due agent-guidelines update checks | `docs/agent-guidance/agent-workflow.md` |
+| Unknown causes, stalled attempts, version-specific behavior, checkpoints, change reviews, edits ready for the user's review when difficode is installed, interruptible work, skills, plugins, MCP servers or instructions from outside the project, due agent-guidelines update checks, or finished edits in a GitHub project without Renovate or Dependabot alerts | `docs/agent-guidance/agent-workflow.md` |
 | Code, build, test, service fakes or packaging edits, failed or flaky checks, or deployment verification | `docs/agent-guidance/testing.md` |
 | Kotlin, Gradle or Android project files | `docs/agent-guidance/kotlin.md` |
 | Composables, their hosts, or Baseline Profiles | `docs/agent-guidance/compose.md` |
@@ -200,9 +202,9 @@ and never updates by itself.
 ### Browser review
 
 [difficode](https://github.com/vladleesi/difficode) shows a local change as a
-diff in the browser and prints the user's review for the agent. It is the one
-tool a module names, because the handoff is the same in every project and
-`agent-workflow` is in every selection. The rule applies only where the command
+diff in the browser and prints the user's review for the agent. Modules
+name it because the handoff is the same in every project and `agent-workflow` is
+in every selection. The rule applies only where the command
 is installed, so other projects see no change. With routed loading, the route
 names finished edits, so agents open the task file before handing them over.
 
@@ -219,7 +221,32 @@ one exception to the exact versions required of outside tools: difficode has the
 same owner as these guidelines and no dependencies. To stay on one version, add
 “Run the installed `difficode`, not npx” to the local rules.
 
+difficode keeps the last review and copies of the reviewed files in the git
+directory, where nothing else removes them. `difficode clean`, new in 0.6.1,
+does. The rule waits for the commit, or for the merge of a reviewed branch,
+because agents often edit once more after an approval. With the copies the next
+review shows only those edits; without them the user reads the whole change
+again. Open threads survive the cleanup.
+
 To turn it off in one project, add “Do not use difficode” to its local rules.
+
+### Dependency updates
+
+Without a rule, nobody notices that a project has no update or vulnerability
+reports until a dependency breaks. Update bots usually answer with a stream of pull
+requests. Agents therefore offer [Renovate](https://github.com/apps/renovate) with
+the [shared preset](https://github.com/vladleesi/renovate-config) and Dependabot
+alerts. Both end up in one Dependency Dashboard issue, and nothing opens a pull
+request until someone ticks a box there. Dependabot itself cannot write issues, so
+Renovate reads its alerts.
+
+The agent asks first and changes nothing without approval. The preset follows its
+default branch, so later changes to it reach the project without another review.
+The hosted app needs write access to the repository, which only you can grant. To
+use your own preset, add its name to the local rules.
+
+- Disable with `git config --local agentGuidelines.renovate off`.
+- Resume with `git config --local --unset agentGuidelines.renovate`.
 
 ### Team delivery
 
@@ -303,13 +330,13 @@ These are the less obvious reasons. Rules that explain themselves are not listed
 
 | Module | Without the rule |
 | --- | --- |
-| [Agent workflow](../modules/agent-workflow.md) | Cleanup deletes checkpoints needed to rebuild commits. Identifiers completed from memory are wrong. The user reviews a finished change from a summary in the terminal, or an approved diff is taken as permission to push. Outside skills update themselves, run `npx …@latest` or `curl … \| bash`, report search queries by default and put upgrade demands into the agent's context. |
+| [Agent workflow](../modules/agent-workflow.md) | Cleanup deletes checkpoints needed to rebuild commits. Identifiers completed from memory are wrong. After a complaint about one rule, the agent fixes that point and leaves other breaches of the same module. The user reviews a finished change from a summary in the terminal, or an approved diff is taken as permission to push. Outside skills update themselves, run `npx …@latest` or `curl … \| bash`, report search queries by default and put upgrade demands into the agent's context. |
 | [General](../modules/general.md) | Names hide value types or tie shared helpers to one feature. Comments leave out intent. Changed code gains unused parameters, conditions that are always true, unmarked compatibility code and third copies. One caller forgets a wrapper that all of them need. Hype and forced patterns hide what readers need, also in short text such as errors and commits. |
 | [Kotlin](../modules/kotlin.md) | Grouped types are hard to find by filename, so the file rule is stricter than [Kotlin conventions](https://kotlinlang.org/docs/coding-conventions.html). A trailing `.not()` obscures a multi-line condition, and `else` hides which cases a `when` covers. Users can [revoke a permission between uses](https://developer.android.com/training/permissions/requesting). [Package-wide keep rules](https://developer.android.com/topic/performance/app-optimization/keep-rules-best-practices) limit optimization. Opting out of activity recreation hides state loss. [Backups include almost all app data](https://developer.android.com/identity/data/autobackup), while [Keystore keys](https://developer.android.com/privacy-and-security/keystore) cannot leave the device, so a restored token is stale or unreadable. A link opened in a running screen skips checks made at launch. Android guidance reaches common code, where some of its libraries do not exist for other targets. |
 | [Frontend](../modules/frontend.md) | Startup routing discards URL values before they are read. Navigation tests miss direct entry. Outside web guidance assumes a default browser target when the project names none. |
 | [Testing](../modules/testing.md) | Fakes miss compiled exports and differ from real writes and pagination. A test still passes after the guard it covers is removed. Mocks only restate the calls a test expects, while a fake can simulate failures such as no connection. |
 | [CI](../modules/ci.md) | Local analysis fails on ignored files that CI never sees. Other tool versions or inputs cause failures that appear only in CI. |
-| [Git](../modules/git.md) | Rebuilt commits contain unintended deletions. A pull request points to private notes for its limitations or lists features as risks. |
+| [Git](../modules/git.md) | Agents treat their tool's built-in request for a co-author trailer as required, because a ban on “optional” credit does not seem to cover it. With routed loading, a subject rule outside Core is missed by agents that do not open the task file. Rebuilt commits contain unintended deletions. A pull request points to private notes for its limitations or lists features as risks. |
 | [Backend](../modules/backend.md) | Clients meet undocumented limits. Oversized requests fail differently with and without a declared length. An override raises the effective heap limit. |
 | [Security](../modules/security.md) | One advisory blocks a deployment, or a broad exception hides other findings. Generated imports name [nonexistent packages](https://arxiv.org/abs/2406.10279). Hand-encoded data cannot be reviewed and ships without its notice. Store listings miss data that leaves the device. |
 | [Compose](../modules/compose.md) | A remembered flag is lost when the screen is recreated. Lazy layouts [precompose upcoming items](https://developer.android.com/develop/ui/compose/lists), so an item's effect runs before the item is seen. An inset applied by parent and child doubles the padding. Models holding collections get needless stability annotations, although strong skipping already compares instances. |
